@@ -41,7 +41,7 @@ const topTags = [...tagCounts.entries()]
           Publications
         </h1>
         <p class="text-[0.95rem] text-[var(--ink-secondary)] leading-[1.72]">
-          {publications.length} peer-reviewed papers and preprints across graph neural networks, SQL serving systems, computer vision, language models, and scientific data provenance.
+          {publications.length} peer-reviewed papers and preprints (~6,200 citations) across graph neural networks, SQL serving systems, computer vision, language models, and scientific data provenance, plus a pending 2025 US patent application.
           {scholarUrl && (
             <>
               {' '}Also indexed on{' '}
@@ -129,6 +129,29 @@ const topTags = [...tagCounts.entries()]
     >
       No publications matched that query.
     </p>
+
+    <!-- Patents -->
+    {profile.patents.length > 0 && (
+      <section aria-labelledby="patents-heading" class="border-t border-[var(--rule)] pt-10 grid grid-cols-1 lg:grid-cols-12 gap-y-4 lg:gap-x-10">
+        <div class="lg:col-span-3 space-y-1">
+          <h2 id="patents-heading" class="font-editorial text-[1.45rem] font-normal tracking-[-0.015em] text-[var(--ink)]">
+            Patents
+          </h2>
+        </div>
+        <div class="lg:col-span-9 divide-y divide-[var(--rule)]">
+          {profile.patents.map((patent) => (
+            <div class="py-4 first:pt-0 last:pb-0 space-y-1">
+              <p class="font-mono text-[0.75rem] text-[var(--ink-muted)]">
+                {patent.jurisdiction} · {patent.status} (filed {patent.filedYear}) · {patent.role}
+              </p>
+              <p class="font-editorial text-[1.12rem] font-medium text-[var(--ink)]">
+                {patent.title}
+              </p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
   </div>
 
   <script is:inline>

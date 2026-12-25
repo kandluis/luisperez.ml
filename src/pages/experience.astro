@@ -242,6 +242,20 @@ const jsonLd = buildExperienceJsonLd();
         </ul>
 
         <div class="pt-6 border-t border-[var(--rule)] space-y-3">
+          <h3 class="font-editorial italic text-[1.08rem] text-[var(--ink)]">Patents</h3>
+          {profile.patents.map((patent) => (
+            <div class="space-y-1">
+              <p class="font-mono text-[0.74rem] text-[var(--ink-muted)]">
+                {patent.jurisdiction} · {patent.status} (filed {patent.filedYear}) · {patent.role}
+              </p>
+              <p class="font-editorial text-[1.06rem] font-medium text-[var(--ink)]">
+                {patent.title}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <div class="pt-6 border-t border-[var(--rule)] space-y-3">
           <h3 class="font-editorial italic text-[1.08rem] text-[var(--ink)]">University Teaching</h3>
           {teaching.map((course) => (
             <div class="space-y-1">

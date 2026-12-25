@@ -46,6 +46,11 @@ export function generateHomeMarkdown(
       return `- **[${pub.data.title}](${url})** (${pub.data.venue}, ${pub.data.date.getUTCFullYear()}) — ${pub.data.impactNote || pub.data.excerpt} ([Markdown](${mdUrl})${pub.data.paperUrl ? ` | [Paper](${pub.data.paperUrl})` : ''}${pub.data.pdfUrl ? ` | [PDF](${absoluteUrl(pub.data.pdfUrl)})` : ''})`;
     }),
     '',
+    '## Patents',
+    ...profile.patents.map(
+      (p) => `- **${p.title}** — ${p.jurisdiction} (${p.status.toLowerCase()}, filed ${p.filedYear}), ${p.role.toLowerCase()}.`,
+    ),
+    '',
     '## Career Snapshot',
     ...profile.experience.map(
       (exp) => `- **${exp.periodLabel} — ${exp.company} (${exp.role}):** ${exp.summary}`,
@@ -144,6 +149,13 @@ export function generateExperienceMarkdown(
     );
   }
 
+  lines.push('', '## Patents');
+  for (const patent of profile.patents) {
+    lines.push(
+      `- **${patent.title}** — ${patent.jurisdiction} (${patent.status.toLowerCase()}, filed ${patent.filedYear}), ${patent.role.toLowerCase()}.`,
+    );
+  }
+
   lines.push('', '## Teaching');
   for (const course of teaching) {
     lines.push(
@@ -222,6 +234,16 @@ export function generatePublicationsMarkdown(publications: PublicationEntry[]): 
     lines.push(`- **Links:** ${linkParts.join(' · ')}`);
     lines.push(`- **Tags:** ${pub.data.tags.join(', ')}`);
     lines.push(`- **Citation:** ${pub.data.citation}`);
+    lines.push('');
+  }
+
+  if (profile.patents.length > 0) {
+    lines.push('## Patents', '');
+    for (const patent of profile.patents) {
+      lines.push(
+        `- **${patent.title}** — ${patent.jurisdiction} (${patent.status.toLowerCase()}, filed ${patent.filedYear}), ${patent.role.toLowerCase()}.`,
+      );
+    }
     lines.push('');
   }
 
@@ -412,6 +434,11 @@ export function generateResumeJson(publications: PublicationEntry[]) {
       courses: edu.honors || [],
     })),
     awards: [
+      ...profile.patents.map((p) => ({
+        title: `${p.jurisdiction} (${p.status}, filed ${p.filedYear}): ${p.title}`,
+        awarder: p.role,
+        date: p.filedYear,
+      })),
       { title: 'Community Impact Award', awarder: 'Stanford University', date: '2020' },
       { title: 'Phi Beta Kappa', awarder: 'Harvard University', date: '2016' },
       { title: 'Harvard Detur Book Prize', awarder: 'Harvard University', date: '2016' },

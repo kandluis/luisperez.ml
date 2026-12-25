@@ -73,6 +73,14 @@ export interface FocusThemeItem {
   bullets: string[];
 }
 
+export interface PatentItem {
+  title: string;
+  status: string;
+  filedYear: string;
+  role: string;
+  jurisdiction: string;
+}
+
 export const siteConfig = {
   url: 'https://luisperez.me',
   domain: 'luisperez.me',
@@ -99,7 +107,7 @@ export const profile = {
   detailedBioParagraphs: [
     'I am a Senior Staff / Principal Engineer and formal Tech Lead at Waymo (Alphabet), where I directly lead technical direction for a ~50-person org (within an immediate broader org of over 200) building large models that simulate road users and sensors to evaluate and train the driving system. Over four years at Waymo, I moved up the modeling stack: starting with road-user behavior models and large-scale distillation, helping start and lead the autoregressive transformer model family behind production behavior simulation, and deploying compressed generative world models alongside LiDAR simulation.',
     'Three threads run through my work at Waymo: efficient large models (knowledge distillation, efficient attention and mixture-of-experts studies, and deployed pruning), fast research iteration (training, build, and launch speedups alongside AI-assisted engineering tools), and technical direction across teams through working groups, launch criteria, written roadmaps, and shared ML hiring standards.',
-    'Previously, I led teams at Meta AI (formerly Facebook AI), re-engineering Meta AI’s deep learning platforms for vision, text, and audio interoperability and driving 0→1 efforts for Horizon Worlds. Before Meta, I led Graph Neural Network research and productionization at DeepMind—advancing state-of-the-art traffic ETA prediction in Google Maps and content quality ranking on YouTube—and built high-throughput distributed analytics infrastructure for Procella at Google.',
+    'Previously, I was a Staff Software Engineer and technical lead at Meta AI (formerly Facebook AI), scaling 100B+ foundation models (including OPT), re-engineering Meta AI’s multimodal deep learning platforms in PyTorch for vision, text, and audio interoperability, and driving 0→1 efforts for Horizon Worlds. Before Meta, I led Graph Neural Network research and productionization at DeepMind—advancing state-of-the-art traffic ETA prediction in Google Maps and content quality ranking on YouTube—and built high-throughput distributed SQL and analytics infrastructure for Procella at Google.',
     'I have also served as Visiting Faculty at North Carolina A&T State University, where I created and taught COMP285: Algorithm Foundations for AI and Cybersecurity. I hold an M.S. in Computer Science (AI Specialization) from Stanford University—advised by Doug James and working with Jure Leskovec—and a B.A. in Computer Science and Mathematics from Harvard University.',
   ],
   location: {
@@ -121,7 +129,7 @@ export const profile = {
     {
       id: 'scholar',
       label: 'Google Scholar',
-      handle: '2.3k+ citations',
+      handle: '~6,200 citations',
       url: 'https://scholar.google.com/citations?user=WdafpDsAAAAJ&hl=en',
       primary: true,
     },
@@ -174,9 +182,9 @@ export const profile = {
       detail: 'Team result from production autoregressive transformer model family (Waymo)',
     },
     {
-      value: '2.3k+',
+      value: '6.2k+',
       label: 'Citations',
-      detail: 'Published at CIKM, VLDB, MDPI & arXiv',
+      detail: 'Google Scholar (~6,200 citations across CIKM, VLDB, MDPI & arXiv) + pending US patent',
     },
     {
       value: '70M+ QPS',
@@ -275,20 +283,25 @@ export const profile = {
       company: 'Meta AI',
       companyUrl: 'https://ai.facebook.com/',
       parentOrg: 'Meta (formerly Facebook AI)',
-      role: 'Technical Lead / Software Engineer',
-      startDate: '2020',
-      endDate: '2022',
-      periodLabel: '2020 — 2022',
+      role: 'Staff Software Engineer / Technical Lead',
+      startDate: '2020-07',
+      endDate: '2022-07',
+      periodLabel: 'Jul 2020 — Jul 2022',
       location: 'Menlo Park, CA',
       summary:
         'Technical lead partnering with 5 teams and 30+ engineers across Instagram Reels, News Feed, Marketplace, and 0→1 Horizon Worlds creator efforts.',
       highlights: [
-        'Re-engineered Meta AI’s multimodal content-understanding platform in PyTorch for vision, text, and audio interoperability, leading the migration of 100+ production models.',
+        'Achieved SOTA results across video, text, and audio domains with large (100B+) foundation models (e.g., OPT), bringing distributed training techniques (DDP/FSDP) into production training workflows.',
+        'Re-engineered Meta AI’s multimodal content-understanding platform in PyTorch—consolidating vision, text, and audio training stacks and leading the migration of 100+ production models from Caffe2 to PyTorch.',
         'Led development of PyTorch Recipes (torchrecipes), launching new production models that increased Instagram Reels time spent by +2.3% and Marketplace CTR by +1.3%.',
-        'Maintained reproducible SOTA results across video, text, and audio domains supporting >3,000 daily active developers and 800+ DAUs on SOTA models.',
+        'Accelerated organization growth and established reproducible SOTA training foundations supporting >3,000 daily active developers and 800+ DAUs on SOTA models.',
         'Drove 0→1 AI/ML efforts for Horizon Worlds to empower creators building on Meta’s next computing platform.',
       ],
       links: [
+        {
+          label: 'OPT-175B Paper (arXiv)',
+          url: 'https://arxiv.org/abs/2205.01068',
+        },
         {
           label: 'Meta AI Interoperability Blog',
           url: 'https://ai.facebook.com/blog/reengineering-facebook-ais-deep-learning-platforms-for-interoperability/',
@@ -306,7 +319,7 @@ export const profile = {
           url: 'https://www.oculus.com/horizon-worlds/',
         },
       ],
-      technologies: ['PyTorch', 'torchrecipes', 'Multimodal ML', 'Vision/Text/Audio', 'ML Platforms'],
+      technologies: ['PyTorch', 'torchrecipes', 'OPT (100B+)', 'DDP / FSDP', 'Multimodal ML', 'ML Platforms'],
     },
     {
       id: 'ncat',
@@ -314,9 +327,9 @@ export const profile = {
       companyUrl: 'https://www.ncat.edu/',
       parentOrg: 'Meta Engineer-in-Residence Program',
       role: 'Visiting Faculty',
-      startDate: '2022',
-      endDate: '2022',
-      periodLabel: '2022',
+      startDate: '2022-01',
+      endDate: '2022-05',
+      periodLabel: 'Jan 2022 — May 2022',
       location: 'Greensboro, NC',
       summary:
         'Lead instructor establishing a novel algorithms curriculum tailored for AI and cybersecurity, serving 400+ undergraduate and 20+ graduate students at the largest HBCU in the United States.',
@@ -337,15 +350,17 @@ export const profile = {
       companyUrl: 'https://www.deepmind.com',
       parentOrg: 'Alphabet',
       role: 'Senior Research Engineer & Tech Lead',
-      startDate: '2018',
-      endDate: '2022',
-      periodLabel: '2018 — 2022',
+      startDate: '2018-08',
+      endDate: '2020-07',
+      periodLabel: 'Aug 2018 — Jul 2020',
       location: 'Mountain View, CA',
       summary:
         'Technical lead for a Graph Neural Networks research team (7+ research engineers), collaborating across Google Maps, YouTube, Google Cloud, and Google Search to deploy SOTA ML architectures for recommendation, ranking, and prediction.',
       highlights: [
         'Productionized a GNN-based travel-time (ETA) model in Google Maps (CIKM 2021), reducing negative ETA outcomes across 80+ regions—up to 40%+ improvement in cities like Sydney and 18% average reduction globally.',
+        'Drove global production rollout of traffic Graph Neural Networks across 101 regions—cutting RMSE variance by ~66%, reducing evaluation distribution variance by 1000x via multi-batch evaluation, improving distributed GPU training speed by 20%+, and advancing extended-graph research (+2.35% on key traffic metrics).',
         'Productionized a GNN-based video candidate-generation model for YouTube recommendations, decreasing eXtreme Low Quality (XLQ) content by 20%+ across key demographics.',
+        'Expanded video graph-and-corpus dataset coverage from 40% to 94% for YouTube content-quality models (demonstrating 57% relative eval recall / +5% absolute test lift on video quality signals), drove the public DeepMind Graph Nets on Traffic blog post, and presented GNN research at the Research at Google Conference.',
       ],
       links: [
         {
@@ -361,7 +376,7 @@ export const profile = {
           url: 'https://blog.google/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/',
         },
       ],
-      technologies: ['Graph Neural Networks', 'TensorFlow', 'MetaGradients', 'Ranking & Recommendations', 'Google Maps'],
+      technologies: ['Graph Neural Networks', 'TensorFlow', 'Distributed GPU Training', 'Ranking & Recommendations', 'Google Maps'],
     },
     {
       id: 'google',
@@ -369,50 +384,55 @@ export const profile = {
       companyUrl: 'https://research.google/pubs/pub48388/',
       parentOrg: 'Alphabet',
       role: 'Senior Software Engineer',
-      startDate: '2016',
-      endDate: '2018',
-      periodLabel: '2016 — 2018',
+      startDate: '2016-08',
+      endDate: '2018-08',
+      periodLabel: 'Aug 2016 — Aug 2018',
       location: 'Mountain View, CA',
       summary:
-        'Core contributor to Procella (VLDB 2019), YouTube’s unified SQL serving and analytics query engine, leading support for structured queries, ETL pipelines, and MapReduce-style execution.',
+        'Core contributor to Procella (VLDB 2019), YouTube’s unified SQL serving and analytics query engine, leading structured query support, stateless indexing, ETL pipelines, and MapReduce-style execution.',
       highlights: [
         'Engineered performance-critical C++ query and storage infrastructure for YouTube’s real-time creator analytics platform, serving 70+ million QPS with sub-5ms indexed lookup latency.',
+        'Designed and implemented structured SQL subquery (IN, SCALAR, ARRAY) and subquery-join support in Procella, alongside centralized type management and field-level descriptor pruning (shrinking query plans from 112K to 4K lines), delivering 9x–15x speedups on ad-hoc structured benchmarks.',
+        'Decoupled file indexes from stateful storage into stateless in-memory indexes, removing 92+ TB of storage, increasing realtime tablet skipping from 5% to 85%, and avoiding ~4.9B rows/hour scanned per task.',
+        'Enabled profile-guided compiler optimization (AutoFDO) for 17–19% CPU savings, cut analytics dashboard latency by 5x (p90 < 2s) and executive dashboard latency from 20s to 8s, deprecated unused data feeds (~300 TiB storage and 7% root-server CPU saved), and owned DEFINE TABLE DDL support used by thousands of daily analysts.',
       ],
       links: [
         { label: 'Google Research Publication', url: 'https://research.google/pubs/pub48388/' },
         { label: 'VLDB 2019 Paper PDF', url: 'https://www.vldb.org/pvldb/vol12/p2022-chattopadhyay.pdf' },
       ],
-      technologies: ['C++', 'Distributed Systems', 'SQL Query Engines', 'MapReduce', 'Columnar Storage'],
+      technologies: ['C++', 'Distributed Systems', 'SQL Query Engines', 'AutoFDO', 'MapReduce', 'Columnar Storage'],
     },
     {
       id: 'okta',
-      company: 'Okta',
-      role: 'Software Developer',
-      startDate: '2015',
-      endDate: '2016',
-      periodLabel: '2015 — 2016',
-      location: 'San Francisco, CA',
+      company: 'Okta (formerly Azuqua)',
+      role: 'Software Engineer',
+      startDate: '2015-12',
+      endDate: '2016-08',
+      periodLabel: 'Dec 2015 — Aug 2016',
+      location: 'Seattle, WA',
       summary:
-        'Built enterprise cloud identity integrations for Fortune 500 customers.',
+        'Built enterprise cloud workflow integrations and developer tooling for Fortune 500 customers at Azuqua (acquired by Okta).',
       highlights: [
-        'Developed and deployed cloud service integrations in Node.js for Charles Schwab and GE, driving $10M+ in enterprise revenue.',
+        'Developed and deployed cloud service integrations in Node.js for enterprise partners including Charles Schwab and GE, driving $10M+ in revenue.',
+        'Designed a JavaScript-based domain-specific language and built a cloud code editor using React and Flux.',
       ],
-      technologies: ['Node.js', 'JavaScript', 'Enterprise Cloud Integrations'],
+      technologies: ['Node.js', 'JavaScript', 'React', 'DSL Design', 'Enterprise Cloud Integrations'],
     },
     {
       id: 'harvard-wyss',
       company: 'Harvard University — Wyss Institute & Harvard Forest',
       companyUrl: 'https://wyss.harvard.edu/media-post/termes/',
       role: 'Researcher & Software Developer',
-      startDate: '2013',
-      endDate: '2015',
-      periodLabel: '2013 — 2015',
+      startDate: '2013-06',
+      endDate: '2015-05',
+      periodLabel: 'Jun 2013 — May 2015',
       location: 'Cambridge, MA',
       summary:
         'Undergraduate researcher building scientific provenance systems at Harvard Forest and decentralized multi-robot construction simulations at the Wyss Institute.',
       highlights: [
         'Co-developed RDataTracker, an introspection-based program execution tracer for R, alongside automated testing and performance analytics frameworks.',
         'Implemented decentralized AI structural construction simulations (SAP2000 integration) supporting the Wyss Institute TERMES autonomous robot project.',
+        'Served as Teaching Fellow at Harvard SEAS for CS 124 (Data Structures & Algorithms) and CS 181 (Machine Learning).',
       ],
       links: [
         {
@@ -425,6 +445,16 @@ export const profile = {
       technologies: ['R', 'Data Provenance', 'Decentralized AI', 'Robotics Simulation'],
     },
   ] satisfies ExperienceItem[],
+
+  patents: [
+    {
+      title: 'Training methods for world models of agent behavior',
+      status: 'Pending',
+      filedYear: '2025',
+      role: 'First-named inventor',
+      jurisdiction: 'US patent application',
+    },
+  ] satisfies PatentItem[],
 
   education: [
     {
@@ -607,17 +637,18 @@ export const profile = {
     },
     {
       category: 'Open Source',
-      title: 'Meta AI Interoperable Deep Learning Platforms & torchrecipes',
+      title: 'Meta AI Interoperable Deep Learning Platforms, OPT & torchrecipes',
       summary:
-        'Re-engineered Meta AI’s multimodal PyTorch platforms and open-sourced torchrecipes for reproducible vision, text, and audio training at scale.',
+        'Re-engineered Meta AI’s multimodal PyTorch platforms, scaled 100B+ foundation models (including OPT), and open-sourced torchrecipes for reproducible vision, text, and audio training at scale.',
       url: 'https://ai.facebook.com/blog/reengineering-facebook-ais-deep-learning-platforms-for-interoperability/',
       links: [
+        { label: 'OPT-175B Paper', url: 'https://arxiv.org/abs/2205.01068' },
         { label: 'Engineering Blog', url: 'https://ai.facebook.com/blog/reengineering-facebook-ais-deep-learning-platforms-for-interoperability/' },
         { label: 'GitHub Repo', url: 'https://github.com/facebookresearch/recipes' },
         { label: 'Horizon Worlds', url: 'https://www.oculus.com/horizon-worlds/' },
         { label: 'Meta', url: 'https://about.facebook.com/' },
       ],
-      year: '2021–2022',
+      year: '2020–2022',
     },
     {
       category: 'Research',
