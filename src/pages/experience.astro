@@ -39,7 +39,7 @@ const displayedEducation = profile.education
         Experience
       </h1>
       <p class="text-[0.98rem] text-[var(--ink-secondary)] leading-[1.68]">
-        {profile.role} and formal Tech Lead at {profile.currentEmployer.name}, directly leading technical direction for a ~50-person org (within an immediate broader org of 200+) on generative world models, autoregressive transformers, model compression, and LiDAR simulation.
+        {profile.role} and formal Tech Lead at {profile.currentEmployer.name}, directly leading technical direction for a ~50-person org (within an immediate broader org of over ~200) on generative world models, autoregressive transformers, model compression, and LiDAR simulation.
       </p>
 
       <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-[0.86rem]" data-no-print>
@@ -178,14 +178,18 @@ const displayedEducation = profile.education
           <article class="print-break-avoid pt-6 pb-6 border-t border-[var(--border-subtle)] first:pt-0 first:border-t-0 last:pb-0 space-y-1.5">
             <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4">
               <h3 class="font-display text-[1.18rem] font-medium text-[var(--ink)] leading-[1.3]">
-                <a
-                  href={edu.url}
-                  target={edu.url.startsWith('https://luisperez.me') ? undefined : '_blank'}
-                  rel={edu.url.startsWith('https://luisperez.me') ? undefined : 'noopener noreferrer'}
-                  class="hover:text-[var(--accent)] transition-colors"
-                >
-                  {edu.institution}
-                </a>
+                {edu.url ? (
+                  <a
+                    href={edu.url}
+                    target={edu.url.startsWith('https://luisperez.me') ? undefined : '_blank'}
+                    rel={edu.url.startsWith('https://luisperez.me') ? undefined : 'noopener noreferrer'}
+                    class="hover:text-[var(--accent)] transition-colors"
+                  >
+                    {edu.institution}
+                  </a>
+                ) : (
+                  edu.institution
+                )}
               </h3>
               <p class="text-[0.86rem] tabular-nums text-[var(--ink-muted)] shrink-0">
                 {edu.graduationYear}
@@ -219,19 +223,27 @@ const displayedEducation = profile.education
               </p>
             )}
 
-            {edu.institution.includes('Stanford') && profile.geometricDeepLearningTalkUrl && (
-              <p class="text-[0.86rem] text-[var(--ink-secondary)] leading-relaxed">
-                Focused on convolutional neural networks, sequence models for vision and language, and graph neural networks for{' '}
-                <a
-                  href={profile.geometricDeepLearningTalkUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="prose-link"
-                >
-                  geometric deep learning (talk) ↗
-                </a>
-                .
-              </p>
+            {edu.notes && edu.notes.length > 0 && (
+              <div class="space-y-1">
+                {edu.notes.map((note) => (
+                  <p class="text-[0.86rem] text-[var(--ink-secondary)] leading-relaxed">{note}</p>
+                ))}
+              </div>
+            )}
+
+            {edu.links && edu.links.length > 0 && (
+              <div class="flex flex-wrap gap-x-4 gap-y-1 text-[0.85rem] pt-0.5">
+                {edu.links.map((link) => (
+                  <a
+                    href={link.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="subtle-link"
+                  >
+                    {link.label} ↗
+                  </a>
+                ))}
+              </div>
             )}
           </article>
         ))}
@@ -343,6 +355,42 @@ const displayedEducation = profile.education
           </div>
         ))}
       </div>
+
+      {profile.openSourceProjects.length > 0 && (
+        <div class="pt-6 border-t border-[var(--border-subtle)] space-y-2.5">
+          <div class="flex items-baseline justify-between gap-3">
+            <h3 class="font-display text-[1.12rem] font-medium text-[var(--ink)]">
+              Selected open source
+            </h3>
+            <a
+              href="https://github.com/kandluis"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="subtle-link text-[0.84rem]"
+              data-no-print
+            >
+              GitHub (@kandluis) ↗
+            </a>
+          </div>
+          <ul class="space-y-1.5 text-[0.9rem] text-[var(--ink-secondary)] leading-relaxed">
+            {profile.openSourceProjects.map((repo) => (
+              <li class="print-break-avoid">
+                <a
+                  href={repo.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="font-mono text-[0.84rem] prose-link"
+                >
+                  {repo.name}
+                </a>
+                <span class="tabular-nums text-[0.82rem] text-[var(--ink-muted)]"> ({repo.stars}★)</span>
+                <span aria-hidden="true" class="mx-1.5 text-[var(--border-strong)]">·</span>
+                <span>{repo.summary}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   </div>
 </BaseLayout>

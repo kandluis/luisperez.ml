@@ -12,13 +12,20 @@ authors:
   - "Seongjae Lee"
   - "Xueying Guo"
   - "Brett Wiltshire"
-etAl: true
+  - "Peter W. Battaglia"
+  - "Vishal Gupta"
+  - "Ang Li"
+  - "Zhongwen Xu"
+  - "Alvaro Sanchez-Gonzalez"
+  - "Yujia Li"
+  - "Petar Veličković"
+etAl: false
 date: 2021-10-26
 venue: "CIKM 2021"
 venueFull: "Proceedings of the 30th ACM International Conference on Information & Knowledge Management (CIKM)"
 venueType: "conference"
 featured: true
-impactNote: "Deployed globally in Google Maps with the Maps team (team result: 13.5% first-launch and 10%+ global error reduction across about 100 regions; DeepMind public figure: up to 50% better real-time ETA accuracy in major cities)."
+impactNote: "Deployed globally in Google Maps with the Maps team (team result: 13.5% reduction in the partner's key metric at first launch and 10%+ reduction at global rollout across about 100 regions; DeepMind public figure: up to 50% better real-time arrival-time accuracy in major cities)."
 tags:
   - "Graph Neural Networks"
   - "Production ML"
@@ -27,12 +34,13 @@ excerpt: "Co-authored CIKM 2021 paper presenting a graph neural network estimato
 paperUrl: "https://dl.acm.org/doi/abs/10.1145/3459637.3481916"
 pdfUrl: "/files/eta-prediction.pdf"
 doi: "10.1145/3459637.3481916"
-citation: "Austin Derrow-Pinion, Jennifer She, David Wong, Oliver Lange, Todd Hester, Luis Perez, Marc Nunkesser, Seongjae Lee, Xueying Guo, Brett Wiltshire, et al. ETA Prediction with Graph Neural Networks in Google Maps. CIKM, 2021."
+arxivId: "2108.11482"
+citation: "Austin Derrow-Pinion, Jennifer She, David Wong, Oliver Lange, Todd Hester, Luis Perez, Marc Nunkesser, Seongjae Lee, Xueying Guo, Brett Wiltshire, Peter W. Battaglia, Vishal Gupta, Ang Li, Zhongwen Xu, Alvaro Sanchez-Gonzalez, Yujia Li, Petar Veličković. ETA Prediction with Graph Neural Networks in Google Maps. CIKM, 2021. https://doi.org/10.1145/3459637.3481916"
 bibtexKey: "derrow2021eta"
 bibtex: |
   @inproceedings{derrow2021eta,
     title={ETA Prediction with Graph Neural Networks in Google Maps},
-    author={Derrow-Pinion, Austin and She, Jennifer and Wong, David and Lange, Oliver and Hester, Todd and Perez, Luis and Nunkesser, Marc and Lee, Seongjae and Guo, Xueying and Wiltshire, Brett and others},
+    author={Derrow-Pinion, Austin and She, Jennifer and Wong, David and Lange, Oliver and Hester, Todd and Perez, Luis and Nunkesser, Marc and Lee, Seongjae and Guo, Xueying and Wiltshire, Brett and Battaglia, Peter W. and Gupta, Vishal and Li, Ang and Xu, Zhongwen and Sanchez-Gonzalez, Alvaro and Li, Yujia and Veličković, Petar},
     booktitle={Proceedings of the 30th ACM International Conference on Information \& Knowledge Management (CIKM)},
     pages={3767--3776},
     year={2021},

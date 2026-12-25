@@ -50,7 +50,7 @@ export function buildPersonEntity() {
       .map((edu) => ({
         '@type': 'CollegeOrUniversity',
         name: edu.institution,
-        sameAs: edu.url,
+        ...(edu.url ? { sameAs: edu.url } : {}),
       })),
     knowsAbout: profile.knowsAbout,
     sameAs: profile.socials.map((s) => s.url),

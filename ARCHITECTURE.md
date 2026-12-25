@@ -12,7 +12,7 @@ It compiles a single typed data layer into zero-JavaScript static HTML, rich aca
 flowchart TD
     subgraph Source["1. Single Source of Truth (Typed & Validated)"]
         P["src/data/profile.ts\n(Bio, Career, Education, Skills, Press, Principles)"]
-        PUB["src/content/publications/*.md\n(9 Papers · Zod-validated frontmatter + BibTeX)"]
+        PUB["src/content/publications/*.md\n(10 Papers · Zod-validated frontmatter + BibTeX)"]
         TCH["src/content/teaching/*.md\n(NC A&T COMP285 Course)"]
         AST["public/files/*.pdf & public/images/*\n(Preserved PDFs, Avatar, Icons, CNAME)"]
     end
@@ -31,7 +31,7 @@ flowchart TD
     end
 
     subgraph Consumers["4. Consumers"]
-        HUM["Human Visitors\n(T-shaped Editorial UI, Dark Mode, Agent View Toggle)"]
+        HUM["Human Visitors\n(Single-Column Editorial UI, Dark Mode, Markdown Toggle)"]
         BOT["Search & Academic Crawlers\n(Google, Google Scholar, Perplexity, OpenAI/Anthropic Bots)"]
         AGT["AI Agents & Coding Assistants\n(Claude, Cursor, A2A & WebMCP Browsers)"]
     end
@@ -91,13 +91,18 @@ sequenceDiagram
 ## 3. Dual-Audience Design Decisions
 
 ### Human UX/UI
-- **6-Second Scannability (`/`):** Above-the-fold editorial hero establishes identity, current role (Senior Staff / Principal Engineer & formal Tech Lead at Waymo directing a ~50-person org within a 200+ broader org), prior affiliations (Meta AI, DeepMind, Google, NC A&T), education (Stanford MS, Harvard BA), contact links, a Waymo world modeling, compression, and simulation showcase, and a structured proof summary (`Waymo`, `38% Lower Simulation Cost`, `6.2k+ Citations`, `10B+/mo Prior Systems & ML Scale`).
-- **Progressive Disclosure:** Compact homepage cards lead cleanly into full views:
-  - `/experience/` — Complete work history with quantified bullets, skills matrix, education, and print-ready `@media print` styling.
-  - `/publications/` — Instant client-side progressive-enhancement search, venue/topic filter chips, and 1-click BibTeX copy (with all 9 papers fully rendered in static HTML for zero-JS visitors).
+- **Warm Single-Column Editorial Landing Page (`/`):** A focused 740px single-column layout organized into four beats:
+  1. Portrait, greeting, current role (Senior Staff / Principal Engineer & formal Tech Lead at Waymo directing a ~50-person org within an immediate broader org of over ~200), direct contact/social links, and a 3-paragraph bio letter covering Waymo, Meta AI, DeepMind, Google, NC A&T, Stanford, Harvard, ~6,400 Google Scholar citations (h-index 8), and a pending 2025 US patent application.
+  2. Selected work (6 curated items linking to Waymo, COMP285, Google Maps GNNs, Meta AI, Procella, and Data Augmentation).
+  3. Career timeline snapshot (7 roles linking to `/experience/#<id>`).
+  4. Mission & operating principles.
+  *(Structured `proofMetrics` — `Waymo`, `38% Lower Simulation Cost`, `6.4k+ Citations`, `Tens of billions/mo Prior Systems & ML Scale` — along with `focusThemes`, `detailedBioParagraphs`, and `highlights` are emitted into `/index.md`, `/llms-full.txt`, and MCP `get_profile` rather than duplicating cards on `/` HTML.)*
+- **Progressive Disclosure:** Compact homepage sections lead cleanly into full views:
+  - `/experience/` — Complete work history with quantified bullets, supporting external references, education (with notes & honors references), patents, technical skills, publications/teaching/open-source summaries, and print-ready `@media print` styling.
+  - `/publications/` — Instant client-side progressive-enhancement search, venue/topic filter chips, and 1-click BibTeX copy (with all 10 papers fully rendered in static HTML for zero-JS visitors).
   - `/publication/<slug>` — Dedicated monograph layout per paper with full abstract, author highlights, impact summary, PDF/publisher/code actions, and copyable citation + BibTeX.
   - `/teaching/` & `/teaching/comp285-algorithms/` — NC A&T course impact metrics, syllabus, YouTube lectures, and open course links.
-- **Human / Agent View Toggle:** Every content page includes a header pill (`Human` | `Agent`) that switches in-place to the exact clean Markdown served to AI agents, displaying an estimated token count, 1-click Copy Markdown, and quick links to machine endpoints. Without JavaScript, the `Agent` link navigates directly to the `.md` mirror.
+- **In-Page Markdown Toggle (`md`):** Every content page includes a compact header `md` toggle (`Header.astro` + `AgentViewPanel.astro`) that switches in-place to the exact clean Markdown served to AI agents, displaying an estimated token count, 1-click Copy Markdown, and quick links to machine endpoints. Without JavaScript, the `md` link navigates directly to the `.md` mirror.
 - **Zero-JS Core & Accessibility:** Tailwind CSS v4 compiles minimal static CSS; dark mode respects `prefers-color-scheme` with flash-free hydration; semantic landmarks (`<header>`, `<main>`, `<article>`, `<nav>`, `<footer>`) and skip links are built into `src/layouts/BaseLayout.astro`.
 
 ### Bot & AI-Agent Layer
@@ -106,12 +111,12 @@ All machine formats are generated automatically during `astro build` from `src/d
 | Endpoint / Mechanism | Format | Purpose |
 | :--- | :--- | :--- |
 | `/llms.txt` | Markdown | Curated AI-agent discovery map following the `llms.txt` specification |
-| `/llms-full.txt` | Markdown | Complete single-request dossier (bio, CV, all 9 abstracts & BibTeX, teaching) |
+| `/llms-full.txt` | Markdown | Complete single-request dossier (bio, CV, all 10 abstracts & BibTeX, teaching) |
 | `/index.md`, `/experience.md`, `/publications.md`, `/publication/<slug>.md`, `/teaching.md`, `/teaching/<slug>.md`, `/terms.md` | `text/markdown` | Direct per-page Markdown mirrors |
 | `Accept: text/markdown` (or `?format=md`) | `text/markdown` | RFC 9110 HTTP content negotiation via `worker/index.ts` returning `Vary: Accept`, `Content-Signal`, and `x-markdown-tokens` |
 | `/resume.json` | JSON Resume v1 | Standard structured career, education, awards, publications, and skills |
 | `/publications.json` | JSON | Typed publication catalog with DOI, arXiv ID, tags, abstracts, PDF URLs, and BibTeX |
-| `/publications.bib` | BibTeX | Complete BibTeX bibliography for all 9 papers |
+| `/publications.bib` | BibTeX | Complete BibTeX bibliography for all 10 papers |
 | `/mcp` | JSON-RPC 2.0 (Streamable HTTP) | Public read-only MCP server exposing 6 tools and 5 resources (`worker/mcp.ts`) |
 | `/.well-known/agent-card.json` & `/.well-known/agent.json` | JSON (A2A) | Agent2Agent capability discovery card |
 | `/.well-known/mcp/server-card.json` | JSON | MCP Server Card metadata for automated agent registries |
@@ -150,7 +155,7 @@ Migrating off Jekyll/academicpages preserves all inbound links, academic citatio
 | `/experience`, `/experience/` | Canonical 200 OK | `/experience/` |
 | `/portfolio`, `/portfolio/` | 301 Redirect (+ HTML fallback) | `/experience/` |
 | `/publications`, `/publications/` | Canonical 200 OK | `/publications/` |
-| `/publication/<9 legacy slugs>` | Canonical 200 OK (no redirect hop via Worker) | Exact legacy slug preserved |
+| `/publication/<9 legacy slugs + 2022 R Journal>` | Canonical 200 OK (no redirect hop via Worker) | Exact legacy slugs preserved alongside 10th paper |
 | `/publication/2014-spring-teaching-1` | 301 Redirect (+ HTML fallback) | `/teaching/comp285-algorithms/` |
 | `/teaching`, `/teaching/` | Canonical 200 OK | `/teaching/` |
 | `/terms/`, `/sitemap/`, `/404.html`, `/feed.xml`, `/sitemap.xml` | Canonical 200 OK | Preserved |
@@ -162,7 +167,7 @@ Migrating off Jekyll/academicpages preserves all inbound links, academic citatio
 - Fixed copy-pasted image-augmentation excerpt on `2021-10-26-eta-prediction` (now accurately summarizes Google Maps GNN ETA prediction).
 - Populated `sameAs` links in `Person` JSON-LD (previously emitted `null`), added `og:image` and real `og:description`.
 - Fixed broken Google Scholar conditional (`author.googlescholar` → `profile.socials`).
-- Fixed missing local PDF link for `2017-12-11-yelp-reviews` by pointing directly to `https://arxiv.org/pdf/1712.04350.pdf`.
+- Fixed missing local PDF link for `2017-12-11-yelp-reviews` by pointing directly to `https://arxiv.org/pdf/1712.04350`.
 - Cleaned typos in experience descriptions and removed deprecated Universal Analytics / `linkhelp.clients.google.com` scripts.
 
 ---
@@ -185,7 +190,7 @@ Migrating off Jekyll/academicpages preserves all inbound links, academic citatio
 ├── src/
 │   ├── content.config.ts         # Zod schemas for publications & teaching collections
 │   ├── content/
-│   │   ├── publications/*.md     # Canonical source for all 9 papers
+│   │   ├── publications/*.md     # Canonical source for all 10 papers
 │   │   └── teaching/*.md         # Canonical source for COMP285 course
 │   ├── data/profile.ts           # Canonical bio, career, skills, education, press, principles
 │   ├── lib/

@@ -10,7 +10,7 @@ See **[ARCHITECTURE.md](./ARCHITECTURE.md)** for full system diagrams, machine/a
 
 ## Key Capabilities
 
-- **Human UX:** Scannable T-shaped editorial + Bento landing page, dark/light mode, printable CV (`/experience/`), interactive search/filter publications archive with 1-click BibTeX copy (`/publications/`), and an in-page **Human / Agent View** toggle.
+- **Human UX:** Warm, human-first single-column editorial landing page (`/`), dark/light mode, printable CV (`/experience/`), interactive search/filter archive of 10 publications with 1-click BibTeX copy (`/publications/`), and a compact header `md` toggle for inspecting the plain Markdown view in-page.
 - **AI-Agent & Crawler Layer (Single Source of Truth):**
   - **Markdown Content Negotiation:** Request any page with `Accept: text/markdown` (or append `.md` / `?format=md`) for clean, token-efficient Markdown with `Vary: Accept`, `Content-Signal`, and `x-markdown-tokens` headers.
   - **LLMs Index & Full Dossier:** [`/llms.txt`](https://luisperez.me/llms.txt) and [`/llms-full.txt`](https://luisperez.me/llms-full.txt).

@@ -24,6 +24,7 @@ export const GET: APIRoute = async () => {
       mission: profile.mission,
       principles: profile.principles,
       highlights: profile.highlights,
+      openSourceProjects: profile.openSourceProjects,
       pressCoverage: profile.pressCoverage,
     },
     experience: profile.experience,

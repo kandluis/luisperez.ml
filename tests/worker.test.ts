@@ -226,7 +226,18 @@ describe('Read-only MCP Streamable HTTP Server (/mcp)', () => {
     });
     const searchData = JSON.parse(searchRes.json.result.content[0].text);
     expect(searchData.count).toBe(1);
+    expect(searchData.totalPublications).toBe(10);
     expect(searchData.publications[0].slug).toBe('2019-09-09-procella');
+
+    const rJournalRes = await rpc({
+      jsonrpc: '2.0',
+      id: 121,
+      method: 'tools/call',
+      params: { name: 'get_publication', arguments: { slug: '2022-12-01-making-provenance-work-for-you' } },
+    });
+    const rJournalData = JSON.parse(rJournalRes.json.result.content[0].text);
+    expect(rJournalData.doi).toBe('10.32614/RJ-2023-003');
+    expect(rJournalData.venue).toContain('R Journal');
 
     const pubRes = await rpc({
       jsonrpc: '2.0',

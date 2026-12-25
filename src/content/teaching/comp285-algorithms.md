@@ -13,10 +13,8 @@ instructor: "Luis A. Perez"
 schedule: "Mon, Wed & Fri · 12:00 PM – 12:50 PM"
 prerequisites: "COMP 280, MATH 131"
 courseUrl: "https://algorithms.luisperez.me"
-legacyCourseUrl: "https://kandluis.github.io/algorithms-course/"
+legacyCourseUrl: "https://github.com/kandluis/algorithms-course"
 youtubePlaylistUrl: "https://www.youtube.com/playlist?list=PL0KKKLEqGOyIgXP_kzDFcS9OB807s2Ar5"
-piazzaUrl: "https://piazza.com/north_carolina_at_state_university/spring2022/comp285/home"
-staffEmail: "laperez@ncat.edu"
 excerpt: "Industry-aligned algorithms curriculum designed and taught at North Carolina A&T State University through Meta's Engineer-in-Residence program, serving 400+ undergrad and 20+ graduate students."
 metrics:
   - label: "Course Satisfaction"
@@ -29,15 +27,15 @@ metrics:
     value: ">10% Meta FT offers"
 ---
 
-As part of the Engineer-in-Residence program at Meta Platforms, I spent 6 months as Visiting Faculty at [North Carolina Agricultural and Technical State University](https://www.ncat.edu) (NC A&T).
+As part of the Engineer-in-Residence program at Meta Platforms, I spent the Spring 2022 semester (five months) as Visiting Faculty at [North Carolina Agricultural and Technical State University](https://www.ncat.edu) (NC A&T).
 
 ## Course Resources
 
-All lecture notes, assignments, and open-source course materials are publicly available at **[COMP285: Algorithm Foundations for AI and Cybersecurity](https://algorithms.luisperez.me)** (with full recorded lectures on [YouTube](https://www.youtube.com/playlist?list=PL0KKKLEqGOyIgXP_kzDFcS9OB807s2Ar5)).
+All lecture notes, assignments, and open-source course materials are publicly available at **[COMP285: Algorithm Foundations for AI and Cybersecurity](https://algorithms.luisperez.me)** (with full recorded lectures on [YouTube](https://www.youtube.com/playlist?list=PL0KKKLEqGOyIgXP_kzDFcS9OB807s2Ar5) and source materials on [GitHub](https://github.com/kandluis/algorithms-course)).
 
 ## Background
 
-North Carolina A&T is a historically Black university established in 1891 in Greensboro, NC. With 12,212 students enrolled in Spring 2022, it is the largest HBCU in the United States. The Computer Science department in the College of Engineering has ~380–400+ undergraduate students and a growing graduate program centered on cybersecurity and AI (part of Meta’s AI Learning Alliance, AILA), spanning:
+North Carolina A&T is a historically Black university established in 1891 in Greensboro, NC. With 12,212 students enrolled in Spring 2022, it is the largest HBCU in the United States. The Computer Science department in the College of Engineering has 400+ undergraduate students and a growing graduate program centered on cybersecurity and AI (part of [Meta’s AI Learning Alliance (AILA)](https://ai.meta.com/blog/ai-learning-alliance/)), spanning:
 
 * Artificial Intelligence & Machine Learning
 * Cybersecurity

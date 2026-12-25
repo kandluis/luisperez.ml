@@ -101,6 +101,7 @@ const publicationSlugs = [
   '2021-02-21-code-generation',
   '2021-02-21-self-play',
   '2021-10-26-eta-prediction',
+  '2022-12-01-making-provenance-work-for-you',
 ];
 
 for (const slug of publicationSlugs) {
@@ -136,10 +137,29 @@ const resume = JSON.parse(readText('resume.json'));
 assert(resume.basics?.name === 'Luis Perez', 'resume.json basics.name must be Luis Perez');
 assert(resume.basics?.email === 'contact@luisperez.me', 'resume.json email mismatch');
 assert(Array.isArray(resume.work) && resume.work.length === 7, `Expected 7 work entries, got ${resume.work?.length}`);
-assert(Array.isArray(resume.publications) && resume.publications.length === 9, `Expected 9 publications in resume.json`);
+assert(Array.isArray(resume.publications) && resume.publications.length === 10, `Expected 10 publications in resume.json`);
+
+const nacogdochesEdu = resume.education?.find((e) => e.institution === 'Nacogdoches High School');
+assert(nacogdochesEdu && !('url' in nacogdochesEdu), 'Nacogdoches High School must not emit a self-linking url in resume.json');
+assert(
+  resume.education?.every((e) => !('courses' in e)),
+  'resume.json education entries must not map honors/test scores into courses',
+);
+const deturAward = resume.awards?.find((a) => a.title === 'Harvard Detur Book Prize');
+const johnHarvardAward = resume.awards?.find((a) => a.title === 'John Harvard Scholar');
+const patentAward = resume.awards?.find((a) => a.awarder === 'US Patent Application (Pending)');
+assert(deturAward && !('date' in deturAward), 'Harvard Detur Book Prize must not hardcode graduation year 2016');
+assert(johnHarvardAward && !('date' in johnHarvardAward), 'John Harvard Scholar must not hardcode graduation year 2016');
+assert(
+  patentAward && patentAward.summary === 'First-named inventor',
+  'Pending US patent award in resume.json must set awarder="US Patent Application (Pending)" and summary="First-named inventor"',
+);
+
+const serverCard = JSON.parse(readText('.well-known/mcp/server-card.json'));
+assert(!('$schema' in serverCard), 'MCP server card must omit the dead 404 $schema URL');
 
 const pubsJson = JSON.parse(readText('publications.json'));
-assert(pubsJson.count === 9 && pubsJson.publications.length === 9, 'publications.json must contain all 9 papers');
+assert(pubsJson.count === 10 && pubsJson.publications.length === 10, 'publications.json must contain all 10 papers');
 const etaPaper = pubsJson.publications.find((p) => p.slug === '2021-10-26-eta-prediction');
 assert(
   etaPaper && !etaPaper.excerpt.toLowerCase().includes('data augmentation'),
@@ -149,7 +169,7 @@ assert(
 // 3. Validate BibTeX, llms.txt, llms-full.txt, robots.txt, feed.xml
 const bib = readText('publications.bib');
 const bibEntries = bib.match(/@(inproceedings|article|techreport)\{/g) || [];
-assert(bibEntries.length === 9, `Expected 9 BibTeX entries in publications.bib, got ${bibEntries.length}`);
+assert(bibEntries.length === 10, `Expected 10 BibTeX entries in publications.bib, got ${bibEntries.length}`);
 
 const llmsTxt = readText('llms.txt');
 assert(llmsTxt.includes('# Luis Perez') && llmsTxt.includes('/llms-full.txt') && llmsTxt.includes('/mcp'), 'llms.txt missing required links');
@@ -166,7 +186,7 @@ assert(robots.includes('GPTBot') && robots.includes('ClaudeBot') && robots.inclu
 const feed = readText('feed.xml');
 assert(feed.includes('<feed xmlns="http://www.w3.org/2005/Atom">') && feed.includes('ETA Prediction'), 'feed.xml invalid');
 
-// 4. Validate JSON-LD on HTML pages & Google Scholar citation_* tags on all 9 publication pages
+// 4. Validate JSON-LD on HTML pages & Google Scholar citation_* tags on all 10 publication pages
 const jsonLdRe = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
 for (const rel of ['index.html', 'experience/index.html', 'publications/index.html', 'teaching/index.html']) {
   const html = readText(rel);
@@ -213,36 +233,75 @@ for (const fullFile of htmlFiles) {
   }
 }
 
-// 6. Verify all critical legacy external URLs are preserved somewhere in the built site
+// 6. Verify all canonical external URLs and supporting references are preserved in the built site
 const allHtmlConcat = htmlFiles.map((f) => fs.readFileSync(f, 'utf8')).join('\n');
 const preservedExternalUrls = [
   'https://waymo.com/',
-  'https://ai.facebook.com/',
-  'https://ai.facebook.com/blog/reengineering-facebook-ais-deep-learning-platforms-for-interoperability/',
-  'https://www.deepmind.com',
-  'https://www.deepmind.com/blog/traffic-prediction-with-advanced-graph-neural-networks',
-  'https://blog.google/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/',
-  'https://research.google/pubs/pub48388/',
+  'https://waymo.com/research/',
+  'https://ai.meta.com/',
+  'https://ai.meta.com/blog/reengineering-facebook-ais-deep-learning-platforms-for-interoperability/',
+  'https://github.com/Lightning-AI/pytorch-lightning/pulls?q=is%3Apr+author%3Akandluis',
+  'https://github.com/facebookresearch/recipes',
+  'https://github.com/facebookresearch/recipes/issues?q=involves%3Akandluis',
+  'https://github.com/facebookresearch/mmf',
+  'https://arxiv.org/abs/2205.01068',
+  'https://ai.meta.com/blog/democratizing-access-to-large-scale-language-models-with-opt-175b/',
+  'https://github.com/facebookresearch/metaseq',
+  'https://github.com/facebookresearch/multimodal',
+  'https://pytorch.org/blog/introducing-torchmultimodal/',
+  'https://pytorch.org/blog/scaling-multimodal-foundation-models-in-torchmultimodal-with-pytorch-distributed/',
+  'https://github.com/meta-pytorch/torcheval',
+  'https://meta-pytorch.org/torcheval/stable/index.html',
+  'https://horizon.meta.com/',
+  'https://developers.meta.com/horizon/',
+  'https://deepmind.google/',
+  'https://deepmind.google/blog/traffic-prediction-with-advanced-graph-neural-networks/',
+  'https://blog.google/products-and-platforms/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/',
+  'https://arxiv.org/abs/2108.11482',
+  'https://www.youtube.com/watch?v=a6WCZn7kOhk',
+  'https://research.google/pubs/procella-unifying-serving-and-analytical-data-at-youtube/',
   'https://www.vldb.org/pvldb/vol12/p2022-chattopadhyay.pdf',
+  'https://blog.acolyer.org/2019/09/11/procella/',
+  'https://research.google/pubs/autofdo-automatic-feedback-directed-optimization-for-warehouse-scale-applications/',
+  'https://github.com/google/autofdo',
+  'https://www.okta.com/products/workflows/',
+  'https://techcrunch.com/2019/03/08/okta-to-acquire-workflow-automation-startup-azuqua-for-52-5m/',
+  'https://www.zdnet.com/article/okta-to-acquire-integration-platform-azuqua/',
+  'https://www.ge.com/news/press-releases/ge-predix-software-platform-offers-20-potential-increase-performance-across-customer',
+  'https://www.finsmes.com/2017/08/azuqua-closes-10-8m-series-b-funding.html',
   'https://dl.acm.org/doi/abs/10.1145/3459637.3481916',
   'https://arxiv.org/abs/1712.04621',
   'https://arxiv.org/abs/1712.04350',
   'https://arxiv.org/abs/2102.10535',
   'https://arxiv.org/abs/2102.10540',
   'https://www.mdpi.com/2227-9709/5/1/12',
+  'https://journal.r-project.org/articles/RJ-2023-003/',
   'https://web.stanford.edu/class/archive/cs/cs224n/cs224n.1194/reports/default/15709657.pdf',
-  'https://github.com/facebookresearch/recipes',
-  'https://pytorch.org/tutorials/recipes/recipes_index.html',
   'https://github.com/kandluis/terrazero',
   'https://github.com/kandluis/sap2000',
   'https://github.com/End-to-end-provenance/RDataTracker',
+  'https://end-to-end-provenance.github.io/',
+  'https://cran.r-project.org/web/packages/rdtLite/index.html',
+  'https://github.com/End-to-end-provenance/rdtLite',
+  'https://github.com/End-to-end-provenance/rdt',
+  'https://harvardforest2.fas.harvard.edu/asp/hf/php/reu/reu_abstract_view.php?id=3059',
+  'https://harvardforest.fas.harvard.edu/education-opportunities/undergraduate-students/summer-research-program/summer-program-funders-partners/gardner/',
+  'https://seas.harvard.edu/news/robotic-construction-crew-needs-no-foreman',
+  'https://news.harvard.edu/gazette/story/2014/02/robots-to-the-rescue-2/',
+  'https://www.thecrimson.com/article/2015/12/7/pbk-senior-48-2016/',
   'https://algorithms.luisperez.me',
-  'https://kandluis.github.io/algorithms-course/',
+  'https://github.com/kandluis/algorithms-course',
+  'https://ai.meta.com/blog/ai-learning-alliance/',
+  'https://news.txst.edu/inside-txst/2022/texas-state-computer-science-program-partners-with-meta.html',
   'https://www.youtube.com/playlist?list=PL0KKKLEqGOyIgXP_kzDFcS9OB807s2Ar5',
   'https://scholar.google.com/citations?user=WdafpDsAAAAJ&hl=en',
   'https://github.com/kandluis',
+  'https://github.com/kandluis/crime-prediction',
+  'https://github.com/kandluis/cs251',
+  'https://github.com/kandluis/code-gen',
+  'https://github.com/kandluis/cs155-projects',
   'https://www.linkedin.com/in/nautilik',
-  'https://twitter.com/nautilik',
+  'https://x.com/nautilik',
   'https://www.youtube.com/@nautilik',
   'https://www.facebook.com/kandluis',
   'https://graphics.stanford.edu/~djames/',
@@ -252,18 +311,29 @@ const preservedExternalUrls = [
   'https://www.ncat.edu/',
   'https://wyss.harvard.edu/media-post/termes/',
   'https://projects.iq.harvard.edu/provenance-at-harvard/publications/using-introspection-collect-provenance-r',
-  'https://www.oculus.com/horizon-worlds/',
   'https://www.cnbc.com/2020/09/03/covid-19-forced-google-maps-to-change-how-it-predicts-traffic.html',
   'https://www.theverge.com/2020/9/3/21419632/how-google-maps-predicts-traffic-eta-ai-machine-learning-deepmind',
   'https://venturebeat.com/2020/09/03/deepmind-claims-its-ai-improved-google-maps-travel-time-estimates-by-up-to-50/',
   'https://www.engadget.com/google-maps-deep-mind-ai-accuracy-140005698.html',
-  'https://www.cnet.com/news/heres-how-google-maps-uses-ai-to-predict-traffic-and-calculate-routes/',
+  'https://www.cnet.com/tech/mobile/heres-how-google-maps-uses-ai-to-predict-traffic-and-calculate-routes/',
   'https://www.zdnet.com/article/google-maps-and-deepmind-enhance-ai-capabilities-to-improve-route-calculations/',
   'https://www.youtube.com/watch?v=9cxhvQK9ALQ',
 ];
 
 for (const extUrl of preservedExternalUrls) {
   assert(allHtmlConcat.includes(extUrl), `Preserved external URL missing from built site: ${extUrl}`);
+}
+
+const forbiddenUrls = [
+  'https://www.cnet.com/news/heres-how-google-maps-uses-ai-to-predict-traffic-and-calculate-routes/',
+  'https://pytorch.org/tutorials/recipes/recipes_index.html',
+  'https://kandluis.github.io/algorithms-course/',
+  'https://piazza.com/north_carolina_at_state_university/spring2022/comp285/home',
+  'https://about.facebook.com/',
+];
+
+for (const badUrl of forbiddenUrls) {
+  assert(!allHtmlConcat.includes(badUrl), `Removed/broken legacy URL still present in built HTML: ${badUrl}`);
 }
 
 if (errors.length > 0) {

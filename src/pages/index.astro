@@ -33,14 +33,14 @@ const selectedWork = [
     meta: 'CIKM 2021',
     href: '/publication/2021-10-26-eta-prediction',
     summary:
-      'Co-authored DeepMind and Google Maps traffic prediction launch (team result: 10%+ global error reduction across about 100 regions; DeepMind public figure: up to 50% better real-time ETA accuracy in major cities).',
+      'Co-authored DeepMind and Google Maps traffic prediction launch and equal-contribution DeepMind blog post (team result: 10%+ global reduction in the partner’s key metric across about 100 regions; DeepMind public figure: up to 50% better real-time ETA accuracy in major cities).',
   },
   {
     title: 'Multimodal PyTorch platforms, OPT & torchrecipes',
     meta: '2020–2022',
     href: '/experience/#meta-ai',
     summary:
-      'Re-engineered Meta AI’s multimodal PyTorch platforms for interoperability, scaled 100B+ foundation models (including OPT), and open-sourced torchrecipes for reproducible vision, text, and audio training.',
+      'Co-authored Meta AI’s interoperability blog while re-engineering multimodal PyTorch platforms, scaling 100B+ foundation models (including OPT), and open-sourcing torchrecipes for reproducible vision, text, and audio training.',
   },
   {
     title: 'Procella: Unifying Serving and Analytical Data at YouTube',
@@ -54,7 +54,7 @@ const selectedWork = [
     meta: 'arXiv 2017',
     href: '/publication/2017-12-13-effectiveness-of-data-augmentation',
     summary:
-      'Widely cited benchmark (4,100+ citations) comparing classical transformations, GAN-based synthesis, and learned neural augmentation.',
+      'Widely cited benchmark (4,200+ citations) comparing classical transformations, GAN-based synthesis, and learned neural augmentation.',
   },
 ] as const;
 
@@ -175,20 +175,25 @@ const careerRows = profile.experience.map((exp) => ({
         At{' '}
         <a href="https://waymo.com/" target="_blank" rel="noopener noreferrer" class="prose-link">Waymo</a>,
         I serve as formal Tech Lead leading technical direction for a ~50-person org (within an immediate broader org
-        of over 200) building models that simulate road users and sensors to evaluate and train the driving system. Over
+        of over ~200) building models that simulate road users and sensors to evaluate and train the driving system. Over
         the last four years, I’ve moved up the modeling stack from road-user behavior models and distillation, to
         helping start and lead the autoregressive transformer family behind production simulation, to compressing a
         large generative world model for production and working on LiDAR simulation.
       </p>
       <p>
         Before Waymo, I was a Staff Software Engineer and tech lead at{' '}
-        <a href="https://ai.facebook.com/" target="_blank" rel="noopener noreferrer" class="prose-link">Meta AI</a>,
+        <a href="https://ai.meta.com/" target="_blank" rel="noopener noreferrer" class="prose-link">Meta AI</a>,
         working on 100B+ foundation models, re-engineering multimodal PyTorch platforms, and driving 0→1 creator AI
         efforts for Horizon Worlds. Earlier, I was a founding member and tech lead of the graph neural networks team at{' '}
-        <a href="https://www.deepmind.com" target="_blank" rel="noopener noreferrer" class="prose-link">DeepMind</a>,
+        <a href="https://deepmind.google/" target="_blank" rel="noopener noreferrer" class="prose-link">DeepMind</a>,
         taking GNNs to production for Google Maps traffic prediction and YouTube content quality, after spending a few
         years at{' '}
-        <a href="https://research.google/pubs/pub48388/" target="_blank" rel="noopener noreferrer" class="prose-link">Google</a>{' '}
+        <a
+          href="https://research.google/pubs/procella-unifying-serving-and-analytical-data-at-youtube/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="prose-link"
+        >Google</a>{' '}
         building YouTube’s C++ SQL query engine Procella. I also spent a semester as Visiting Faculty at{' '}
         <a href="https://www.ncat.edu/" target="_blank" rel="noopener noreferrer" class="prose-link">North Carolina A&amp;T</a>,
         where I created and taught{' '}
@@ -201,16 +206,16 @@ const careerRows = profile.experience.map((exp) => ({
         <a href="https://graphics.stanford.edu/~djames/" target="_blank" rel="noopener noreferrer" class="prose-link">Doug James</a>{' '}
         and working with{' '}
         <a href="https://profiles.stanford.edu/jure-leskovec" target="_blank" rel="noopener noreferrer" class="prose-link">Jure Leskovec</a>{' '}
-        (with a lasting soft spot for{' '}
+        (with a lasting soft spot for geometric deep learning — see{' '}
         <a
           href={profile.geometricDeepLearningTalkUrl}
           target="_blank"
           rel="noopener noreferrer"
           class="prose-link"
-        >geometric deep learning</a>),
+        >Petar Veličković — Geometric Deep Learning (talk)</a>),
         and a B.A. in Computer Science and Mathematics from{' '}
         <a href="https://www.harvard.edu/" target="_blank" rel="noopener noreferrer" class="prose-link">Harvard</a>.
-        I still enjoy doing research whenever I get the chance; my papers have ~6,200 citations on{' '}
+        I still enjoy doing research whenever I get the chance; my papers have ~6,400 citations (h-index 8) on{' '}
         <a
           href={socialById.scholar?.url}
           target="_blank"

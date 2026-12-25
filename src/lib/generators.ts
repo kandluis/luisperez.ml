@@ -140,6 +140,9 @@ export function generateExperienceMarkdown(
     if (edu.notes?.length) {
       for (const n of edu.notes) lines.push(`- ${n}`);
     }
+    if (edu.links?.length) {
+      lines.push(`- **References:** ${edu.links.map((l) => `[${l.label}](${l.url})`).join(' · ')}`);
+    }
   }
 
   lines.push('', '## Selected Publications');
@@ -161,6 +164,13 @@ export function generateExperienceMarkdown(
     lines.push(
       `- **[${course.data.title}](${absoluteUrl(teachingUrl(course.data.slug))})** — ${course.data.institution} (${course.data.term})`,
     );
+  }
+
+  if (profile.openSourceProjects.length > 0) {
+    lines.push('', '## Selected Open Source');
+    for (const repo of profile.openSourceProjects) {
+      lines.push(`- **[${repo.name}](${repo.url})** (${repo.stars}★) — ${repo.summary}`);
+    }
   }
 
   return `${lines.join('\n')}\n`;
@@ -263,7 +273,7 @@ export function generateCourseMarkdown(course: TeachingEntry): string {
     `- **Prerequisites:** ${course.data.prerequisites}`,
     `- **Course Website:** ${course.data.courseUrl}`,
     ...(course.data.youtubePlaylistUrl ? [`- **YouTube Lectures:** ${course.data.youtubePlaylistUrl}`] : []),
-    ...(course.data.legacyCourseUrl ? [`- **GitHub Course Mirror:** ${course.data.legacyCourseUrl}`] : []),
+    ...(course.data.legacyCourseUrl ? [`- **Course GitHub Repo:** ${course.data.legacyCourseUrl}`] : []),
     ...(course.data.piazzaUrl ? [`- **Piazza Archive:** ${course.data.piazzaUrl}`] : []),
     '',
     '## Impact Metrics',
@@ -418,7 +428,7 @@ export function generateResumeJson(publications: PublicationEntry[]) {
     work: profile.experience.map((exp) => ({
       name: exp.company,
       position: exp.role,
-      url: exp.companyUrl,
+      ...(exp.companyUrl ? { url: exp.companyUrl } : {}),
       startDate: exp.startDate,
       ...(exp.endDate ? { endDate: exp.endDate } : {}),
       summary: exp.summary,
@@ -426,23 +436,23 @@ export function generateResumeJson(publications: PublicationEntry[]) {
     })),
     education: profile.education.map((edu) => ({
       institution: edu.institution,
-      url: edu.url,
+      ...(edu.url ? { url: edu.url } : {}),
       area: edu.field,
       studyType: edu.degree,
       endDate: edu.graduationYear,
-      score: edu.gpa,
-      courses: edu.honors || [],
+      ...(edu.gpa ? { score: edu.gpa } : {}),
     })),
     awards: [
       ...profile.patents.map((p) => ({
-        title: `${p.jurisdiction} (${p.status}, filed ${p.filedYear}): ${p.title}`,
-        awarder: p.role,
+        title: p.title,
+        awarder: 'US Patent Application (Pending)',
         date: p.filedYear,
+        summary: p.role,
       })),
       { title: 'Community Impact Award', awarder: 'Stanford University', date: '2020' },
       { title: 'Phi Beta Kappa', awarder: 'Harvard University', date: '2016' },
-      { title: 'Harvard Detur Book Prize', awarder: 'Harvard University', date: '2016' },
-      { title: 'John Harvard Scholar', awarder: 'Harvard University', date: '2016' },
+      { title: 'Harvard Detur Book Prize', awarder: 'Harvard University' },
+      { title: 'John Harvard Scholar', awarder: 'Harvard University' },
       { title: 'Valedictorian', awarder: 'Nacogdoches High School', date: '2012' },
     ],
     publications: publications.map((pub) => ({
@@ -584,7 +594,6 @@ export function generateAgentCardJson() {
 
 export function generateMcpServerCardJson() {
   return {
-    $schema: 'https://static.modelcontextprotocol.io/schemas/server-card/v1.json',
     name: 'luisperez-me',
     title: `${profile.name} — Personal & Research MCP Server`,
     version: '2.0.0',
