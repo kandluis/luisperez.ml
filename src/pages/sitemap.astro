@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
 import {
   getSortedPublications,
   getSortedTeaching,
@@ -33,66 +34,129 @@ const machineEndpoints = [
   canonicalPath="/sitemap/"
   markdownUrl="/llms.txt"
 >
-  <div class="space-y-12 max-w-[74ch]">
-    <header class="space-y-3 pb-7 border-b border-[var(--rule)]">
-      <h1 class="font-editorial text-[2.25rem] sm:text-[2.85rem] font-normal tracking-[-0.025em] text-[var(--ink)] leading-[1.08]">
+  <div class="space-y-10">
+    <div class="space-y-3 pb-7 border-b border-[var(--border-subtle)]">
+      <h1 class="font-display text-[2rem] sm:text-[2.35rem] font-medium tracking-[-0.025em] leading-[1.12] text-[var(--ink)]">
         Site Index
       </h1>
-      <p class="text-[0.94rem] text-[var(--ink-secondary)] leading-relaxed">
-        Complete list of pages, research papers, and structured endpoints on luisperez.me. For XML crawlers, see{' '}
-        <a href="/sitemap-index.xml" class="editorial-link font-mono text-[0.82rem]">/sitemap-index.xml</a>.
+      <p class="text-[0.98rem] text-[var(--ink-secondary)] leading-[1.68]">
+        Complete directory of pages, research papers, social profiles, and structured endpoints on luisperez.me. For XML crawlers, see{' '}
+        <a href="/sitemap-index.xml" class="prose-link font-mono text-[0.84rem]">/sitemap-index.xml</a>.
       </p>
-    </header>
+    </div>
 
-    <section class="space-y-3">
-      <h2 class="font-editorial italic text-[1.25rem] text-[var(--ink)]">Core Pages</h2>
-      <ul class="space-y-2 text-[0.9rem]">
-        <li><a href="/" class="editorial-link font-medium">About &amp; Bio (/)</a> · <a href="/index.md" class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)]">/index.md</a></li>
-        <li><a href="/experience/" class="editorial-link font-medium">Curriculum Vitae (/experience/)</a> · <a href="/experience.md" class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)]">/experience.md</a></li>
-        <li><a href="/publications/" class="editorial-link font-medium">Publications (/publications/)</a> · <a href="/publications.md" class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)]">/publications.md</a></li>
-        <li><a href="/teaching/" class="editorial-link font-medium">Teaching (/teaching/)</a> · <a href="/teaching.md" class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)]">/teaching.md</a></li>
-        <li><a href="/terms/" class="editorial-link font-medium">Terms &amp; Privacy (/terms/)</a> · <a href="/terms.md" class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)]">/terms.md</a></li>
+    <section aria-labelledby="core-pages-heading" class="space-y-3.5">
+      <h2 id="core-pages-heading" class="font-display text-[1.3rem] font-medium tracking-[-0.015em] text-[var(--ink)]">
+        Core pages
+      </h2>
+      <ul class="space-y-2.5 text-[0.95rem]">
+        <li>
+          <a href="/" class="subtle-link font-medium">About &amp; Bio</a>
+          <span aria-hidden="true" class="mx-1.5 text-[var(--border-strong)]">·</span>
+          <a href="/index.md" class="font-mono text-[0.78rem] quiet-link hover:underline">/index.md</a>
+        </li>
+        <li>
+          <a href="/experience/" class="subtle-link font-medium">Experience &amp; CV</a>
+          <span aria-hidden="true" class="mx-1.5 text-[var(--border-strong)]">·</span>
+          <a href="/experience.md" class="font-mono text-[0.78rem] quiet-link hover:underline">/experience.md</a>
+        </li>
+        <li>
+          <a href="/publications/" class="subtle-link font-medium">Publications</a>
+          <span aria-hidden="true" class="mx-1.5 text-[var(--border-strong)]">·</span>
+          <a href="/publications.md" class="font-mono text-[0.78rem] quiet-link hover:underline">/publications.md</a>
+        </li>
+        <li>
+          <a href="/teaching/" class="subtle-link font-medium">Teaching</a>
+          <span aria-hidden="true" class="mx-1.5 text-[var(--border-strong)]">·</span>
+          <a href="/teaching.md" class="font-mono text-[0.78rem] quiet-link hover:underline">/teaching.md</a>
+        </li>
+        <li>
+          <a href="/terms/" class="subtle-link font-medium">Terms &amp; Privacy Policy</a>
+          <span aria-hidden="true" class="mx-1.5 text-[var(--border-strong)]">·</span>
+          <a href="/terms.md" class="font-mono text-[0.78rem] quiet-link hover:underline">/terms.md</a>
+        </li>
       </ul>
     </section>
 
-    <section class="space-y-3 pt-8 border-t border-[var(--rule)]">
-      <h2 class="font-editorial italic text-[1.25rem] text-[var(--ink)]">Publications ({publications.length})</h2>
-      <ul class="space-y-2.5 text-[0.9rem]">
-        {publications.map((pub) => (
-          <li>
-            <a href={publicationUrl(pub.data.slug)} class="editorial-link font-medium">
-              {pub.data.title}
-            </a>{' '}
-            <span class="font-mono text-[0.76rem] text-[var(--ink-muted)]">({pub.data.venue}, {pub.data.date.getUTCFullYear()})</span>{' '}
-            · <a href={publicationMarkdownUrl(pub.data.slug)} class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)]">.md</a>
-          </li>
-        ))}
+    <section aria-labelledby="sitemap-pubs-heading" class="space-y-3.5 pt-8 border-t border-[var(--border-subtle)]">
+      <h2 id="sitemap-pubs-heading" class="font-display text-[1.3rem] font-medium tracking-[-0.015em] text-[var(--ink)]">
+        Publications ({publications.length})
+      </h2>
+      <ul class="space-y-2.5 text-[0.95rem]">
+        {publications.map((pub) => {
+          const year = pub.data.date.getUTCFullYear();
+          const venueLabel = pub.data.venue.includes(String(year))
+            ? pub.data.venue
+            : `${pub.data.venue}, ${year}`;
+          return (
+            <li class="leading-relaxed">
+              <a href={publicationUrl(pub.data.slug)} class="subtle-link font-medium">
+                {pub.data.title}
+              </a>{' '}
+              <span class="text-[0.84rem] tabular-nums text-[var(--ink-muted)]">
+                ({venueLabel})
+              </span>
+              <span aria-hidden="true" class="mx-1.5 text-[var(--border-strong)]">·</span>
+              <a href={publicationMarkdownUrl(pub.data.slug)} class="font-mono text-[0.78rem] quiet-link hover:underline">
+                .md
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </section>
 
-    <section class="space-y-3 pt-8 border-t border-[var(--rule)]">
-      <h2 class="font-editorial italic text-[1.25rem] text-[var(--ink)]">Teaching</h2>
-      <ul class="space-y-2 text-[0.9rem]">
+    <section aria-labelledby="sitemap-teaching-heading" class="space-y-3.5 pt-8 border-t border-[var(--border-subtle)]">
+      <h2 id="sitemap-teaching-heading" class="font-display text-[1.3rem] font-medium tracking-[-0.015em] text-[var(--ink)]">
+        Teaching
+      </h2>
+      <ul class="space-y-2.5 text-[0.95rem]">
         {teaching.map((course) => (
           <li>
-            <a href={teachingUrl(course.data.slug)} class="editorial-link font-medium">
+            <a href={teachingUrl(course.data.slug)} class="subtle-link font-medium">
               {course.data.title}
-            </a>{' '}
-            · <a href={teachingMarkdownUrl(course.data.slug)} class="font-mono text-xs text-[var(--ink-muted)] hover:text-[var(--accent)]">.md</a>
+            </a>
+            <span aria-hidden="true" class="mx-1.5 text-[var(--border-strong)]">·</span>
+            <a href={teachingMarkdownUrl(course.data.slug)} class="font-mono text-[0.78rem] quiet-link hover:underline">
+              .md
+            </a>
           </li>
         ))}
       </ul>
     </section>
 
-    <section class="space-y-3 pt-8 border-t border-[var(--rule)]">
-      <h2 class="font-editorial italic text-[1.25rem] text-[var(--ink)]">Structured &amp; Machine-Readable Endpoints</h2>
-      <ul class="divide-y divide-[var(--rule-subtle)] border-t border-[var(--rule-subtle)]">
+    <section aria-labelledby="sitemap-socials-heading" class="space-y-3.5 pt-8 border-t border-[var(--border-subtle)]">
+      <h2 id="sitemap-socials-heading" class="font-display text-[1.3rem] font-medium tracking-[-0.015em] text-[var(--ink)]">
+        Profiles &amp; social links
+      </h2>
+      <ul class="space-y-2 text-[0.94rem]">
+        {profile.socials.map((social) => (
+          <li class="flex flex-wrap items-baseline gap-x-2">
+            <a
+              href={social.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="subtle-link font-medium"
+            >
+              {social.label} ↗
+            </a>
+            <span class="text-[0.84rem] text-[var(--ink-muted)]">({social.handle})</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="sitemap-endpoints-heading" class="space-y-3.5 pt-8 border-t border-[var(--border-subtle)]">
+      <h2 id="sitemap-endpoints-heading" class="font-display text-[1.3rem] font-medium tracking-[-0.015em] text-[var(--ink)]">
+        Machine &amp; agent endpoints
+      </h2>
+      <ul class="divide-y divide-[var(--border-subtle)] border-t border-[var(--border-subtle)]">
         {machineEndpoints.map((ep) => (
-          <li class="py-2.5 flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
-            <a href={ep.path} class="font-mono text-[0.78rem] text-[var(--accent)] hover:underline shrink-0 sm:w-56">
+          <li class="py-2.5 flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-4">
+            <a href={ep.path} class="prose-link font-mono text-[0.8rem] shrink-0 sm:w-60">
               {ep.path}
             </a>
-            <span class="text-[0.83rem] text-[var(--ink-secondary)]">{ep.desc}</span>
+            <span class="text-[0.88rem] text-[var(--ink-secondary)]">{ep.desc}</span>
           </li>
         ))}
       </ul>

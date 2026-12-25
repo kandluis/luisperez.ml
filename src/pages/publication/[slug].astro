@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile } from '../../data/profile';
 import {
   formatDisplayDate,
   getSortedPublications,
@@ -31,6 +32,8 @@ const mdPath = publicationMarkdownUrl(data.slug);
 const markdownContent = generatePublicationMarkdown(entry);
 const jsonLd = buildPublicationPageJsonLd(entry);
 const citationTags = buildCitationMetaTags(entry);
+const isPeerReviewed = data.venueType === 'conference' || data.venueType === 'journal';
+const isEtaPaper = data.slug === '2021-10-26-eta-prediction';
 ---
 
 <BaseLayout
@@ -44,34 +47,32 @@ const citationTags = buildCitationMetaTags(entry);
   markdownContent={markdownContent}
   activeNav="publications"
 >
-  <article class="max-w-[74ch] space-y-10">
-    <!-- Breadcrumbs -->
-    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[0.78rem] text-[var(--ink-muted)]">
-      <a href="/" class="hover:text-[var(--accent)] transition-colors">About</a>
-      <span aria-hidden="true">/</span>
-      <a href="/publications/" class="hover:text-[var(--accent)] transition-colors">Publications</a>
-      <span aria-hidden="true">/</span>
-      <span class="font-mono text-[0.73rem] truncate text-[var(--ink-secondary)]">{data.slug}</span>
+  <article class="space-y-9">
+    <!-- Back link -->
+    <nav aria-label="Back to publications" data-no-print>
+      <a href="/publications/" class="quiet-link text-[0.88rem] inline-flex items-center gap-1">
+        ← Publications
+      </a>
     </nav>
 
     <!-- Paper Masthead -->
-    <header class="space-y-5 pb-8 border-b border-[var(--rule)]">
-      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[0.82rem]">
-        <span class="font-editorial italic text-[0.98rem] text-[var(--accent)]">
+    <div class="space-y-4 pb-8 border-b border-[var(--border-subtle)]">
+      <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-[0.86rem]">
+        <span class:list={['font-medium', isPeerReviewed ? 'text-[var(--accent)]' : 'text-[var(--ink-secondary)]']}>
           {data.venue}
         </span>
-        <span aria-hidden="true" class="text-[var(--rule)]">·</span>
-        <time datetime={data.date.toISOString().slice(0, 10)} class="font-mono text-[0.76rem] tabular-nums text-[var(--ink-muted)]">
+        <span aria-hidden="true" class="text-[var(--border-strong)]">·</span>
+        <time datetime={data.date.toISOString().slice(0, 10)} class="tabular-nums text-[var(--ink-muted)]">
           {formatDisplayDate(data.date)}
         </time>
         {data.doi && (
           <>
-            <span aria-hidden="true" class="text-[var(--rule)]">·</span>
+            <span aria-hidden="true" class="text-[var(--border-strong)]">·</span>
             <a
               href={`https://doi.org/${data.doi}`}
               target="_blank"
               rel="noopener noreferrer"
-              class="font-mono text-[0.76rem] text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
+              class="tabular-nums quiet-link hover:underline"
             >
               DOI {data.doi}
             </a>
@@ -79,12 +80,12 @@ const citationTags = buildCitationMetaTags(entry);
         )}
         {data.arxivId && (
           <>
-            <span aria-hidden="true" class="text-[var(--rule)]">·</span>
+            <span aria-hidden="true" class="text-[var(--border-strong)]">·</span>
             <a
               href={`https://arxiv.org/abs/${data.arxivId}`}
               target="_blank"
               rel="noopener noreferrer"
-              class="font-mono text-[0.76rem] text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
+              class="tabular-nums quiet-link hover:underline"
             >
               arXiv:{data.arxivId}
             </a>
@@ -92,14 +93,14 @@ const citationTags = buildCitationMetaTags(entry);
         )}
       </div>
 
-      <h1 class="font-editorial text-[2rem] sm:text-[2.75rem] font-normal tracking-[-0.024em] text-[var(--ink)] leading-[1.12]">
+      <h1 class="font-display text-[1.85rem] sm:text-[2.25rem] font-medium tracking-[-0.024em] text-[var(--ink)] leading-[1.15]">
         {data.title}
       </h1>
 
-      <p class="text-[0.94rem] text-[var(--ink-secondary)] leading-relaxed">
+      <p class="text-[0.95rem] text-[var(--ink-secondary)] leading-relaxed">
         {data.authors.map((author, idx) => (
           <>
-            <span class={author.includes('Perez') ? 'font-medium text-[var(--ink)] underline decoration-[var(--accent-rule)] underline-offset-4' : ''}>
+            <span class={author.includes('Perez') ? 'font-medium text-[var(--ink)] underline decoration-[var(--accent-underline)] underline-offset-4' : ''}>
               {author}
             </span>
             {idx < data.authors.length - 1 ? ', ' : ''}
@@ -109,24 +110,24 @@ const citationTags = buildCitationMetaTags(entry);
       </p>
 
       {data.venueFull && (
-        <p class="font-editorial italic text-[0.88rem] text-[var(--ink-muted)]">{data.venueFull}</p>
+        <p class="text-[0.88rem] italic text-[var(--ink-muted)]">{data.venueFull}</p>
       )}
 
       {data.impactNote && (
-        <blockquote class="border-l-2 border-[var(--accent)] pl-4 py-0.5 text-[0.92rem] text-[var(--ink-secondary)] leading-relaxed">
+        <div class="rounded-[10px] bg-[var(--surface)] px-4 py-3 text-[0.92rem] text-[var(--ink-secondary)] leading-[1.64]">
           <span class="font-medium text-[var(--ink)]">Impact:</span> {data.impactNote}
-        </blockquote>
+        </div>
       )}
 
-      <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2 pt-2 text-[0.875rem]">
+      <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2 pt-1 text-[0.9rem]" data-no-print>
         {data.paperUrl && (
           <a
             href={data.paperUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="accent-link font-medium"
+            class="prose-link font-medium"
           >
-            Read published paper ↗
+            Read paper ↗
           </a>
         )}
         {data.pdfUrl && (
@@ -134,7 +135,7 @@ const citationTags = buildCitationMetaTags(entry);
             href={data.pdfUrl}
             target={data.pdfUrl.startsWith('http') ? '_blank' : undefined}
             rel={data.pdfUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-            class="editorial-link font-medium"
+            class="subtle-link font-medium"
           >
             Download PDF
           </a>
@@ -144,80 +145,111 @@ const citationTags = buildCitationMetaTags(entry);
             href={data.codeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            class="editorial-link"
+            class="subtle-link"
           >
             Source code ↗
           </a>
         )}
-        <a href={mdPath} class="editorial-link font-mono text-[0.76rem] text-[var(--ink-muted)]">
+        <a href={mdPath} class="font-mono text-[0.78rem] quiet-link hover:underline">
           .md
         </a>
       </div>
-    </header>
+    </div>
 
     <!-- Abstract / Body -->
     <section aria-labelledby="abstract-heading" class="space-y-4">
-      <h2 id="abstract-heading" class="font-editorial italic text-[1.25rem] text-[var(--ink)]">
+      <h2 id="abstract-heading" class="font-display text-[1.3rem] font-medium tracking-[-0.015em] leading-[1.25] text-[var(--ink)]">
         Abstract
       </h2>
-      <div class="prose-editorial text-[0.96rem]">
+      <div class="prose-human text-[1.03125rem]">
         <Content />
       </div>
-      <p class="text-[0.78rem] text-[var(--ink-muted)] pt-2">
+      <p class="text-[0.84rem] text-[var(--ink-muted)] pt-1">
         Topics: {data.tags.join(' · ')}
       </p>
     </section>
 
+    <!-- Contextual Press Coverage for Google Maps GNN Paper -->
+    {isEtaPaper && profile.pressCoverage.length > 0 && (
+      <section aria-labelledby="press-heading" class="pt-8 border-t border-[var(--border-subtle)] space-y-4">
+        <h2 id="press-heading" class="font-display text-[1.3rem] font-medium tracking-[-0.015em] leading-[1.25] text-[var(--ink)]">
+          Press coverage
+        </h2>
+        <p class="text-[0.94rem] text-[var(--ink-secondary)] leading-[1.66]">
+          Selected coverage of the September 2020 global launch of graph neural networks for traffic ETA prediction in Google Maps.
+        </p>
+        <ul class="space-y-2.5 text-[0.93rem]">
+          {profile.pressCoverage.map((item) => (
+            <li class="flex flex-col sm:flex-row sm:items-baseline gap-0.5 sm:gap-3">
+              <span class="text-[0.84rem] font-medium text-[var(--ink-muted)] sm:w-28 shrink-0">
+                {item.outlet}
+              </span>
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="subtle-link"
+              >
+                {item.title} ↗
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+
     <!-- Citation & BibTeX -->
-    <section aria-labelledby="citation-heading" class="pt-8 border-t border-[var(--rule)] space-y-6">
-      <h2 id="citation-heading" class="font-editorial italic text-[1.25rem] text-[var(--ink)]">
+    <section aria-labelledby="citation-heading" class="pt-8 border-t border-[var(--border-subtle)] space-y-5">
+      <h2 id="citation-heading" class="font-display text-[1.3rem] font-medium tracking-[-0.015em] leading-[1.25] text-[var(--ink)]">
         Citation &amp; BibTeX
       </h2>
 
       <div class="space-y-2">
         <div class="flex items-baseline justify-between gap-2">
-          <span class="text-[0.8rem] font-medium text-[var(--ink)]">Recommended citation</span>
+          <span class="text-[0.86rem] font-medium text-[var(--ink)]">Recommended citation</span>
           <button
             type="button"
             data-copy-text={data.citation}
-            class="editorial-link text-[0.78rem] cursor-pointer"
+            class="prose-link text-[0.84rem] cursor-pointer"
           >
             Copy citation
           </button>
         </div>
-        <p class="text-[0.88rem] text-[var(--ink-secondary)] leading-relaxed">{data.citation}</p>
+        <p class="text-[0.92rem] text-[var(--ink-secondary)] leading-[1.66]">
+          {data.citation}
+        </p>
       </div>
 
-      <div class="border border-[var(--rule)] bg-[var(--paper-recessed)]">
-        <div class="px-4 py-2 border-b border-[var(--rule)] flex items-center justify-between text-[0.75rem] font-mono">
-          <span class="text-[var(--ink-muted)]">@{data.bibtexKey}</span>
+      <div class="rounded-[10px] bg-[var(--surface)] border border-[var(--border)] overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between text-[0.8rem]">
+          <span class="font-mono text-[0.78rem] text-[var(--ink-muted)]">@{data.bibtexKey}</span>
           <button
             type="button"
             data-copy-text={data.bibtex.trim()}
-            class="text-[var(--ink-secondary)] hover:text-[var(--accent)] underline decoration-[var(--rule)] underline-offset-3 cursor-pointer"
+            class="prose-link text-[0.82rem] cursor-pointer"
           >
             Copy BibTeX
           </button>
         </div>
-        <pre class="p-4 text-[0.78rem] font-mono overflow-x-auto text-[var(--ink)] leading-[1.65]">{data.bibtex.trim()}</pre>
+        <pre class="p-4 text-[0.8rem] font-mono overflow-x-auto text-[var(--ink)] leading-[1.65]">{data.bibtex.trim()}</pre>
       </div>
     </section>
 
     <!-- Prev / Next Navigation -->
-    <nav aria-label="Adjacent publications" class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-8 border-t border-[var(--rule)]">
+    <nav aria-label="Adjacent publications" class="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-8 border-t border-[var(--border-subtle)]" data-no-print>
       {prev ? (
-        <a href={publicationUrl(prev.data.slug)} class="group space-y-1">
-          <span class="font-mono text-[0.72rem] text-[var(--ink-muted)]">← Newer paper</span>
-          <p class="font-editorial text-[1.05rem] text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors leading-snug">
+        <a href={publicationUrl(prev.data.slug)} class="group block -mx-2.5 px-2.5 py-2 rounded-[10px] hover:bg-[var(--surface)] transition-colors space-y-1">
+          <span class="text-[0.82rem] text-[var(--ink-muted)]">← Newer paper</span>
+          <p class="font-display text-[1.02rem] font-medium text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors leading-snug">
             {prev.data.title}
           </p>
         </a>
       ) : <div />}
 
       {next ? (
-        <a href={publicationUrl(next.data.slug)} class="group space-y-1 sm:text-right">
-          <span class="font-mono text-[0.72rem] text-[var(--ink-muted)]">Older paper →</span>
-          <p class="font-editorial text-[1.05rem] text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors leading-snug">
+        <a href={publicationUrl(next.data.slug)} class="group block -mx-2.5 px-2.5 py-2 rounded-[10px] hover:bg-[var(--surface)] transition-colors space-y-1 sm:text-right">
+          <span class="text-[0.82rem] text-[var(--ink-muted)]">Older paper →</span>
+          <p class="font-display text-[1.02rem] font-medium text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors leading-snug">
             {next.data.title}
           </p>
         </a>

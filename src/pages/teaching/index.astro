@@ -19,63 +19,67 @@ const jsonLd = courses[0] ? buildCourseJsonLd(courses[0]) : undefined;
   markdownContent={markdownContent}
   activeNav="teaching"
 >
-  <div class="space-y-12">
-    <header class="pb-8 border-b border-[var(--rule)] space-y-3 max-w-[60ch]">
-      <h1 class="font-editorial text-[2.25rem] sm:text-[3rem] font-normal tracking-[-0.025em] text-[var(--ink)] leading-[1.08]">
+  <div class="space-y-10">
+    <!-- Page Header -->
+    <div class="space-y-3 pb-7 border-b border-[var(--border-subtle)]">
+      <h1 class="font-display text-[2rem] sm:text-[2.35rem] font-medium tracking-[-0.025em] leading-[1.12] text-[var(--ink)]">
         Teaching
       </h1>
-      <p class="text-[0.95rem] text-[var(--ink-secondary)] leading-[1.72]">
+      <p class="text-[0.98rem] text-[var(--ink-secondary)] leading-[1.68]">
         Designing computer science and AI courses with freely accessible lecture notes, assignments, and recorded lectures.
       </p>
-    </header>
+    </div>
 
-    <div class="divide-y divide-[var(--rule)]">
+    <div class="divide-y divide-[var(--border-subtle)]">
       {courses.map((course) => (
-        <article class="py-8 first:pt-0 last:pb-0 grid grid-cols-1 lg:grid-cols-12 gap-y-5 lg:gap-x-10 items-baseline">
-          <div class="lg:col-span-3 space-y-1">
-            <p class="font-mono text-[0.76rem] text-[var(--pine)]">{course.data.courseCode}</p>
-            <p class="text-[0.82rem] text-[var(--ink-secondary)]">{course.data.institution}</p>
-            <p class="font-mono text-[0.74rem] text-[var(--ink-muted)] tabular-nums">{course.data.term}</p>
+        <article class="py-8 first:pt-0 last:pb-0 space-y-5">
+          <div class="space-y-2.5">
+            <p class="text-[0.86rem] tabular-nums text-[var(--ink-muted)]">
+              <span class="font-medium text-[var(--accent)]">{course.data.courseCode}</span>
+              <span aria-hidden="true" class="mx-1.5 text-[var(--border-strong)]">·</span>
+              <span>{course.data.institution}</span>
+              <span aria-hidden="true" class="mx-1.5 text-[var(--border-strong)]">·</span>
+              <span>{course.data.term}</span>
+            </p>
+
+            <h2 class="font-display text-[1.45rem] sm:text-[1.65rem] font-medium tracking-[-0.018em] leading-[1.24] text-[var(--ink)]">
+              <a href={teachingUrl(course.data.slug)} class="hover:text-[var(--accent)] transition-colors">
+                {course.data.title}
+              </a>
+            </h2>
+
+            <p class="text-[0.98rem] text-[var(--ink-secondary)] leading-[1.68]">
+              {course.data.excerpt}
+            </p>
           </div>
 
-          <div class="lg:col-span-9 space-y-5">
-            <div class="space-y-2.5">
-              <h2 class="font-editorial text-[1.65rem] sm:text-[1.95rem] font-normal tracking-[-0.015em] text-[var(--ink)] leading-snug">
-                <a href={teachingUrl(course.data.slug)} class="hover:text-[var(--accent)] transition-colors">
-                  {course.data.title}
-                </a>
-              </h2>
-              <p class="text-[0.94rem] text-[var(--ink-secondary)] leading-[1.7] max-w-[64ch]">
-                {course.data.excerpt}
-              </p>
-            </div>
+          <!-- Balanced 2x2 outcome summary box -->
+          <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 sm:p-5 rounded-[12px] bg-[var(--surface)]">
+            {course.data.metrics.map((m) => (
+              <div class="space-y-0.5">
+                <dt class="text-[0.8rem] text-[var(--ink-muted)]">{m.label}</dt>
+                <dd class="font-display text-[1.16rem] font-medium tabular-nums text-[var(--ink)] leading-snug">
+                  {m.value}
+                </dd>
+              </div>
+            ))}
+          </dl>
 
-            <!-- Quiet horizontal ledger for course outcomes -->
-            <dl class="grid grid-cols-2 sm:grid-cols-4 gap-y-4 gap-x-6 py-4 border-t border-b border-[var(--rule)]">
-              {course.data.metrics.map((m) => (
-                <div>
-                  <dd class="font-editorial text-[1.35rem] tabular-nums text-[var(--ink)]">{m.value}</dd>
-                  <dt class="text-[0.75rem] text-[var(--ink-muted)] mt-0.5">{m.label}</dt>
-                </div>
-              ))}
-            </dl>
-
-            <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-[0.86rem]">
-              <a href={teachingUrl(course.data.slug)} class="accent-link font-medium">
-                Read full syllabus &amp; notes →
+          <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2 pt-1 text-[0.9rem]">
+            <a href={teachingUrl(course.data.slug)} class="prose-link font-medium">
+              Read syllabus &amp; notes →
+            </a>
+            <a href={course.data.courseUrl} target="_blank" rel="noopener noreferrer" class="subtle-link">
+              Course website ↗
+            </a>
+            {course.data.youtubePlaylistUrl && (
+              <a href={course.data.youtubePlaylistUrl} target="_blank" rel="noopener noreferrer" class="subtle-link">
+                YouTube lectures ↗
               </a>
-              <a href={course.data.courseUrl} target="_blank" rel="noopener noreferrer" class="editorial-link">
-                Course website ↗
-              </a>
-              {course.data.youtubePlaylistUrl && (
-                <a href={course.data.youtubePlaylistUrl} target="_blank" rel="noopener noreferrer" class="editorial-link">
-                  YouTube playlist ↗
-                </a>
-              )}
-              <a href={teachingMarkdownUrl(course.data.slug)} class="sm:ml-auto font-mono text-[0.74rem] text-[var(--ink-muted)] hover:text-[var(--accent)]">
-                .md
-              </a>
-            </div>
+            )}
+            <a href={teachingMarkdownUrl(course.data.slug)} class="sm:ml-auto font-mono text-[0.78rem] quiet-link hover:underline">
+              .md
+            </a>
           </div>
         </article>
       ))}

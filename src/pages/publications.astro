@@ -20,7 +20,7 @@ for (const pub of publications) {
 }
 const topTags = [...tagCounts.entries()]
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  .slice(0, 7)
+  .slice(0, 4)
   .map(([tag]) => tag);
 ---
 
@@ -34,58 +34,62 @@ const topTags = [...tagCounts.entries()]
   markdownContent={publicationsMarkdown}
   activeNav="publications"
 >
-  <div class="space-y-10">
-    <header class="pb-8 border-b border-[var(--rule)] flex flex-col md:flex-row md:items-end justify-between gap-6">
-      <div class="space-y-3 max-w-[60ch]">
-        <h1 class="font-editorial text-[2.25rem] sm:text-[3rem] font-normal tracking-[-0.025em] text-[var(--ink)] leading-[1.08]">
-          Publications
-        </h1>
-        <p class="text-[0.95rem] text-[var(--ink-secondary)] leading-[1.72]">
-          {publications.length} peer-reviewed papers and preprints (~6,200 citations) across graph neural networks, SQL serving systems, computer vision, language models, and scientific data provenance, plus a pending 2025 US patent application.
-          {scholarUrl && (
-            <>
-              {' '}Also indexed on{' '}
-              <a href={scholarUrl} target="_blank" rel="noopener noreferrer" class="editorial-link font-medium">
-                Google Scholar ↗
-              </a>.
-            </>
-          )}
-        </p>
-      </div>
+  <div class="space-y-9">
+    <!-- Page Header -->
+    <div class="space-y-3.5 pb-6 border-b border-[var(--border-subtle)]">
+      <h1 class="font-display text-[2rem] sm:text-[2.35rem] font-medium tracking-[-0.025em] leading-[1.12] text-[var(--ink)]">
+        Publications
+      </h1>
+      <p class="text-[0.98rem] text-[var(--ink-secondary)] leading-[1.68]">
+        {publications.length} papers and preprints (~6,200 citations) across graph neural networks, SQL serving systems, computer vision, language models, and scientific data provenance, plus a pending 2025 US patent application.
+      </p>
 
-      <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[0.78rem] font-mono shrink-0">
-        <a href="/publications.bib" class="editorial-link">
+      <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1.5 pt-0.5 text-[0.88rem]">
+        {scholarUrl && (
+          <a href={scholarUrl} target="_blank" rel="noopener noreferrer" class="prose-link font-medium">
+            Google Scholar ↗
+          </a>
+        )}
+        <a href="/publications.bib" class="font-mono text-[0.8rem] quiet-link hover:underline">
           publications.bib
         </a>
-        <span aria-hidden="true" class="text-[var(--rule)]">/</span>
-        <a href="/publications.json" class="editorial-link">
+        <a href="/publications.json" class="font-mono text-[0.8rem] quiet-link hover:underline">
           publications.json
         </a>
       </div>
-    </header>
+    </div>
 
-    <!-- Quiet Catalog Filter Strip -->
-    <div class="space-y-4 pb-6 border-b border-[var(--rule)]" data-pub-filters>
-      <div class="flex flex-col sm:flex-row sm:items-baseline gap-4">
-        <label for="pub-search" class="sr-only">Filter publications</label>
-        <input
-          id="pub-search"
-          type="search"
-          placeholder="Filter by title, venue, co-author, or topic (press / to focus)..."
-          data-pub-search
-          class="flex-1 bg-transparent border-b border-[var(--rule)] focus:border-[var(--accent)] pb-2 text-[0.92rem] text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none transition-colors"
-        />
-        <p class="font-mono text-[0.75rem] tabular-nums text-[var(--ink-muted)] shrink-0" data-pub-count>
+    <!-- Search & Filter Bar -->
+    <div class="space-y-3.5" data-pub-filters>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-4">
+        <div class="relative flex-1">
+          <label for="pub-search" class="sr-only">Filter publications</label>
+          <input
+            id="pub-search"
+            type="search"
+            placeholder="Filter by title, venue, co-author, or topic..."
+            data-pub-search
+            class="w-full rounded-[10px] bg-[var(--surface)] border border-[var(--border)] focus:border-[var(--accent)] focus:bg-[var(--canvas)] px-3.5 py-2.5 pr-10 text-[0.94rem] text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none transition-colors"
+          />
+          <kbd
+            aria-hidden="true"
+            class="hidden sm:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded-[5px] border border-[var(--border)] bg-[var(--canvas)] font-mono text-[0.72rem] text-[var(--ink-muted)] pointer-events-none"
+          >
+            /
+          </kbd>
+        </div>
+        <p class="text-[0.84rem] tabular-nums text-[var(--ink-muted)] shrink-0" data-pub-count>
           Showing {publications.length} of {publications.length}
         </p>
       </div>
 
-      <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-[0.8125rem]" role="group" aria-label="Filter publications by category">
+      <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter publications by category">
         <button
           type="button"
           data-filter-chip="all"
           data-active="true"
-          class="cursor-pointer transition-colors text-[var(--ink-muted)] hover:text-[var(--ink)] data-[active=true]:text-[var(--ink)] data-[active=true]:font-medium data-[active=true]:underline data-[active=true]:decoration-[var(--accent)] data-[active=true]:decoration-[1.5px] data-[active=true]:underline-offset-4"
+          aria-pressed="true"
+          class="cursor-pointer px-2.5 py-1 rounded-full text-[0.8125rem] transition-colors text-[var(--ink-muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)] data-[active=true]:bg-[var(--ink)] data-[active=true]:text-[var(--canvas)] data-[active=true]:font-medium"
         >
           All ({publications.length})
         </button>
@@ -93,7 +97,8 @@ const topTags = [...tagCounts.entries()]
           type="button"
           data-filter-chip="featured"
           data-active="false"
-          class="cursor-pointer transition-colors text-[var(--ink-muted)] hover:text-[var(--ink)] data-[active=true]:text-[var(--ink)] data-[active=true]:font-medium data-[active=true]:underline data-[active=true]:decoration-[var(--accent)] data-[active=true]:decoration-[1.5px] data-[active=true]:underline-offset-4"
+          aria-pressed="false"
+          class="cursor-pointer px-2.5 py-1 rounded-full text-[0.8125rem] transition-colors text-[var(--ink-muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)] data-[active=true]:bg-[var(--ink)] data-[active=true]:text-[var(--canvas)] data-[active=true]:font-medium"
         >
           Selected
         </button>
@@ -101,16 +106,18 @@ const topTags = [...tagCounts.entries()]
           type="button"
           data-filter-chip="peer-reviewed"
           data-active="false"
-          class="cursor-pointer transition-colors text-[var(--ink-muted)] hover:text-[var(--ink)] data-[active=true]:text-[var(--ink)] data-[active=true]:font-medium data-[active=true]:underline data-[active=true]:decoration-[var(--accent)] data-[active=true]:decoration-[1.5px] data-[active=true]:underline-offset-4"
+          aria-pressed="false"
+          class="cursor-pointer px-2.5 py-1 rounded-full text-[0.8125rem] transition-colors text-[var(--ink-muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)] data-[active=true]:bg-[var(--ink)] data-[active=true]:text-[var(--canvas)] data-[active=true]:font-medium"
         >
-          Conference &amp; Journal
+          Peer-reviewed
         </button>
         {topTags.map((tag) => (
           <button
             type="button"
             data-filter-chip={`tag:${tag.toLowerCase()}`}
             data-active="false"
-            class="cursor-pointer transition-colors text-[var(--ink-muted)] hover:text-[var(--ink)] data-[active=true]:text-[var(--ink)] data-[active=true]:font-medium data-[active=true]:underline data-[active=true]:decoration-[var(--accent)] data-[active=true]:decoration-[1.5px] data-[active=true]:underline-offset-4"
+            aria-pressed="false"
+            class="cursor-pointer px-2.5 py-1 rounded-full text-[0.8125rem] transition-colors text-[var(--ink-muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)] data-[active=true]:bg-[var(--ink)] data-[active=true]:text-[var(--canvas)] data-[active=true]:font-medium"
           >
             {tag}
           </button>
@@ -118,34 +125,32 @@ const topTags = [...tagCounts.entries()]
       </div>
     </div>
 
-    <!-- Publications Ruled List (100% Static HTML) -->
-    <div class="divide-y divide-[var(--rule)]" data-pub-list>
+    <!-- Publications List (100% Static HTML) -->
+    <div data-pub-list>
       {publications.map((pub) => <PublicationCard publication={pub} />)}
     </div>
 
     <p
       data-pub-empty
-      class="hidden py-12 text-center font-editorial italic text-[1.05rem] text-[var(--ink-muted)]"
+      class="hidden py-12 text-center font-display italic text-[1.05rem] text-[var(--ink-muted)]"
     >
       No publications matched that query.
     </p>
 
     <!-- Patents -->
     {profile.patents.length > 0 && (
-      <section aria-labelledby="patents-heading" class="border-t border-[var(--rule)] pt-10 grid grid-cols-1 lg:grid-cols-12 gap-y-4 lg:gap-x-10">
-        <div class="lg:col-span-3 space-y-1">
-          <h2 id="patents-heading" class="font-editorial text-[1.45rem] font-normal tracking-[-0.015em] text-[var(--ink)]">
-            Patents
-          </h2>
-        </div>
-        <div class="lg:col-span-9 divide-y divide-[var(--rule)]">
+      <section aria-labelledby="patents-heading" class="pt-9 border-t border-[var(--border-subtle)] space-y-4">
+        <h2 id="patents-heading" class="font-display text-[1.35rem] font-medium tracking-[-0.015em] leading-[1.25] text-[var(--ink)]">
+          Patents
+        </h2>
+        <div class="space-y-4">
           {profile.patents.map((patent) => (
-            <div class="py-4 first:pt-0 last:pb-0 space-y-1">
-              <p class="font-mono text-[0.75rem] text-[var(--ink-muted)]">
-                {patent.jurisdiction} · {patent.status} (filed {patent.filedYear}) · {patent.role}
-              </p>
-              <p class="font-editorial text-[1.12rem] font-medium text-[var(--ink)]">
+            <div class="space-y-0.5">
+              <p class="font-display text-[1.08rem] font-medium text-[var(--ink)] leading-snug">
                 {patent.title}
+              </p>
+              <p class="text-[0.85rem] tabular-nums text-[var(--ink-muted)]">
+                {patent.jurisdiction} · {patent.status} (filed {patent.filedYear}) · {patent.role}
               </p>
             </div>
           ))}
@@ -198,7 +203,11 @@ const topTags = [...tagCounts.entries()]
       chips.forEach((chip) => {
         chip.addEventListener('click', () => {
           activeFilter = chip.getAttribute('data-filter-chip') || 'all';
-          chips.forEach((c) => (c.dataset.active = String(c === chip)));
+          chips.forEach((c) => {
+            const isActive = c === chip;
+            c.dataset.active = String(isActive);
+            c.setAttribute('aria-pressed', String(isActive));
+          });
           applyFilters();
         });
       });

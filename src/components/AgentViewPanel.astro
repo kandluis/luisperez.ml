@@ -10,68 +10,77 @@ export interface Props {
 const { markdownUrl, markdownContent, tokenEstimate } = Astro.props;
 ---
 
-<section aria-label="Plain Markdown View" class="space-y-7 max-w-[78ch]">
-  <div class="pb-6 border-b border-[var(--rule)] space-y-4">
-    <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
-      <div class="space-y-1.5">
-        <p class="font-mono text-[0.75rem] text-[var(--accent)]">
-          text/markdown · ~{tokenEstimate.toLocaleString()} tokens
-        </p>
-        <h2 class="font-editorial text-2xl sm:text-[1.75rem] font-medium text-[var(--ink)]">
-          Plain Markdown representation
-        </h2>
-        <p class="text-[0.875rem] text-[var(--ink-secondary)] leading-relaxed">
-          Identical payload served when requesting this route with <code class="font-mono text-xs bg-[var(--paper-recessed)] px-1.5 py-0.5">Accept: text/markdown</code> or fetching{' '}
-          <a href={markdownUrl} class="editorial-link font-mono text-xs">{markdownUrl}</a> directly.
-        </p>
-      </div>
-
-      <div class="flex flex-wrap items-center gap-4 shrink-0 text-[0.8125rem]">
-        <button
-          type="button"
-          data-copy-target="#agent-markdown-source"
-          class="accent-link font-medium cursor-pointer"
-        >
-          Copy Markdown
-        </button>
-        <a href={markdownUrl} class="editorial-link font-mono text-xs">
-          Raw .md ↗
-        </a>
-        <button
-          type="button"
-          data-set-view-mode="human"
-          class="editorial-link cursor-pointer"
-        >
-          Back to page
-        </button>
-      </div>
+<section aria-label="Plain Markdown View" class="space-y-6">
+  <div class="pb-6 border-b border-[var(--border)] space-y-4">
+    <div class="space-y-1.5">
+      <p class="font-mono text-[0.76rem] text-[var(--accent)] tabular-nums">
+        text/markdown · ~{tokenEstimate.toLocaleString()} tokens
+      </p>
+      <h2 class="font-display text-[1.5rem] sm:text-[1.75rem] font-medium tracking-[-0.02em] text-[var(--ink)]">
+        Plain Markdown view
+      </h2>
+      <p class="text-[0.9rem] text-[var(--ink-secondary)] leading-relaxed">
+        Identical payload served when requesting this route with{' '}
+        <code class="font-mono text-[0.82em] bg-[var(--surface)] text-[var(--ink)] px-1.5 py-0.5 rounded-[4px] whitespace-nowrap">Accept: text/markdown</code>{' '}
+        or fetching <a href={markdownUrl} class="prose-link font-mono text-[0.82em]">{markdownUrl}</a> directly.
+      </p>
     </div>
 
-    <div class="flex flex-wrap gap-x-3 gap-y-1 text-[11px] font-mono text-[var(--ink-muted)] pt-1">
-      <a href="/llms.txt" class="hover:text-[var(--accent)]">/llms.txt</a>
+    <div class="flex flex-wrap items-center gap-2.5 text-[0.84rem]">
+      <button
+        type="button"
+        data-copy-target="#agent-markdown-source"
+        class="px-3.5 py-1.5 rounded-full bg-[var(--ink)] text-[var(--canvas)] font-medium hover:opacity-90 transition-opacity cursor-pointer"
+      >
+        Copy Markdown
+      </button>
+      <button
+        type="button"
+        data-copy-text={`curl -sH "Accept: text/markdown" ${siteConfig.url}/`}
+        class="px-3.5 py-1.5 rounded-full bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--ink)] transition-colors cursor-pointer"
+      >
+        Copy curl
+      </button>
+      <a
+        href={markdownUrl}
+        class="px-3.5 py-1.5 rounded-full bg-[var(--surface)] hover:bg-[var(--surface-hover)] text-[var(--ink)] font-mono text-[0.78rem] transition-colors"
+      >
+        Raw .md ↗
+      </a>
+      <button
+        type="button"
+        data-set-view-mode="human"
+        class="prose-link font-medium ml-1 cursor-pointer"
+      >
+        Back to page
+      </button>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.76rem] font-mono text-[var(--ink-muted)] pt-1">
+      <a href="/llms.txt" class="quiet-link">/llms.txt</a>
       <span aria-hidden="true" class="opacity-40">·</span>
-      <a href="/llms-full.txt" class="hover:text-[var(--accent)]">/llms-full.txt</a>
+      <a href="/llms-full.txt" class="quiet-link">/llms-full.txt</a>
       <span aria-hidden="true" class="opacity-40">·</span>
-      <a href="/resume.json" class="hover:text-[var(--accent)]">/resume.json</a>
+      <a href="/resume.json" class="quiet-link">/resume.json</a>
       <span aria-hidden="true" class="opacity-40">·</span>
-      <a href="/publications.json" class="hover:text-[var(--accent)]">/publications.json</a>
+      <a href="/publications.json" class="quiet-link">/publications.json</a>
       <span aria-hidden="true" class="opacity-40">·</span>
-      <a href="/publications.bib" class="hover:text-[var(--accent)]">/publications.bib</a>
+      <a href="/publications.bib" class="quiet-link">/publications.bib</a>
       <span aria-hidden="true" class="opacity-40">·</span>
-      <a href="/.well-known/agent-card.json" class="hover:text-[var(--accent)]">/.well-known/agent-card.json</a>
+      <a href="/.well-known/agent-card.json" class="quiet-link">/.well-known/agent-card.json</a>
       <span aria-hidden="true" class="opacity-40">·</span>
-      <a href="/mcp" class="hover:text-[var(--accent)]">{siteConfig.url}/mcp</a>
+      <a href="/mcp" class="quiet-link">/mcp</a>
     </div>
   </div>
 
-  <div class="border border-[var(--rule)] bg-[var(--paper-recessed)]">
-    <div class="px-4 py-2 border-b border-[var(--rule)] flex items-center justify-between text-[11px] font-mono text-[var(--ink-muted)]">
+  <div class="rounded-[12px] border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
+    <div class="px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between text-[0.75rem] font-mono text-[var(--ink-muted)]">
       <span>{markdownUrl}</span>
       <span>UTF-8 · Markdown</span>
     </div>
     <pre
       id="agent-markdown-source"
-      class="p-5 text-[0.8rem] sm:text-[0.84rem] font-mono leading-[1.68] overflow-x-auto whitespace-pre-wrap break-words text-[var(--ink)]"
+      class="p-5 text-[0.8125rem] font-mono leading-[1.68] overflow-x-auto whitespace-pre-wrap break-words text-[var(--ink)]"
     >{markdownContent}</pre>
   </div>
 </section>

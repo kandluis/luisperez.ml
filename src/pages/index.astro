@@ -1,20 +1,109 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PublicationCard from '../components/PublicationCard.astro';
-import WorldModelFigure from '../components/WorldModelFigure.astro';
 import { profile, siteConfig } from '../data/profile';
-import { getSortedPublications, getSortedTeaching, teachingUrl } from '../lib/content';
+import { getSortedPublications, getSortedTeaching } from '../lib/content';
 import { generateHomeMarkdown } from '../lib/generators';
 import { buildHomeJsonLd } from '../lib/structured-data';
 
 const publications = await getSortedPublications();
 const teaching = await getSortedTeaching();
-const featuredPublications = publications.filter((p) => p.data.featured);
-const primaryCourse = teaching[0];
 
 const homeMarkdown = generateHomeMarkdown(publications, teaching);
 const jsonLd = buildHomeJsonLd(publications);
-const romanNumerals = ['I', 'II', 'III'] as const;
+
+const socialById = Object.fromEntries(profile.socials.map((s) => [s.id, s]));
+
+const selectedWork = [
+  {
+    title: 'Generative world models & simulation at Waymo',
+    meta: '2022–present',
+    href: '/experience/#waymo',
+    summary:
+      'Pruned a large generative world model to about 4 to 5x less memory and about 2x faster inference (deployed to production), led the autoregressive transformer simulation family (team result: 38% lower simulation cost), and co-led LiDAR simulation evaluation.',
+  },
+  {
+    title: 'COMP285: Algorithm Foundations for AI & Cybersecurity',
+    meta: '2022',
+    href: '/teaching/comp285-algorithms/',
+    summary:
+      'Open-source university curriculum and YouTube lecture series created as Visiting Faculty at North Carolina A&T (4.5/5 course satisfaction, 73 NPS).',
+  },
+  {
+    title: 'ETA Prediction with Graph Neural Networks in Google Maps',
+    meta: 'CIKM 2021',
+    href: '/publication/2021-10-26-eta-prediction',
+    summary:
+      'Co-authored DeepMind and Google Maps traffic prediction launch (team result: 10%+ global error reduction across about 100 regions; DeepMind public figure: up to 50% better real-time ETA accuracy in major cities).',
+  },
+  {
+    title: 'Multimodal PyTorch platforms, OPT & torchrecipes',
+    meta: '2020–2022',
+    href: '/experience/#meta-ai',
+    summary:
+      'Re-engineered Meta AI’s multimodal PyTorch platforms for interoperability, scaled 100B+ foundation models (including OPT), and open-sourced torchrecipes for reproducible vision, text, and audio training.',
+  },
+  {
+    title: 'Procella: Unifying Serving and Analytical Data at YouTube',
+    meta: 'VLDB 2019',
+    href: '/publication/2019-09-09-procella',
+    summary:
+      'Co-authored paper on YouTube’s C++ SQL serving and analytical query engine (team result: tens of billions of queries per month to thousands of monthly users).',
+  },
+  {
+    title: 'The Effectiveness of Data Augmentation in Image Classification',
+    meta: 'arXiv 2017',
+    href: '/publication/2017-12-13-effectiveness-of-data-augmentation',
+    summary:
+      'Widely cited benchmark (4,100+ citations) comparing classical transformations, GAN-based synthesis, and learned neural augmentation.',
+  },
+] as const;
+
+const careerDisplay: Record<string, { company: string; role: string; years: string }> = {
+  waymo: {
+    company: 'Waymo',
+    role: 'Senior Staff / Principal Engineer & Tech Lead',
+    years: '2022 — Present',
+  },
+  'meta-ai': {
+    company: 'Meta AI',
+    role: 'Staff Software Engineer / Tech Lead',
+    years: '2020 — 2022',
+  },
+  ncat: {
+    company: 'North Carolina A&T',
+    role: 'Visiting Faculty',
+    years: 'Spring 2022',
+  },
+  deepmind: {
+    company: 'DeepMind',
+    role: 'Senior Research Engineer & Tech Lead',
+    years: '2018 — 2020',
+  },
+  google: {
+    company: 'Google',
+    role: 'Software Engineer',
+    years: '2016 — 2018',
+  },
+  okta: {
+    company: 'Okta (formerly Azuqua)',
+    role: 'Software Engineer',
+    years: '2015 — 2016',
+  },
+  'harvard-wyss': {
+    company: 'Harvard University',
+    role: 'Researcher & Software Developer',
+    years: '2013 — 2015',
+  },
+};
+
+const careerRows = profile.experience.map((exp) => ({
+  id: exp.id,
+  ...(careerDisplay[exp.id] ?? {
+    company: exp.company,
+    role: exp.role,
+    years: exp.periodLabel,
+  }),
+}));
 ---
 
 <BaseLayout
@@ -27,351 +116,205 @@ const romanNumerals = ['I', 'II', 'III'] as const;
   markdownContent={homeMarkdown}
   activeNav="home"
 >
-  <div class="space-y-16 sm:space-y-20">
-    <!-- 1. Editorial Opening -->
-    <section aria-labelledby="hero-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-      <div class="lg:col-span-8 space-y-6">
-        <div class="space-y-3.5">
-          <h1
-            id="hero-heading"
-            class="font-editorial text-[2.55rem] sm:text-[3.45rem] font-normal tracking-[-0.026em] text-[var(--ink)] leading-[1.06]"
-          >
-            {profile.name}
-          </h1>
-          <p class="font-editorial italic text-[1.2rem] sm:text-[1.4rem] text-[var(--ink-secondary)] leading-[1.42] max-w-[42ch]">
-            {profile.headline}
-          </p>
-        </div>
+  <!-- Beat 1: Sunlit Portrait & Warm Greeting -->
+  <section aria-labelledby="hero-heading" class="pt-2 sm:pt-4">
+    <div class="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-7">
+      <img
+        src={profile.avatar}
+        alt={`Portrait of ${profile.name}`}
+        width="132"
+        height="132"
+        loading="eager"
+        decoding="async"
+        class="w-24 h-24 sm:w-[132px] sm:h-[132px] rounded-[18px] object-cover ring-1 ring-black/[0.08] dark:ring-white/[0.12] shadow-[0_10px_28px_-14px_rgba(23,23,23,0.22)] dark:shadow-none shrink-0"
+      />
 
-        <div class="space-y-4 text-[0.95rem] sm:text-[1rem] text-[var(--ink-secondary)] leading-[1.76] max-w-[60ch]">
-          <p>
-            Hi — I'm Luis, a Senior Staff / Principal Engineer and formal Tech Lead at{' '}
-            <a href="https://waymo.com/" target="_blank" rel="noopener noreferrer" class="editorial-link font-medium">Waymo</a>, directly leading technical direction for a ~50-person org (within an immediate broader org of 200+) designing, scaling, and compressing generative world models and autoregressive transformers for autonomous driving simulation.
-          </p>
-          <p>
-            Before Waymo, I led technical teams at{' '}
-            <a href="https://ai.facebook.com/" target="_blank" rel="noopener noreferrer" class="editorial-link font-medium">Meta AI</a>,{' '}
-            <a href="https://www.deepmind.com" target="_blank" rel="noopener noreferrer" class="editorial-link font-medium">DeepMind</a>, and{' '}
-            <a href="https://research.google/pubs/pub48388/" target="_blank" rel="noopener noreferrer" class="editorial-link font-medium">Google</a>, and taught as Visiting Faculty at{' '}
-            <a href="https://www.ncat.edu/" target="_blank" rel="noopener noreferrer" class="editorial-link font-medium">North Carolina A&amp;T</a>.
-            I hold an M.S. in Computer Science from{' '}
-            <a href="https://www.stanford.edu/" target="_blank" rel="noopener noreferrer" class="editorial-link font-medium">Stanford</a>{' '}
-            (advised by{' '}
-            <a href="https://graphics.stanford.edu/~djames/" target="_blank" rel="noopener noreferrer" class="editorial-link">Doug James</a>{' '}
-            and working with{' '}
-            <a href="https://profiles.stanford.edu/jure-leskovec" target="_blank" rel="noopener noreferrer" class="editorial-link">Jure Leskovec</a>)
-            and a B.A. in Computer Science and Mathematics from{' '}
-            <a href="https://www.harvard.edu/" target="_blank" rel="noopener noreferrer" class="editorial-link font-medium">Harvard</a>.
-          </p>
-        </div>
-
-        <!-- Clean Typographic Links -->
-        <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2 pt-2 text-[0.875rem]">
-          <a href={`mailto:${profile.email}`} class="accent-link font-medium">
+      <div class="space-y-2">
+        <h1
+          id="hero-heading"
+          class="font-display text-[2rem] sm:text-[2.35rem] font-medium tracking-[-0.025em] leading-[1.12] text-[var(--ink)]"
+        >
+          Hi, I’m Luis.
+        </h1>
+        <p class="text-[0.98rem] text-[var(--ink-secondary)] leading-snug">
+          Senior Staff / Principal Engineer &amp; Tech Lead at Waymo
+          <span class="text-[var(--ink-muted)]" aria-hidden="true"> · </span>
+          <span class="text-[var(--ink-muted)] whitespace-nowrap">Palo Alto, CA</span>
+        </p>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-[0.9rem]">
+          <a href={`mailto:${profile.email}`} class="prose-link font-medium">
             {profile.email}
           </a>
-          <a href="/experience/" class="editorial-link font-medium">
-            Curriculum Vitae →
-          </a>
-          {profile.socials
-            .filter((s) => s.primary)
-            .map((s) => (
-              <a
-                href={s.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="editorial-link text-[var(--ink-secondary)]"
-              >
-                {s.label} ↗
-              </a>
-            ))}
-        </div>
-      </div>
-
-      <!-- Mounted Portrait & Quiet Marginalia -->
-      <aside class="lg:col-span-4 lg:pt-1.5 space-y-5 max-w-[270px] lg:max-w-none">
-        <figure class="space-y-2">
-          <div class="border border-[var(--rule)] bg-[var(--paper-elevated)] p-2">
-            <img
-              src={profile.avatar}
-              alt={`Portrait of ${profile.name}`}
-              width="280"
-              height="280"
-              loading="eager"
-              decoding="async"
-              class="w-full aspect-square object-cover block"
-            />
-          </div>
-          <figcaption class="font-editorial italic text-[0.8rem] text-[var(--ink-muted)]">
-            {profile.location.display}
-          </figcaption>
-        </figure>
-
-        <dl class="divide-y divide-[var(--rule-subtle)] border-t border-b border-[var(--rule)] text-[0.78rem]">
-          <div class="py-2 flex items-baseline justify-between gap-3">
-            <dt class="text-[var(--ink-muted)]">Role</dt>
-            <dd class="text-[var(--ink)] font-medium text-right">Senior Staff / Principal · TL</dd>
-          </div>
-          <div class="py-2 flex items-baseline justify-between gap-3">
-            <dt class="text-[var(--ink-muted)]">Org scope</dt>
-            <dd class="text-[var(--ink)] text-right tabular-nums">~50 org (200+ broader)</dd>
-          </div>
-          <div class="py-2 flex items-baseline justify-between gap-3">
-            <dt class="text-[var(--ink-muted)]">Affiliation</dt>
-            <dd class="text-[var(--ink)] text-right">Waymo (Alphabet)</dd>
-          </div>
-          <div class="py-2 flex items-baseline justify-between gap-3">
-            <dt class="text-[var(--ink-muted)]">Education</dt>
-            <dd class="text-[var(--ink)] text-right">Stanford MS · Harvard BA</dd>
-          </div>
-        </dl>
-      </aside>
-    </section>
-
-    <!-- 2. Current Work at Waymo (Editorial Narrative + Bespoke Interactive Figure) -->
-    <section aria-labelledby="waymo-heading" class="border-t border-[var(--rule)] pt-12 space-y-8">
-      <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 id="waymo-heading" class="font-editorial text-[1.65rem] sm:text-[1.85rem] font-normal tracking-[-0.018em] text-[var(--ink)]">
-            Current work at Waymo
-          </h2>
-          <span class="font-mono text-[0.75rem] tabular-nums text-[var(--ink-muted)]">Aug 2022–present</span>
-        </div>
-        <a href="/experience/" class="accent-link text-[0.84rem] shrink-0">
-          Full Waymo highlights &amp; CV →
-        </a>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-        <div class="lg:col-span-7 divide-y divide-[var(--rule)]">
-          {profile.focusThemes.map((theme, idx) => (
-            <div class="py-6 first:pt-0 last:pb-0 space-y-3">
-              <div class="flex items-baseline gap-3">
-                <span class="font-editorial italic text-[0.95rem] text-[var(--accent)] shrink-0">
-                  {romanNumerals[idx] ?? idx + 1}.
-                </span>
-                <h3 class="font-editorial text-[1.22rem] font-medium text-[var(--ink)] leading-snug">
-                  {theme.title}
-                </h3>
-              </div>
-              <ul class="space-y-2.5 text-[0.895rem] text-[var(--ink-secondary)] leading-[1.68] pl-6">
-                {theme.bullets.map((bullet) => (
-                  <li class="pl-4 relative before:content-['—'] before:absolute before:left-0 before:text-[var(--ink-muted)]">
-                    {bullet}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-
-        <div class="lg:col-span-5 lg:sticky lg:top-8 space-y-4">
-          <WorldModelFigure />
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. Selected Research (Classic Academic Bibliography) -->
-    <section aria-labelledby="research-heading" class="border-t border-[var(--rule)] pt-12 grid grid-cols-1 lg:grid-cols-12 gap-y-6 lg:gap-x-10">
-      <div class="lg:col-span-3 space-y-2">
-        <h2 id="research-heading" class="font-editorial text-[1.55rem] font-normal tracking-[-0.015em] text-[var(--ink)] leading-snug">
-          Selected papers
-        </h2>
-        <p class="text-[0.8125rem] text-[var(--ink-muted)] leading-relaxed">
-          ~6,200 citations across CIKM, VLDB, MDPI, and arXiv, plus a pending 2025 US patent application in world modeling.
-        </p>
-        <div class="pt-2 flex flex-col gap-1.5 text-[0.8125rem]">
-          <a href="/publications/" class="accent-link w-fit">
-            All {publications.length} publications →
-          </a>
-          <a href="/publications.bib" class="editorial-link font-mono text-[0.74rem] text-[var(--ink-muted)] w-fit">
-            publications.bib
-          </a>
-        </div>
-      </div>
-
-      <div class="lg:col-span-9 divide-y divide-[var(--rule)]">
-        {featuredPublications.map((pub) => <PublicationCard publication={pub} compact={true} />)}
-      </div>
-    </section>
-
-    <!-- 4. Career Ledger (Full-Width Scannable Index) -->
-    <section aria-labelledby="career-heading" class="border-t border-[var(--rule)] pt-12 space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <h2 id="career-heading" class="font-editorial text-[1.65rem] sm:text-[1.85rem] font-normal tracking-[-0.018em] text-[var(--ink)]">
-            Career
-          </h2>
-          <span class="font-mono text-[0.75rem] tabular-nums text-[var(--ink-muted)]">2013–present</span>
-        </div>
-        <a href="/experience/" class="accent-link text-[0.84rem] shrink-0">
-          Detailed CV, skills &amp; education →
-        </a>
-      </div>
-
-      <ol class="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
-        {profile.experience.map((exp) => (
-          <li class="py-4 grid grid-cols-1 md:grid-cols-12 gap-y-1 md:gap-x-6 items-baseline">
-            <span class="md:col-span-2 font-mono text-[0.75rem] tabular-nums text-[var(--ink-muted)]">
-              {exp.periodLabel}
-            </span>
-            <div class="md:col-span-4">
-              <h3 class="font-editorial text-[1.08rem] font-medium text-[var(--ink)] inline">
-                {exp.companyUrl ? (
-                  <a href={exp.companyUrl} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent)] transition-colors">
-                    {exp.company}
-                  </a>
-                ) : (
-                  exp.company
-                )}
-              </h3>
-              <p class="font-editorial italic text-[0.88rem] text-[var(--ink-muted)]">
-                {exp.role}
-              </p>
-            </div>
-            <p class="md:col-span-6 text-[0.86rem] text-[var(--ink-secondary)] leading-[1.6]">
-              {exp.summary}
-            </p>
-          </li>
-        ))}
-      </ol>
-    </section>
-
-    <!-- 5. Teaching, Open Source & Press (Editorial Two-Column Newspaper Split) -->
-    <section aria-labelledby="highlights-heading" class="border-t border-[var(--rule)] pt-12 space-y-7">
-      <h2 id="highlights-heading" class="font-editorial text-[1.65rem] sm:text-[1.85rem] font-normal tracking-[-0.018em] text-[var(--ink)]">
-        Teaching, open source &amp; press
-      </h2>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-y-10 lg:gap-x-10">
-        <!-- Left 7 cols: Teaching & Open Source -->
-        <div class="lg:col-span-7 lg:pr-8 lg:border-r lg:border-[var(--rule)] divide-y divide-[var(--rule)]">
-          {primaryCourse && (
-            <article class="pb-6 space-y-2">
-              <p class="font-mono text-[0.74rem] text-[var(--pine)] tabular-nums">
-                Visiting Faculty · NC A&amp;T · 2022 · 4.5/5 · 73 NPS
-              </p>
-              <h3 class="font-editorial text-[1.22rem] font-medium text-[var(--ink)] leading-snug">
-                <a href={teachingUrl(primaryCourse.data.slug)} class="hover:text-[var(--accent)] transition-colors">
-                  {primaryCourse.data.title}
-                </a>
-              </h3>
-              <p class="text-[0.88rem] text-[var(--ink-secondary)] leading-[1.64]">
-                {primaryCourse.data.excerpt}
-              </p>
-              <div class="flex flex-wrap gap-x-4 gap-y-1 pt-0.5 text-[0.8125rem]">
-                <a href={teachingUrl(primaryCourse.data.slug)} class="editorial-link font-medium">
-                  Syllabus &amp; notes
-                </a>
-                <a href={primaryCourse.data.courseUrl} target="_blank" rel="noopener noreferrer" class="editorial-link">
-                  Course website ↗
-                </a>
-                {primaryCourse.data.youtubePlaylistUrl && (
-                  <a href={primaryCourse.data.youtubePlaylistUrl} target="_blank" rel="noopener noreferrer" class="editorial-link">
-                    YouTube lectures ↗
-                  </a>
-                )}
-              </div>
-            </article>
-          )}
-
-          {profile.highlights
-            .filter((h) => h.category === 'Open Source' || h.category === 'Research')
-            .map((item) => (
-              <article class="py-6 last:pb-0 space-y-2">
-                <p class="font-mono text-[0.74rem] text-[var(--ink-muted)] tabular-nums">
-                  {item.category} · {item.year}
-                </p>
-                <h3 class="font-editorial text-[1.18rem] font-medium text-[var(--ink)] leading-snug">
-                  <a href={item.url} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--accent)] transition-colors">
-                    {item.title} ↗
-                  </a>
-                </h3>
-                <p class="text-[0.88rem] text-[var(--ink-secondary)] leading-[1.64]">
-                  {item.summary}
-                </p>
-                {item.links && (
-                  <div class="flex flex-wrap gap-x-4 gap-y-1 pt-0.5 text-[0.8125rem]">
-                    {item.links.map((l) => (
-                      <a href={l.url} target="_blank" rel="noopener noreferrer" class="editorial-link">
-                        {l.label} ↗
-                      </a>
-                    ))}
-                  </div>
-                )}
-              </article>
-            ))}
-        </div>
-
-        <!-- Right 5 cols: Press & Talks -->
-        <div class="lg:col-span-5 space-y-4">
-          <div class="space-y-1">
-            <h3 class="font-editorial italic text-[1.15rem] text-[var(--ink)]">
-              Google Maps AI &amp; DeepMind in the press
-            </h3>
-            <p class="text-[0.82rem] text-[var(--ink-muted)] leading-relaxed">
-              Coverage of our Graph Neural Network travel-time prediction launch.
-            </p>
-          </div>
-
-          <ul class="divide-y divide-[var(--rule-subtle)] border-t border-[var(--rule-subtle)]">
-            {profile.pressCoverage.map((article) => (
-              <li class="py-2.5">
-                <a
-                  href={article.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="group block space-y-0.5"
-                >
-                  <span class="font-mono text-[0.72rem] text-[var(--accent)]">
-                    {article.outlet} ↗
-                  </span>
-                  <span class="block text-[0.855rem] text-[var(--ink-secondary)] group-hover:text-[var(--ink)] leading-snug transition-colors">
-                    {article.title}
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-
-          <p class="pt-3 border-t border-[var(--rule)] text-[0.82rem] text-[var(--ink-muted)]">
-            Also interested in{' '}
-            <a
-              href={profile.geometricDeepLearningTalkUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="editorial-link font-medium"
-            >
-              Geometric Deep Learning (talk) ↗
+          {socialById.scholar && (
+            <a href={socialById.scholar.url} target="_blank" rel="noopener noreferrer" class="subtle-link">
+              Google Scholar
             </a>
-          </p>
+          )}
+          {socialById.github && (
+            <a href={socialById.github.url} target="_blank" rel="noopener noreferrer" class="subtle-link">
+              GitHub
+            </a>
+          )}
+          {socialById.linkedin && (
+            <a href={socialById.linkedin.url} target="_blank" rel="noopener noreferrer" class="subtle-link">
+              LinkedIn
+            </a>
+          )}
+          {socialById.twitter && (
+            <a href={socialById.twitter.url} target="_blank" rel="noopener noreferrer" class="subtle-link">
+              X
+            </a>
+          )}
         </div>
       </div>
-    </section>
+    </div>
 
-    <!-- 6. Mission & Principles (Personal Manifesto & Two-Column Flow) -->
-    <section aria-labelledby="principles-heading" class="border-t border-[var(--rule)] pt-12 space-y-8">
-      <div class="max-w-[66ch] space-y-4">
-        <h2 id="principles-heading" class="font-editorial text-[1.65rem] sm:text-[1.85rem] font-normal tracking-[-0.018em] text-[var(--ink)]">
-          Mission &amp; principles
-        </h2>
-        <p class="font-editorial text-[1.14rem] sm:text-[1.24rem] leading-[1.68] text-[var(--ink)]">
-          {profile.mission}
-        </p>
-      </div>
+    <!-- Bio Letter -->
+    <div class="mt-8 space-y-4 text-[1.03125rem] leading-[1.72] text-[var(--ink-secondary)]">
+      <p>
+        At{' '}
+        <a href="https://waymo.com/" target="_blank" rel="noopener noreferrer" class="prose-link">Waymo</a>,
+        I serve as formal Tech Lead leading technical direction for a ~50-person org (within an immediate broader org
+        of over 200) building models that simulate road users and sensors to evaluate and train the driving system. Over
+        the last four years, I’ve moved up the modeling stack from road-user behavior models and distillation, to
+        helping start and lead the autoregressive transformer family behind production simulation, to compressing a
+        large generative world model for production and working on LiDAR simulation.
+      </p>
+      <p>
+        Before Waymo, I was a Staff Software Engineer and tech lead at{' '}
+        <a href="https://ai.facebook.com/" target="_blank" rel="noopener noreferrer" class="prose-link">Meta AI</a>,
+        working on 100B+ foundation models, re-engineering multimodal PyTorch platforms, and driving 0→1 creator AI
+        efforts for Horizon Worlds. Earlier, I was a founding member and tech lead of the graph neural networks team at{' '}
+        <a href="https://www.deepmind.com" target="_blank" rel="noopener noreferrer" class="prose-link">DeepMind</a>,
+        taking GNNs to production for Google Maps traffic prediction and YouTube content quality, after spending a few
+        years at{' '}
+        <a href="https://research.google/pubs/pub48388/" target="_blank" rel="noopener noreferrer" class="prose-link">Google</a>{' '}
+        building YouTube’s C++ SQL query engine Procella. I also spent a semester as Visiting Faculty at{' '}
+        <a href="https://www.ncat.edu/" target="_blank" rel="noopener noreferrer" class="prose-link">North Carolina A&amp;T</a>,
+        where I created and taught{' '}
+        <a href="/teaching/comp285-algorithms/" class="prose-link">COMP285</a>.
+      </p>
+      <p>
+        I hold an M.S. in Computer Science from{' '}
+        <a href="https://www.stanford.edu/" target="_blank" rel="noopener noreferrer" class="prose-link">Stanford</a>,
+        advised by{' '}
+        <a href="https://graphics.stanford.edu/~djames/" target="_blank" rel="noopener noreferrer" class="prose-link">Doug James</a>{' '}
+        and working with{' '}
+        <a href="https://profiles.stanford.edu/jure-leskovec" target="_blank" rel="noopener noreferrer" class="prose-link">Jure Leskovec</a>{' '}
+        (with a lasting soft spot for{' '}
+        <a
+          href={profile.geometricDeepLearningTalkUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="prose-link"
+        >geometric deep learning</a>),
+        and a B.A. in Computer Science and Mathematics from{' '}
+        <a href="https://www.harvard.edu/" target="_blank" rel="noopener noreferrer" class="prose-link">Harvard</a>.
+        I still enjoy doing research whenever I get the chance; my papers have ~6,200 citations on{' '}
+        <a
+          href={socialById.scholar?.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="prose-link"
+        >Google Scholar</a>,
+        alongside a pending 2025 US patent application in world modeling.
+      </p>
+    </div>
+  </section>
 
-      <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-7 pt-6 border-t border-[var(--rule)]">
-        {profile.principles.map((p) => (
-          <div class="space-y-1.5">
-            <dt class="font-editorial italic text-[1.08rem] text-[var(--ink)]">
-              {p.title}
-            </dt>
-            <dd class="text-[0.885rem] text-[var(--ink-secondary)] leading-[1.66]">
-              {p.description}
-            </dd>
+  <!-- Beat 2: Selected Work -->
+  <section aria-labelledby="selected-work-heading" class="mt-14 sm:mt-16">
+    <div class="flex items-baseline justify-between gap-4 mb-4">
+      <h2
+        id="selected-work-heading"
+        class="font-display text-[1.35rem] font-medium tracking-[-0.015em] text-[var(--ink)]"
+      >
+        Selected work
+      </h2>
+      <a href="/publications/" class="prose-link text-[0.88rem] shrink-0">
+        All publications →
+      </a>
+    </div>
+
+    <div class="space-y-1">
+      {selectedWork.map((item) => (
+        <a
+          href={item.href}
+          class="block -mx-3 px-3 py-3 rounded-[10px] hover:bg-[var(--surface)] transition-colors group"
+        >
+          <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5 sm:gap-4">
+            <h3 class="font-display text-[1.08rem] font-medium text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors leading-snug">
+              {item.title}
+            </h3>
+            <span class="tabular-nums text-[0.84rem] text-[var(--ink-muted)] shrink-0">
+              {item.meta}
+            </span>
           </div>
-        ))}
-      </dl>
-    </section>
-  </div>
+          <p class="text-[0.92rem] text-[var(--ink-secondary)] leading-[1.58] mt-1">
+            {item.summary}
+          </p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- Beat 3: Career Snapshot -->
+  <section aria-labelledby="career-heading" class="mt-14 sm:mt-16">
+    <div class="flex items-baseline justify-between gap-4 mb-3">
+      <h2
+        id="career-heading"
+        class="font-display text-[1.35rem] font-medium tracking-[-0.015em] text-[var(--ink)]"
+      >
+        Career
+      </h2>
+      <a href="/experience/" class="prose-link text-[0.88rem] shrink-0">
+        Full CV →
+      </a>
+    </div>
+
+    <ol class="space-y-0.5">
+      {careerRows.map((row) => (
+        <li>
+          <a
+            href={`/experience/#${row.id}`}
+            class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-0.5 sm:gap-4 -mx-3 px-3 py-2 rounded-[8px] hover:bg-[var(--surface)] transition-colors group"
+          >
+            <span class="min-w-0">
+              <span class="font-medium text-[var(--ink)] group-hover:text-[var(--accent)] transition-colors">
+                {row.company}
+              </span>
+              <span class="text-[var(--ink-muted)] mx-1.5" aria-hidden="true">·</span>
+              <span class="text-[0.92rem] text-[var(--ink-secondary)]">
+                {row.role}
+              </span>
+            </span>
+            <span class="text-[0.85rem] tabular-nums text-[var(--ink-muted)] shrink-0">
+              {row.years}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- Beat 4: How I Work -->
+  <section aria-labelledby="principles-heading" class="mt-14 sm:mt-16">
+    <h2
+      id="principles-heading"
+      class="font-display text-[1.35rem] font-medium tracking-[-0.015em] text-[var(--ink)]"
+    >
+      How I work
+    </h2>
+    <p class="mt-3 text-[0.98rem] leading-[1.7] text-[var(--ink-secondary)]">
+      {profile.mission}
+    </p>
+    <ul class="mt-5 space-y-3 text-[0.95rem] leading-[1.68] text-[var(--ink-secondary)]">
+      {profile.principles.map((p) => (
+        <li>
+          <strong class="font-semibold text-[var(--ink)]">{p.title}.</strong>{' '}
+          {p.description}
+        </li>
+      ))}
+    </ul>
+  </section>
 </BaseLayout>

@@ -15,17 +15,17 @@ const navItems = [
 ] as const;
 ---
 
-<header class="w-full max-w-[1040px] mx-auto px-5 sm:px-8 lg:px-10 pt-7 sm:pt-9">
-  <div class="pb-4 border-b border-[var(--rule)] flex items-baseline justify-between gap-4">
+<header class="w-full max-w-[740px] mx-auto px-5 sm:px-6 pt-7 sm:pt-10 pb-2">
+  <div class="flex items-center justify-between gap-4">
     <a
       href="/"
-      class="font-editorial text-[1.35rem] sm:text-[1.45rem] font-medium tracking-[-0.02em] text-[var(--ink)] hover:text-[var(--accent)] transition-colors shrink-0"
+      class="font-display text-[1.0625rem] font-medium tracking-[-0.015em] text-[var(--ink)] hover:text-[var(--accent)] transition-colors shrink-0"
     >
       Luis Perez
     </a>
 
-    <div class="flex items-baseline gap-6 sm:gap-7">
-      <nav aria-label="Primary navigation" class="hidden md:flex items-baseline gap-6">
+    <div class="flex items-center gap-5 sm:gap-6">
+      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-5">
         {navItems.map((item) => {
           const isActive = activeNav === item.id;
           return (
@@ -33,9 +33,9 @@ const navItems = [
               href={item.href}
               aria-current={isActive ? 'page' : undefined}
               class:list={[
-                'text-[0.875rem] transition-colors',
+                'text-[0.92rem] transition-colors',
                 isActive
-                  ? 'text-[var(--ink)] font-medium underline decoration-[var(--accent)] decoration-[1.5px] underline-offset-[6px]'
+                  ? 'text-[var(--ink)] font-medium'
                   : 'text-[var(--ink-muted)] hover:text-[var(--ink)]',
               ]}
             >
@@ -45,7 +45,7 @@ const navItems = [
         })}
       </nav>
 
-      <div class="flex items-center gap-3.5 md:pl-5 md:border-l md:border-[var(--rule)] shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0">
         {hasAgentView ? (
           <a
             href={markdownUrl}
@@ -53,18 +53,18 @@ const navItems = [
             data-toggle-view-mode
             data-active="false"
             aria-pressed="false"
-            class="font-mono text-[0.75rem] text-[var(--ink-muted)] hover:text-[var(--accent)] data-[active=true]:text-[var(--accent)] data-[active=true]:underline data-[active=true]:underline-offset-4 transition-colors"
-            title="Toggle plain Markdown view"
+            class="font-mono text-[0.76rem] px-2 py-1 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)] data-[active=true]:bg-[var(--accent-soft)] data-[active=true]:text-[var(--accent)] transition-colors"
+            title="View as plain Markdown"
           >
-            .md
+            md
           </a>
         ) : (
           <a
             href={markdownUrl}
-            class="font-mono text-[0.75rem] text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors"
+            class="font-mono text-[0.76rem] px-2 py-1 rounded-md text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)] transition-colors"
             title="Plain Markdown view"
           >
-            .md
+            md
           </a>
         )}
 
@@ -72,7 +72,7 @@ const navItems = [
           type="button"
           data-theme-toggle
           aria-label="Toggle dark mode"
-          class="inline-flex items-center justify-center p-1 text-[var(--ink-muted)] hover:text-[var(--accent)] transition-colors cursor-pointer"
+          class="w-8 h-8 rounded-full inline-flex items-center justify-center text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--surface)] transition-colors cursor-pointer"
         >
           <!-- Sun icon (shown in dark mode) -->
           <svg class="hidden dark:block w-[15px] h-[15px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
@@ -88,10 +88,10 @@ const navItems = [
     </div>
   </div>
 
-  <!-- Mobile navigation strip -->
+  <!-- Mobile navigation row -->
   <nav
     aria-label="Mobile navigation"
-    class="md:hidden py-2.5 border-b border-[var(--rule-subtle)] flex items-center gap-5 overflow-x-auto"
+    class="md:hidden pt-3 flex items-center gap-5 overflow-x-auto"
   >
     {navItems.map((item) => {
       const isActive = activeNav === item.id;
@@ -100,9 +100,9 @@ const navItems = [
           href={item.href}
           aria-current={isActive ? 'page' : undefined}
           class:list={[
-            'text-[0.8125rem] whitespace-nowrap transition-colors',
+            'text-[0.88rem] whitespace-nowrap transition-colors',
             isActive
-              ? 'text-[var(--ink)] font-medium underline decoration-[var(--accent)] underline-offset-4'
+              ? 'text-[var(--ink)] font-medium'
               : 'text-[var(--ink-muted)] hover:text-[var(--ink)]',
           ]}
         >

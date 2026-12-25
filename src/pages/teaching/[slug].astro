@@ -33,87 +33,93 @@ const jsonLd = buildCourseJsonLd(course);
   markdownContent={markdownContent}
   activeNav="teaching"
 >
-  <article class="max-w-[74ch] space-y-10">
-    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[0.78rem] text-[var(--ink-muted)]">
-      <a href="/" class="hover:text-[var(--accent)] transition-colors">About</a>
-      <span aria-hidden="true">/</span>
-      <a href="/teaching/" class="hover:text-[var(--accent)] transition-colors">Teaching</a>
-      <span aria-hidden="true">/</span>
-      <span class="font-mono text-[0.73rem] text-[var(--ink-secondary)]">{data.courseCode}</span>
+  <article class="space-y-9">
+    <!-- Back link -->
+    <nav aria-label="Back to teaching" data-no-print>
+      <a href="/teaching/" class="quiet-link text-[0.88rem] inline-flex items-center gap-1">
+        ← Teaching
+      </a>
     </nav>
 
-    <header class="space-y-5 pb-8 border-b border-[var(--rule)]">
-      <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[0.82rem]">
-        <span class="font-mono text-[0.76rem] text-[var(--pine)]">{data.courseType}</span>
-        <span aria-hidden="true" class="text-[var(--rule)]">·</span>
-        <span class="text-[var(--ink-muted)]">
-          {data.institution} · {data.term} · {data.location}
-        </span>
-      </div>
+    <!-- Course Masthead -->
+    <div class="space-y-5 pb-8 border-b border-[var(--border-subtle)]">
+      <p class="text-[0.86rem] tabular-nums text-[var(--ink-muted)]">
+        <span class="font-medium text-[var(--accent)]">{data.courseCode}</span>
+        <span aria-hidden="true" class="mx-1.5 text-[var(--border-strong)]">·</span>
+        <span>{data.courseType}</span>
+        <span aria-hidden="true" class="mx-1.5 text-[var(--border-strong)]">·</span>
+        <span>{data.institution}</span>
+        <span aria-hidden="true" class="mx-1.5 text-[var(--border-strong)]">·</span>
+        <span>{data.term}</span>
+      </p>
 
-      <h1 class="font-editorial text-[2rem] sm:text-[2.8rem] font-normal tracking-[-0.024em] text-[var(--ink)] leading-[1.12]">
+      <h1 class="font-display text-[1.9rem] sm:text-[2.3rem] font-medium tracking-[-0.024em] text-[var(--ink)] leading-[1.14]">
         {data.title}
       </h1>
 
-      <dl class="grid grid-cols-2 sm:grid-cols-4 gap-y-4 gap-x-6 py-4 border-t border-b border-[var(--rule-subtle)]">
+      <!-- Balanced 2x2 outcome summary box -->
+      <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 p-4 sm:p-5 rounded-[12px] bg-[var(--surface)]">
         {data.metrics.map((m) => (
-          <div>
-            <dd class="font-editorial text-[1.35rem] tabular-nums text-[var(--ink)]">{m.value}</dd>
-            <dt class="text-[0.75rem] text-[var(--ink-muted)] mt-0.5">{m.label}</dt>
+          <div class="space-y-0.5">
+            <dt class="text-[0.8rem] text-[var(--ink-muted)]">{m.label}</dt>
+            <dd class="font-display text-[1.16rem] font-medium tabular-nums text-[var(--ink)] leading-snug">
+              {m.value}
+            </dd>
           </div>
         ))}
       </dl>
 
-      <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2 pt-1 text-[0.875rem]">
-        <a href={data.courseUrl} target="_blank" rel="noopener noreferrer" class="accent-link font-medium">
+      <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2 pt-1 text-[0.9rem]" data-no-print>
+        <a href={data.courseUrl} target="_blank" rel="noopener noreferrer" class="prose-link font-medium">
           Course website ↗
         </a>
         {data.youtubePlaylistUrl && (
-          <a href={data.youtubePlaylistUrl} target="_blank" rel="noopener noreferrer" class="editorial-link font-medium">
+          <a href={data.youtubePlaylistUrl} target="_blank" rel="noopener noreferrer" class="subtle-link font-medium">
             YouTube lectures ↗
           </a>
         )}
         {data.legacyCourseUrl && (
-          <a href={data.legacyCourseUrl} target="_blank" rel="noopener noreferrer" class="editorial-link">
+          <a href={data.legacyCourseUrl} target="_blank" rel="noopener noreferrer" class="subtle-link">
             GitHub mirror ↗
           </a>
         )}
         {data.piazzaUrl && (
-          <a href={data.piazzaUrl} target="_blank" rel="noopener noreferrer" class="editorial-link">
+          <a href={data.piazzaUrl} target="_blank" rel="noopener noreferrer" class="subtle-link">
             Piazza ↗
           </a>
         )}
-        <a href={mdPath} class="editorial-link font-mono text-[0.76rem] text-[var(--ink-muted)]">
+        <a href={mdPath} class="font-mono text-[0.78rem] quiet-link hover:underline">
           .md
         </a>
       </div>
-    </header>
+    </div>
 
-    <!-- Course Logistics Ledger -->
-    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8 pb-8 border-b border-[var(--rule)] text-[0.88rem]">
+    <!-- Course Logistics -->
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-8 pb-8 border-b border-[var(--border-subtle)] text-[0.92rem]">
       <div>
-        <dt class="font-mono text-[0.72rem] text-[var(--ink-muted)]">Instructor</dt>
+        <dt class="text-[0.8rem] text-[var(--ink-muted)]">Instructor</dt>
         <dd class="text-[var(--ink)] mt-0.5">{data.instructor}</dd>
       </div>
       <div>
-        <dt class="font-mono text-[0.72rem] text-[var(--ink-muted)]">Schedule</dt>
-        <dd class="text-[var(--ink)] mt-0.5">{data.schedule}</dd>
+        <dt class="text-[0.8rem] text-[var(--ink-muted)]">Schedule</dt>
+        <dd class="text-[var(--ink)] tabular-nums mt-0.5">{data.schedule}</dd>
       </div>
       <div>
-        <dt class="font-mono text-[0.72rem] text-[var(--ink-muted)]">Prerequisites</dt>
+        <dt class="text-[0.8rem] text-[var(--ink-muted)]">Prerequisites</dt>
         <dd class="text-[var(--ink)] mt-0.5">{data.prerequisites}</dd>
       </div>
       {data.staffEmail && (
         <div>
-          <dt class="font-mono text-[0.72rem] text-[var(--ink-muted)]">Faculty archive contact</dt>
-          <dd class="font-mono text-[0.8rem] mt-1">
-            <a href={`mailto:${data.staffEmail}`} class="editorial-link">{data.staffEmail}</a>
+          <dt class="text-[0.8rem] text-[var(--ink-muted)]">Archive contact</dt>
+          <dd class="mt-0.5">
+            <a href={`mailto:${data.staffEmail}`} class="subtle-link">{data.staffEmail}</a>
           </dd>
         </div>
       )}
     </dl>
 
-    <div class="prose-editorial text-[0.96rem]">
+    <!-- Syllabus Body -->
+    <div class="prose-human text-[1.03125rem]">
       <Content />
     </div>
   </article>

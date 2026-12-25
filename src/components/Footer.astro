@@ -1,5 +1,5 @@
 ---
-import { profile, siteConfig } from '../data/profile';
+import { profile } from '../data/profile';
 
 export interface Props {
   markdownUrl: string;
@@ -7,68 +7,54 @@ export interface Props {
 
 const { markdownUrl } = Astro.props;
 
-const agentEndpoints = [
-  { label: 'llms.txt', href: '/llms.txt' },
-  { label: 'llms-full.txt', href: '/llms-full.txt' },
-  { label: 'resume.json', href: '/resume.json' },
-  { label: 'publications.bib', href: '/publications.bib' },
-  { label: 'agent-card.json', href: '/.well-known/agent-card.json' },
-  { label: '/mcp', href: '/mcp' },
-  { label: 'page.md', href: markdownUrl },
-];
+const shortSocialLabels: Record<string, string> = {
+  scholar: 'Scholar',
+  github: 'GitHub',
+  linkedin: 'LinkedIn',
+  twitter: 'X',
+};
+
+const footerSocials = profile.socials
+  .filter((s) => s.primary)
+  .map((s) => ({
+    label: shortSocialLabels[s.id] ?? s.label,
+    url: s.url,
+  }));
 ---
 
-<footer class="w-full max-w-[1040px] mx-auto px-5 sm:px-8 lg:px-10 pb-12">
-  <div class="monograph-rule pt-7 space-y-6">
-    <!-- Primary Human Links & Sign-off -->
-    <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 text-[0.8125rem] text-[var(--ink-muted)]">
-      <p>
-        <span class="font-editorial text-[0.95rem] text-[var(--ink)]">§ {profile.name}</span>
-        <span class="mx-2 text-[var(--rule)]">/</span>
-        <span>{profile.location.display}</span>
-        <span class="mx-2 text-[var(--rule)]">/</span>
-        <span class="tabular-nums">Updated {siteConfig.lastUpdated}</span>
+<footer class="w-full max-w-[740px] mx-auto px-5 sm:px-6 pb-12">
+  <div class="border-t border-[var(--border)] pt-7 space-y-3">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-[0.84rem] text-[var(--ink-muted)]">
+      <p class="whitespace-nowrap">
+        <span class="text-[var(--ink-secondary)]">© 2026 {profile.name}</span>
+        <span class="mx-1.5 text-[var(--ink-muted)]" aria-hidden="true">·</span>
+        <span>{profile.location.city}, {profile.location.region}</span>
       </p>
 
-      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
-        <a href={`mailto:${profile.email}`} class="hover:text-[var(--accent)] transition-colors">Email</a>
-        {profile.socials.map((s) => (
+      <nav aria-label="Footer links" class="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <a href={`mailto:${profile.email}`} class="quiet-link">Email</a>
+        {footerSocials.map((s) => (
           <a
             href={s.url}
             target="_blank"
             rel="noopener noreferrer"
-            class="hover:text-[var(--accent)] transition-colors"
+            class="quiet-link"
           >
             {s.label}
           </a>
         ))}
-        <a href="/feed.xml" class="hover:text-[var(--accent)] transition-colors">Feed</a>
-        <a href="/sitemap/" class="hover:text-[var(--accent)] transition-colors">Sitemap</a>
-        <a href="/terms/" class="hover:text-[var(--accent)] transition-colors">Privacy</a>
-      </div>
+        <a href="/sitemap/" class="quiet-link">Sitemap</a>
+        <a href="/terms/" class="quiet-link">Privacy</a>
+      </nav>
     </div>
 
-    <!-- Quiet Machine-Readable Colophon -->
-    <div class="pt-4 border-t border-[var(--rule-subtle)] flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 text-[11px] font-mono text-[var(--ink-muted)]">
-      <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-        <span class="text-[var(--ink-secondary)]">Plain text &amp; structured endpoints:</span>
-        {agentEndpoints.map((ep, idx) => (
-          <>
-            <a href={ep.href} class="hover:text-[var(--accent)] transition-colors">
-              {ep.label}
-            </a>
-            {idx < agentEndpoints.length - 1 && <span aria-hidden="true" class="opacity-40">·</span>}
-          </>
-        ))}
-      </div>
-
-      <button
-        type="button"
-        data-copy-text={`curl -sH "Accept: text/markdown" ${siteConfig.url}/`}
-        class="self-start sm:self-auto text-left hover:text-[var(--accent)] transition-colors cursor-pointer shrink-0 underline decoration-[var(--rule)] underline-offset-3"
-      >
-        Copy curl (Accept: text/markdown)
-      </button>
-    </div>
+    <p class="text-[0.78rem] text-[var(--ink-muted)] leading-relaxed">
+      Also available as{' '}
+      <a href={markdownUrl} class="quiet-link underline decoration-[var(--border-strong)] underline-offset-3">Markdown</a>,{' '}
+      <a href="/resume.json" class="quiet-link underline decoration-[var(--border-strong)] underline-offset-3">JSON Resume</a>,{' '}
+      <a href="/publications.bib" class="quiet-link underline decoration-[var(--border-strong)] underline-offset-3">BibTeX</a>,{' '}
+      <a href="/feed.xml" class="quiet-link underline decoration-[var(--border-strong)] underline-offset-3">Atom feed</a>, and{' '}
+      <a href="/llms.txt" class="quiet-link underline decoration-[var(--border-strong)] underline-offset-3">llms.txt</a>.
+    </p>
   </div>
 </footer>

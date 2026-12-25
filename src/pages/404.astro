@@ -9,20 +9,20 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   markdownUrl="/llms.txt"
   noindex={true}
 >
-  <div class="max-w-[56ch] py-16 space-y-6">
-    <p class="font-mono text-[0.8rem] text-[var(--accent)]">404</p>
-    <h1 class="font-editorial text-[2.25rem] sm:text-[2.75rem] font-normal tracking-[-0.025em] text-[var(--ink)] leading-[1.1]">
+  <div class="max-w-[56ch] py-12 sm:py-16 space-y-5">
+    <p class="text-[0.88rem] font-medium tabular-nums text-[var(--accent)]">404</p>
+    <h1 class="font-display text-[2rem] sm:text-[2.35rem] font-medium tracking-[-0.025em] leading-[1.12] text-[var(--ink)]">
       Page not found
     </h1>
-    <p class="text-[0.95rem] text-[var(--ink-secondary)] leading-relaxed">
-      The page you requested does not exist on <span class="font-mono text-[0.85rem]">luisperez.me</span>. You can start from the main page or browse the index below.
+    <p class="text-[1.03125rem] text-[var(--ink-secondary)] leading-[1.7]">
+      The page you’re looking for isn’t here — it may have moved during a recent update. You can head back to the main page or browse the sections below.
     </p>
-    <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2 pt-2 text-[0.9rem]">
-      <a href="/" class="accent-link font-medium">Return home →</a>
-      <a href="/experience/" class="editorial-link">Experience</a>
-      <a href="/publications/" class="editorial-link">Publications</a>
-      <a href="/teaching/" class="editorial-link">Teaching</a>
-      <a href="/sitemap/" class="editorial-link">Site index</a>
+    <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2 pt-2 text-[0.94rem]">
+      <a href="/" class="prose-link font-medium">Return home →</a>
+      <a href="/experience/" class="subtle-link">Experience</a>
+      <a href="/publications/" class="subtle-link">Publications</a>
+      <a href="/teaching/" class="subtle-link">Teaching</a>
+      <a href="/sitemap/" class="subtle-link">Site index</a>
     </div>
   </div>
 </BaseLayout>

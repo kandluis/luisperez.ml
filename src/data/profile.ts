@@ -187,9 +187,9 @@ export const profile = {
       detail: 'Google Scholar (~6,200 citations across CIKM, VLDB, MDPI & arXiv) + pending US patent',
     },
     {
-      value: '10B+/mo',
+      value: 'Tens of billions/mo',
       label: 'Prior Systems & ML Scale',
-      detail: 'YouTube Procella SQL engine (team result: tens of billions of queries/month) & Google Maps GNNs (public figure: up to 50% better real-time ETA accuracy)',
+      detail: 'YouTube Procella SQL engine (team result: tens of billions of queries/month) & Google Maps GNNs (DeepMind public figure: up to 50% better real-time ETA accuracy)',
     },
   ] satisfies ProofMetric[],
 
@@ -200,7 +200,7 @@ export const profile = {
       bullets: [
         'Co-led a five-team LiDAR simulation working group and built a 100+ scene evaluation showing the generative model accounts for 92% of precision loss in simulated LiDAR.',
         'Designed the autoregressive next-token formulation and served as tech lead for modeling and distillation on the production transformer model family (team result: 38% lower simulation cost and 9% less total triage time).',
-        'Set technical direction and launch criteria for causal behavior models over about 10 production launches (team result: 2x more real issues found per flagged simulation event and 30 to 40% higher precision).',
+        'Set technical direction and launch criteria for causal behavior models over about 10 production launches (team result: 2x more real issues found per flagged simulation event and 30 to 40% higher precision in simulation).',
       ],
     },
     {
@@ -257,7 +257,7 @@ export const profile = {
         'World model compression (2026, deployed): Adapted pruning to compress a large generative world model to about 4 to 5x less memory and about 2x faster inference, with a downstream evaluation pipeline across five task types (deployed to production).',
         'LiDAR simulation (2026): Co-led a five-team working group (6 people across 5 teams) with a 9-workstream year-end plan, and built a 100+ scene evaluation showing the generative model accounts for 92% of precision loss in simulated LiDAR.',
         'Autoregressive transformer model family (2024): Designed the autoregressive next-token formulation for full trajectories and served as tech lead for modeling and distillation on the first fully autoregressive distilled model in production. Team result: 38% lower simulation cost, 9% less total triage time, and 16% less evaluation-stage triage time.',
-        'Causal behavior models (2023): Set technical direction and launch criteria across 10+ engineers in three groups over about 10 production launches. Team result: 2x more real issues found per flagged simulation event, 20 to 40% better simulated post-conflict realism metrics, 15 to 50% fewer unrealistic simulated collisions, and 30 to 40% higher precision.',
+        'Causal behavior models (2023): Set technical direction and launch criteria across 10+ engineers in three groups over about 10 production launches. Team result: 2x more real issues found per flagged simulation event, 20 to 40% better simulated post-conflict realism metrics, 15 to 50% fewer unrealistic simulated collisions, and 30 to 40% higher precision in simulation.',
         'Foundation-model effort & JAX codebase (2023–2024): Helped start the foundation-model effort for behavior simulation—multi-quarter roadmap, working group, and codebase standards—and led development of the team’s first JAX-based model codebase behind later production models.',
         'Large-scale distillation (2022): Led the first large-scale knowledge distillation of behavior models in simulation: 43% smaller, 25% lower inference latency, quality neutral, with estimated savings on the order of $1M per year.',
         'Research velocity & ML infrastructure (2025–2026): Cut local build times by up to 98% and experiment launch times by up to 18.8x for one model team via pre-built cached binaries, sped up builds 3 to 25x for a second model family, made checkpoint writes 2x faster, and fixed a profiling setting stalling training for an estimated 10 to 15% throughput gain.',
@@ -318,6 +318,10 @@ export const profile = {
           label: 'Horizon Worlds',
           url: 'https://www.oculus.com/horizon-worlds/',
         },
+        {
+          label: 'Meta',
+          url: 'https://about.facebook.com/',
+        },
       ],
       technologies: ['PyTorch', 'PyTorch Lightning', 'torchrecipes', 'OPT (100B+)', 'DDP / FSDP', 'Multimodal ML', 'ML Platforms'],
     },
@@ -356,7 +360,7 @@ export const profile = {
       periodLabel: 'Aug 2018 — Jul 2020',
       location: 'Mountain View, CA',
       summary:
-        'Founding member and technical lead for DeepMind’s applied Graph Neural Networks research team (7+ research engineers), collaborating across Google Maps, YouTube, Google Cloud, and Google Search to deploy SOTA ML architectures for recommendation, ranking, and prediction.',
+        'Founding member and tech lead for DeepMind’s applied Graph Neural Networks team (7+ research engineers), taking graph neural network research into production across Google Maps and YouTube.',
       highlights: [
         'Google Maps traffic GNN (CIKM 2021, co-author): Tech lead for the research engineering behind global traffic ETA prediction. Team results with the Maps team: 13.5% reduction in the partner’s key metric at first launch and 10%+ reduction at global rollout across about 100 regions; DeepMind public figure: up to 50% better real-time arrival-time accuracy in cities including Berlin, Jakarta, São Paulo, Sydney, Tokyo, and Washington D.C.',
         'ML evaluation rigor & training infrastructure: Cut model evaluation variance by over 1000x and error-metric variance by about 66%, cleared reproducibility gates for global launch, landed training infrastructure (70+ code changes, 20% faster distributed GPU training, >90% unit-test coverage), built the training data replication pipeline (over a hundred million files and hundreds of terabytes), and drove extended-graph research (+2.35% on partner key metrics).',
@@ -384,7 +388,7 @@ export const profile = {
       company: 'Google',
       companyUrl: 'https://research.google/pubs/pub48388/',
       parentOrg: 'Alphabet',
-      role: 'Senior Software Engineer',
+      role: 'Software Engineer',
       startDate: '2016-08',
       endDate: '2018-08',
       periodLabel: 'Aug 2016 — Aug 2018',
