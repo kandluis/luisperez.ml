@@ -193,6 +193,7 @@ export function generatePublicationMarkdown(pub: PublicationEntry): string {
     ...(pub.data.codeUrl ? [`- **Code Repository:** ${pub.data.codeUrl}`] : []),
     ...(pub.data.doi ? [`- **DOI:** https://doi.org/${pub.data.doi}`] : []),
     ...(pub.data.arxivId ? [`- **arXiv:** https://arxiv.org/abs/${pub.data.arxivId}`] : []),
+    ...(pub.data.dblpUrl ? [`- **DBLP:** ${pub.data.dblpUrl}`] : []),
     '',
     '## Abstract',
     '',
@@ -240,6 +241,7 @@ export function generatePublicationsMarkdown(publications: PublicationEntry[]): 
       ...(pub.data.paperUrl ? [`[Paper](${pub.data.paperUrl})`] : []),
       ...(pub.data.pdfUrl ? [`[PDF](${absoluteUrl(pub.data.pdfUrl)})`] : []),
       ...(pub.data.codeUrl ? [`[Code](${pub.data.codeUrl})`] : []),
+      ...(pub.data.dblpUrl ? [`[DBLP](${pub.data.dblpUrl})`] : []),
     ];
     lines.push(`- **Links:** ${linkParts.join(' · ')}`);
     lines.push(`- **Tags:** ${pub.data.tags.join(', ')}`);
@@ -450,6 +452,18 @@ export function generateResumeJson(publications: PublicationEntry[]) {
         summary: p.role,
       })),
       { title: 'Community Impact Award', awarder: 'Stanford University', date: '2020' },
+      {
+        title: 'Google Spot Bonus',
+        awarder: 'Google',
+        date: '2018-12',
+        summary: 'Recognized for YouTube GDPR privacy compliance contributions.',
+      },
+      {
+        title: 'Google Peer Bonuses (3x)',
+        awarder: 'Google',
+        summary:
+          'Recognized across 2018–2019 for automating ad hoc analytics table onboarding in Procella, advising on cross-team table storage-format integration, and co-mentoring an intern.',
+      },
       { title: 'Phi Beta Kappa', awarder: 'Harvard University', date: '2016' },
       { title: 'Harvard Detur Book Prize', awarder: 'Harvard University' },
       { title: 'John Harvard Scholar', awarder: 'Harvard University' },
@@ -504,6 +518,7 @@ export function generatePublicationsJson(publications: PublicationEntry[]) {
       paperUrl: pub.data.paperUrl || null,
       pdfUrl: pub.data.pdfUrl ? absoluteUrl(pub.data.pdfUrl) : null,
       codeUrl: pub.data.codeUrl || null,
+      dblpUrl: pub.data.dblpUrl || null,
       doi: pub.data.doi || null,
       arxivId: pub.data.arxivId || null,
       citation: pub.data.citation,

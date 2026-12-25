@@ -148,11 +148,21 @@ assert(
 const deturAward = resume.awards?.find((a) => a.title === 'Harvard Detur Book Prize');
 const johnHarvardAward = resume.awards?.find((a) => a.title === 'John Harvard Scholar');
 const patentAward = resume.awards?.find((a) => a.awarder === 'US Patent Application (Pending)');
+const googleSpotAward = resume.awards?.find((a) => a.title === 'Google Spot Bonus');
+const googlePeerAwards = resume.awards?.find((a) => a.title === 'Google Peer Bonuses (3x)');
 assert(deturAward && !('date' in deturAward), 'Harvard Detur Book Prize must not hardcode graduation year 2016');
 assert(johnHarvardAward && !('date' in johnHarvardAward), 'John Harvard Scholar must not hardcode graduation year 2016');
 assert(
   patentAward && patentAward.summary === 'First-named inventor',
   'Pending US patent award in resume.json must set awarder="US Patent Application (Pending)" and summary="First-named inventor"',
+);
+assert(
+  googleSpotAward && googleSpotAward.awarder === 'Google' && googleSpotAward.date === '2018-12',
+  'resume.json must include verified Google Spot Bonus (2018-12)',
+);
+assert(
+  googlePeerAwards && googlePeerAwards.awarder === 'Google',
+  'resume.json must include verified Google Peer Bonuses (3x)',
 );
 
 const serverCard = JSON.parse(readText('.well-known/mcp/server-card.json'));
@@ -165,6 +175,16 @@ assert(
   etaPaper && !etaPaper.excerpt.toLowerCase().includes('data augmentation'),
   'ETA paper excerpt must not contain the legacy copy-pasted data augmentation excerpt',
 );
+const expectedDblpBySlug = {
+  '2021-10-26-eta-prediction': 'https://dblp.org/rec/conf/cikm/Derrow-PinionSW21',
+  '2019-09-09-procella': 'https://dblp.org/rec/journals/pvldb/ChattopadhyayDL19',
+  '2018-03-01-provenance-in-r': 'https://dblp.org/rec/journals/informatics/LernerBP18',
+  '2022-12-01-making-provenance-work-for-you': 'https://dblp.org/rec/journals/rjour/LernerBBEFLNPPSSW23',
+};
+for (const [slug, expectedDblp] of Object.entries(expectedDblpBySlug)) {
+  const pub = pubsJson.publications.find((p) => p.slug === slug);
+  assert(pub && pub.dblpUrl === expectedDblp, `publications.json missing expected dblpUrl for ${slug}`);
+}
 
 // 3. Validate BibTeX, llms.txt, llms-full.txt, robots.txt, feed.xml
 const bib = readText('publications.bib');
@@ -238,6 +258,7 @@ const allHtmlConcat = htmlFiles.map((f) => fs.readFileSync(f, 'utf8')).join('\n'
 const preservedExternalUrls = [
   'https://waymo.com/',
   'https://waymo.com/research/',
+  'https://waymo.com/blog/2026/02/the-waymo-world-model-a-new-frontier-for-autonomous-driving-simulation/',
   'https://ai.meta.com/',
   'https://ai.meta.com/blog/reengineering-facebook-ais-deep-learning-platforms-for-interoperability/',
   'https://github.com/Lightning-AI/pytorch-lightning/pulls?q=is%3Apr+author%3Akandluis',
@@ -270,6 +291,10 @@ const preservedExternalUrls = [
   'https://www.ge.com/news/press-releases/ge-predix-software-platform-offers-20-potential-increase-performance-across-customer',
   'https://www.finsmes.com/2017/08/azuqua-closes-10-8m-series-b-funding.html',
   'https://dl.acm.org/doi/abs/10.1145/3459637.3481916',
+  'https://dblp.org/rec/conf/cikm/Derrow-PinionSW21',
+  'https://dblp.org/rec/journals/pvldb/ChattopadhyayDL19',
+  'https://dblp.org/rec/journals/informatics/LernerBP18',
+  'https://dblp.org/rec/journals/rjour/LernerBBEFLNPPSSW23',
   'https://arxiv.org/abs/1712.04621',
   'https://arxiv.org/abs/1712.04350',
   'https://arxiv.org/abs/2102.10535',
@@ -310,6 +335,8 @@ const preservedExternalUrls = [
   'https://www.harvard.edu/',
   'https://www.ncat.edu/',
   'https://wyss.harvard.edu/media-post/termes/',
+  'https://www.science.org/doi/10.1126/science.1245842',
+  'https://pubmed.ncbi.nlm.nih.gov/24531967/',
   'https://projects.iq.harvard.edu/provenance-at-harvard/publications/using-introspection-collect-provenance-r',
   'https://www.cnbc.com/2020/09/03/covid-19-forced-google-maps-to-change-how-it-predicts-traffic.html',
   'https://www.theverge.com/2020/9/3/21419632/how-google-maps-predicts-traffic-eta-ai-machine-learning-deepmind',

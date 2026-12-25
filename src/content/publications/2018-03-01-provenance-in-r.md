@@ -20,6 +20,7 @@ excerpt: "Details how RDataTracker uses R introspection and statement parsing to
 paperUrl: "https://www.mdpi.com/2227-9709/5/1/12"
 pdfUrl: "/files/provenance-in-r.pdf"
 codeUrl: "https://github.com/End-to-end-provenance/RDataTracker"
+dblpUrl: "https://dblp.org/rec/journals/informatics/LernerBP18"
 doi: "10.3390/informatics5010012"
 citation: "Lerner, B.; Boose, E.; Perez, L. Using Introspection to Collect Provenance in R. Informatics 2018, 5, 12. https://doi.org/10.3390/informatics5010012"
 bibtexKey: "lerner2018provenance"

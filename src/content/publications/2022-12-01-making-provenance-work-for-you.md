@@ -29,6 +29,7 @@ excerpt: "Co-authored peer-reviewed R Journal paper introducing the End-to-End P
 paperUrl: "https://journal.r-project.org/articles/RJ-2023-003/"
 pdfUrl: "https://journal.r-project.org/articles/RJ-2023-003/RJ-2023-003.pdf"
 codeUrl: "https://github.com/End-to-end-provenance/rdtLite"
+dblpUrl: "https://dblp.org/rec/journals/rjour/LernerBBEFLNPPSSW23"
 doi: "10.32614/RJ-2023-003"
 citation: "Barbara Lerner, Emery Boose, Orenna Brand, Aaron M. Ellison, Elizabeth Fong, Matthew Lau, Khanh Ngo, Thomas Pasquier, Luis A. Perez, Margo Seltzer, Rose Sheehan, Joseph Wonsil. Making Provenance Work for You. The R Journal, 14(4):141–159, 2022. https://doi.org/10.32614/RJ-2023-003"
 bibtexKey: "RJ-2023-003"

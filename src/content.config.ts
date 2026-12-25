@@ -20,6 +20,7 @@ const publications = defineCollection({
     paperUrl: z.url().optional(),
     pdfUrl: z.string().optional(),
     codeUrl: z.url().optional(),
+    dblpUrl: z.url().optional(),
     doi: z.string().optional(),
     arxivId: z.string().optional(),
     citation: z.string(),

@@ -37,6 +37,7 @@ interface PublicationRecord {
   paperUrl: string | null;
   pdfUrl: string | null;
   codeUrl: string | null;
+  dblpUrl: string | null;
   doi: string | null;
   arxivId: string | null;
   citation: string;

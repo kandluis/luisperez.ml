@@ -33,6 +33,7 @@ tags:
 excerpt: "Co-authored CIKM 2021 paper presenting a graph neural network estimator over road-network supersegments—trained with MetaGradients schedules—to model spatiotemporal traffic dynamics for travel-time prediction in Google Maps."
 paperUrl: "https://dl.acm.org/doi/abs/10.1145/3459637.3481916"
 pdfUrl: "/files/eta-prediction.pdf"
+dblpUrl: "https://dblp.org/rec/conf/cikm/Derrow-PinionSW21"
 doi: "10.1145/3459637.3481916"
 arxivId: "2108.11482"
 citation: "Austin Derrow-Pinion, Jennifer She, David Wong, Oliver Lange, Todd Hester, Luis Perez, Marc Nunkesser, Seongjae Lee, Xueying Guo, Brett Wiltshire, Peter W. Battaglia, Vishal Gupta, Ang Li, Zhongwen Xu, Alvaro Sanchez-Gonzalez, Yujia Li, Petar Veličković. ETA Prediction with Graph Neural Networks in Google Maps. CIKM, 2021. https://doi.org/10.1145/3459637.3481916"

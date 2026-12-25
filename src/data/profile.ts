@@ -139,7 +139,7 @@ export const profile = {
     {
       id: 'scholar',
       label: 'Google Scholar',
-      handle: '~6,400 citations',
+      handle: '~6,000 citations',
       url: 'https://scholar.google.com/citations?user=WdafpDsAAAAJ&hl=en',
       primary: true,
     },
@@ -192,9 +192,9 @@ export const profile = {
       detail: 'Team result from production autoregressive transformer model family (Waymo)',
     },
     {
-      value: '6.4k+',
+      value: '6.0k+',
       label: 'Citations',
-      detail: 'Google Scholar (~6,400 citations, h-index 8 across 10 publications including The R Journal 2022, CIKM, VLDB, MDPI & arXiv) + pending US patent',
+      detail: 'Google Scholar (~6,000 citations, h-index 6 across 10 publications including The R Journal 2022, CIKM, VLDB, MDPI & arXiv) + pending US patent',
     },
     {
       value: 'Tens of billions/mo',
@@ -274,7 +274,13 @@ export const profile = {
         'AI-assisted engineering (2025–2026): Built an AI code-review agent (400+ comments on 40+ code changes; authors marked 56% as fixed and declined 2%) and an always-on on-call support agent; led AI coding tool adoption for the simulation organization.',
         'Organizational leadership & standards (2023–2026): Directly lead technical direction for a ~50-person org (within an immediate broader org of over ~200); created three cross-team working groups, led ML modeling and ML system design interview rubrics to adoption across three engineering groups, and guided peers across teams (three of four engineers guided in 2026 now own roadmap workstreams).',
       ],
-      links: [{ label: 'Waymo Research', url: 'https://waymo.com/research/' }],
+      links: [
+        { label: 'Waymo Research', url: 'https://waymo.com/research/' },
+        {
+          label: 'Waymo World Model Blog (2026)',
+          url: 'https://waymo.com/blog/2026/02/the-waymo-world-model-a-new-frontier-for-autonomous-driving-simulation/',
+        },
+      ],
       technologies: [
         'Generative World Models',
         'Autoregressive Transformers',
@@ -429,6 +435,10 @@ export const profile = {
           url: 'https://dl.acm.org/doi/abs/10.1145/3459637.3481916',
         },
         {
+          label: 'CIKM 2021 Paper (DBLP)',
+          url: 'https://dblp.org/rec/conf/cikm/Derrow-PinionSW21',
+        },
+        {
           label: 'arXiv Preprint (2108.11482)',
           url: 'https://arxiv.org/abs/2108.11482',
         },
@@ -461,6 +471,7 @@ export const profile = {
         'Usability, adoption & dashboards: Designed client-defined temporary tables, owned integration with Google’s internal SQL workbench (doubling adoption and lifting small-user adoption by 64.7%), launched an internal dashboard product with 5x lower latency, and led the engine side of moving YouTube active-user dashboards to HyperLogLog (sub-second median year-over-year latency, 60% lower 90th-percentile latency across three dashboards).',
         'Privacy, cost & approximate algorithms: Built GDPR batch evaluation (millions of calls per batch), virtual/hidden columns, and validation across 40+ aggregate tables; owned 30+ data feeds and deleted about 300 TiB of low-use data (7% less CPU on one server); improved approximate quantile efficiency 2x and wrote the correctness proof for a teammate’s algorithm (team result: up to 10x faster).',
         'Code quality & mentoring: Earned C++ readability in under 7 months (top 6%), completed about 140 C++ readability reviews in six months (about 1% of all C++ readability reviews at Google, more than 3x the average reviewer), helped 13+ engineers earn readability, and mentored two interns (co-mentoring a third).',
+        'Recognition: Received a Google Spot Bonus for YouTube GDPR privacy compliance contributions and three Google Peer Bonuses for automating ad hoc analytics table onboarding in Procella, advising on cross-team table storage-format integration, and co-mentoring an intern.',
       ],
       links: [
         {
@@ -468,6 +479,10 @@ export const profile = {
           url: 'https://research.google/pubs/procella-unifying-serving-and-analytical-data-at-youtube/',
         },
         { label: 'VLDB 2019 Paper PDF', url: 'https://www.vldb.org/pvldb/vol12/p2022-chattopadhyay.pdf' },
+        {
+          label: 'VLDB 2019 Paper (DBLP)',
+          url: 'https://dblp.org/rec/journals/pvldb/ChattopadhyayDL19',
+        },
         { label: 'The Morning Paper Review', url: 'https://blog.acolyer.org/2019/09/11/procella/' },
         {
           label: 'AutoFDO Paper',
@@ -534,6 +549,14 @@ export const profile = {
           label: 'Harvard Provenance Project',
           url: 'https://projects.iq.harvard.edu/provenance-at-harvard/publications/using-introspection-collect-provenance-r',
         },
+        {
+          label: 'Informatics 2018 Paper (DBLP)',
+          url: 'https://dblp.org/rec/journals/informatics/LernerBP18',
+        },
+        {
+          label: 'The R Journal 2022 Paper (DBLP)',
+          url: 'https://dblp.org/rec/journals/rjour/LernerBBEFLNPPSSW23',
+        },
         { label: 'rdtLite on CRAN', url: 'https://cran.r-project.org/web/packages/rdtLite/index.html' },
         { label: 'rdtLite GitHub', url: 'https://github.com/End-to-end-provenance/rdtLite' },
         { label: 'rdt GitHub', url: 'https://github.com/End-to-end-provenance/rdt' },
@@ -546,6 +569,14 @@ export const profile = {
           url: 'https://harvardforest.fas.harvard.edu/education-opportunities/undergraduate-students/summer-research-program/summer-program-funders-partners/gardner/',
         },
         { label: 'TERMES Project (Wyss Institute)', url: 'https://wyss.harvard.edu/media-post/termes/' },
+        {
+          label: 'TERMES Science Paper (2014)',
+          url: 'https://www.science.org/doi/10.1126/science.1245842',
+        },
+        {
+          label: 'TERMES PubMed Record',
+          url: 'https://pubmed.ncbi.nlm.nih.gov/24531967/',
+        },
         {
           label: 'Harvard SEAS TERMES',
           url: 'https://seas.harvard.edu/news/robotic-construction-crew-needs-no-foreman',
@@ -745,7 +776,13 @@ export const profile = {
       summary:
         'Designing, scaling, and compressing large generative world models and autoregressive transformers for road-user and LiDAR simulation.',
       url: 'https://waymo.com/',
-      links: [{ label: 'Waymo Research', url: 'https://waymo.com/research/' }],
+      links: [
+        { label: 'Waymo Research', url: 'https://waymo.com/research/' },
+        {
+          label: 'Waymo World Model Blog (2026)',
+          url: 'https://waymo.com/blog/2026/02/the-waymo-world-model-a-new-frontier-for-autonomous-driving-simulation/',
+        },
+      ],
       year: '2022–Present',
     },
     {

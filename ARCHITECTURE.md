@@ -92,11 +92,11 @@ sequenceDiagram
 
 ### Human UX/UI
 - **Warm Single-Column Editorial Landing Page (`/`):** A focused 740px single-column layout organized into four beats:
-  1. Portrait, greeting, current role (Senior Staff / Principal Engineer & formal Tech Lead at Waymo directing a ~50-person org within an immediate broader org of over ~200), direct contact/social links, and a 3-paragraph bio letter covering Waymo, Meta AI, DeepMind, Google, NC A&T, Stanford, Harvard, ~6,400 Google Scholar citations (h-index 8), and a pending 2025 US patent application.
+  1. Portrait, greeting, current role (Senior Staff / Principal Engineer & formal Tech Lead at Waymo directing a ~50-person org within an immediate broader org of over ~200), direct contact/social links, and a 3-paragraph bio letter covering Waymo, Meta AI, DeepMind, Google, NC A&T, Stanford, Harvard, ~6,000 Google Scholar citations (h-index 6), and a pending 2025 US patent application.
   2. Selected work (6 curated items linking to Waymo, COMP285, Google Maps GNNs, Meta AI, Procella, and Data Augmentation).
   3. Career timeline snapshot (7 roles linking to `/experience/#<id>`).
   4. Mission & operating principles.
-  *(Structured `proofMetrics` — `Waymo`, `38% Lower Simulation Cost`, `6.4k+ Citations`, `Tens of billions/mo Prior Systems & ML Scale` — along with `focusThemes`, `detailedBioParagraphs`, and `highlights` are emitted into `/index.md`, `/llms-full.txt`, and MCP `get_profile` rather than duplicating cards on `/` HTML.)*
+  *(Structured `proofMetrics` — `Waymo`, `38% Lower Simulation Cost`, `6.0k+ Citations`, `Tens of billions/mo Prior Systems & ML Scale` — along with `focusThemes`, `detailedBioParagraphs`, and `highlights` are emitted into `/index.md`, `/llms-full.txt`, and MCP `get_profile` rather than duplicating cards on `/` HTML.)*
 - **Progressive Disclosure:** Compact homepage sections lead cleanly into full views:
   - `/experience/` — Complete work history with quantified bullets, supporting external references, education (with notes & honors references), patents, technical skills, publications/teaching/open-source summaries, and print-ready `@media print` styling.
   - `/publications/` — Instant client-side progressive-enhancement search, venue/topic filter chips, and 1-click BibTeX copy (with all 10 papers fully rendered in static HTML for zero-JS visitors).
