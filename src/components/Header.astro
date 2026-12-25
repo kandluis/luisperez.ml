@@ -1,0 +1,131 @@
+---
+export interface Props {
+  activeNav?: 'home' | 'experience' | 'publications' | 'teaching' | 'none';
+  markdownUrl: string;
+  hasAgentView: boolean;
+}
+
+const { activeNav = 'none', markdownUrl, hasAgentView } = Astro.props;
+
+const navItems = [
+  { id: 'home', label: 'Overview', href: '/' },
+  { id: 'experience', label: 'Experience', href: '/experience/' },
+  { id: 'publications', label: 'Publications', href: '/publications/' },
+  { id: 'teaching', label: 'Teaching', href: '/teaching/' },
+] as const;
+---
+
+<header class="sticky top-0 z-40 border-b border-stone-200/80 dark:border-slate-800/90 bg-[#fafaf9]/85 dark:bg-[#0b0d11]/85 backdrop-blur-md">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-15 flex items-center justify-between gap-3">
+    <a
+      href="/"
+      class="flex items-center gap-2.5 font-semibold tracking-tight text-stone-900 dark:text-zinc-100 hover:opacity-85 transition-opacity shrink-0"
+    >
+      <span
+        class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-stone-900 text-white dark:bg-zinc-100 dark:text-stone-950 font-mono text-xs font-bold"
+        aria-hidden="true"
+      >
+        LP
+      </span>
+      <span class="text-sm sm:text-base">Luis Perez</span>
+    </a>
+
+    <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1">
+      {navItems.map((item) => {
+        const isActive = activeNav === item.id;
+        return (
+          <a
+            href={item.href}
+            aria-current={isActive ? 'page' : undefined}
+            class:list={[
+              'px-3 py-1.5 rounded-lg text-sm font-medium transition-colors',
+              isActive
+                ? 'bg-stone-200/75 text-stone-950 dark:bg-slate-800 dark:text-white'
+                : 'text-stone-600 hover:text-stone-950 hover:bg-stone-100 dark:text-zinc-400 dark:hover:text-zinc-100 dark:hover:bg-slate-800/60',
+            ]}
+          >
+            {item.label}
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="flex items-center gap-2 shrink-0">
+      {hasAgentView ? (
+        <div
+          role="group"
+          aria-label="View mode"
+          class="inline-flex items-center rounded-lg border border-stone-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 p-0.5 text-xs font-medium"
+        >
+          <button
+            type="button"
+            data-set-view-mode="human"
+            data-active="true"
+            aria-pressed="true"
+            class="px-2.5 py-1 rounded-md transition-colors cursor-pointer text-stone-600 dark:text-zinc-400 data-[active=true]:bg-stone-900 data-[active=true]:text-white dark:data-[active=true]:bg-zinc-100 dark:data-[active=true]:text-stone-950"
+          >
+            Human
+          </button>
+          <a
+            href={markdownUrl}
+            data-set-view-mode="agent"
+            data-active="false"
+            aria-pressed="false"
+            class="px-2.5 py-1 rounded-md transition-colors font-mono text-stone-600 dark:text-zinc-400 data-[active=true]:bg-blue-700 data-[active=true]:text-white dark:data-[active=true]:bg-blue-500 dark:data-[active=true]:text-slate-950"
+            title="Switch to clean Markdown Agent View"
+          >
+            Agent
+          </a>
+        </div>
+      ) : (
+        <a
+          href={markdownUrl}
+          class="inline-flex items-center gap-1 rounded-lg border border-stone-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 px-2.5 py-1.5 text-xs font-mono font-medium text-stone-700 dark:text-zinc-300 hover:border-blue-500 transition-colors"
+        >
+          .md
+        </a>
+      )}
+
+      <button
+        type="button"
+        data-theme-toggle
+        aria-label="Toggle dark mode"
+        class="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-stone-200 dark:border-slate-700/80 bg-white dark:bg-slate-900 text-stone-600 dark:text-zinc-300 hover:text-stone-950 dark:hover:text-white hover:border-stone-300 dark:hover:border-slate-600 transition-colors cursor-pointer"
+      >
+        <!-- Sun icon (shown in dark mode) -->
+        <svg class="hidden dark:block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <!-- Moon icon (shown in light mode) -->
+        <svg class="block dark:hidden w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile horizontal navigation bar -->
+  <nav
+    aria-label="Mobile navigation"
+    class="md:hidden border-t border-stone-200/70 dark:border-slate-800/80 px-4 py-1.5 flex items-center gap-1 overflow-x-auto"
+  >
+    {navItems.map((item) => {
+      const isActive = activeNav === item.id;
+      return (
+        <a
+          href={item.href}
+          aria-current={isActive ? 'page' : undefined}
+          class:list={[
+            'px-2.5 py-1 rounded-md text-xs font-medium whitespace-nowrap transition-colors',
+            isActive
+              ? 'bg-stone-200/80 text-stone-950 dark:bg-slate-800 dark:text-white'
+              : 'text-stone-600 dark:text-zinc-400',
+          ]}
+        >
+          {item.label}
+        </a>
+      );
+    })}
+  </nav>
+</header>

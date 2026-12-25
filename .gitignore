@@ -1,12 +1,24 @@
-_site/
+# Build output
+dist/
+.astro/
+.wrangler/
+.cloudflare/
 
-Gemfile.lock
+# Dependencies
+node_modules/
 
-.jekyll-metadata
+# Environment variables
+.env
+.env.*
+!.env.example
 
+# Editor & OS files
 .DS_Store
+*.swp
+*.swo
+.vscode/
+.idea/
 
-vendor
-.bundle
-
-
+# Logs
+npm-debug.log*
+*.log

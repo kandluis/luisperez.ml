@@ -1,0 +1,671 @@
+export interface SocialLink {
+  id: string;
+  label: string;
+  handle: string;
+  url: string;
+  primary?: boolean;
+}
+
+export interface ProofMetric {
+  value: string;
+  label: string;
+  detail: string;
+}
+
+export interface RichLink {
+  label: string;
+  url: string;
+}
+
+export interface ExperienceItem {
+  id: string;
+  company: string;
+  companyUrl?: string;
+  parentOrg?: string;
+  role: string;
+  startDate: string;
+  endDate: string | null;
+  periodLabel: string;
+  location?: string;
+  summary: string;
+  highlights: string[];
+  links?: RichLink[];
+  technologies?: string[];
+}
+
+export interface EducationItem {
+  institution: string;
+  url: string;
+  degree: string;
+  field: string;
+  graduationYear: string;
+  gpa?: string;
+  honors?: string[];
+  advisors?: RichLink[];
+  notes?: string[];
+}
+
+export interface SkillGroup {
+  category: string;
+  subgroups: {
+    label: string;
+    items: string[];
+  }[];
+}
+
+export interface PrincipleItem {
+  title: string;
+  description: string;
+}
+
+export interface HighlightItem {
+  category: 'Current Focus' | 'Open Source' | 'Research' | 'Teaching' | 'Press';
+  title: string;
+  summary: string;
+  url: string;
+  links?: RichLink[];
+  year?: string;
+}
+
+export interface FocusThemeItem {
+  tag: string;
+  title: string;
+  bullets: string[];
+}
+
+export const siteConfig = {
+  url: 'https://luisperez.me',
+  domain: 'luisperez.me',
+  title: 'Luis Perez — Senior Staff / Principal Engineer',
+  shortTitle: 'Luis Perez',
+  description:
+    'Senior Staff / Principal Engineer and formal Tech Lead at Waymo (previously Meta AI, DeepMind, and Google). Leading technical direction for a ~50-person org (200+ broader org) designing, scaling, and compressing generative world models, autoregressive transformers, and sensor simulation systems.',
+  locale: 'en-US',
+  analyticsId: 'G-V1RW9CN53Z',
+  repository: 'https://github.com/kandluis/luisperez.ml',
+  lastUpdated: '2026-12-24',
+} as const;
+
+export const profile = {
+  name: 'Luis Perez',
+  fullName: 'Luis A. Perez',
+  givenName: 'Luis',
+  familyName: 'Perez',
+  role: 'Senior Staff / Principal Engineer',
+  headline:
+    'Designing, scaling, and compressing large world models and autoregressive transformers for autonomous driving simulation.',
+  shortBio:
+    'Senior Staff / Principal Engineer and formal Tech Lead at Waymo, directly leading technical direction for a ~50-person ML org (within an immediate broader org of 200+) working on generative world models, autoregressive transformers, model compression, and LiDAR simulation. Previously technical lead at Meta AI, DeepMind, and Google; Visiting Faculty at North Carolina A&T.',
+  detailedBioParagraphs: [
+    'I am a Senior Staff / Principal Engineer and formal Tech Lead at Waymo (Alphabet), where I directly lead technical direction for a ~50-person org (within an immediate broader org of over 200) building large models that simulate road users and sensors to evaluate and train the driving system. Over four years at Waymo, I moved up the modeling stack: starting with road-user behavior models and large-scale distillation, helping start and lead the autoregressive transformer model family behind production behavior simulation, and deploying compressed generative world models alongside LiDAR simulation.',
+    'Three threads run through my work at Waymo: efficient large models (knowledge distillation, efficient attention and mixture-of-experts studies, and deployed pruning), fast research iteration (training, build, and launch speedups alongside AI-assisted engineering tools), and technical direction across teams through working groups, launch criteria, written roadmaps, and shared ML hiring standards.',
+    'Previously, I led teams at Meta AI (formerly Facebook AI), re-engineering Meta AI’s deep learning platforms for vision, text, and audio interoperability and driving 0→1 efforts for Horizon Worlds. Before Meta, I led Graph Neural Network research and productionization at DeepMind—advancing state-of-the-art traffic ETA prediction in Google Maps and content quality ranking on YouTube—and built high-throughput distributed analytics infrastructure for Procella at Google.',
+    'I have also served as Visiting Faculty at North Carolina A&T State University, where I created and taught COMP285: Algorithm Foundations for AI and Cybersecurity. I hold an M.S. in Computer Science (AI Specialization) from Stanford University—advised by Doug James and working with Jure Leskovec—and a B.A. in Computer Science and Mathematics from Harvard University.',
+  ],
+  location: {
+    city: 'Palo Alto',
+    region: 'CA',
+    country: 'US',
+    display: 'Palo Alto, CA · Bay Area',
+  },
+  currentEmployer: {
+    name: 'Waymo',
+    parent: 'Alphabet',
+    url: 'https://waymo.com/',
+    role: 'Senior Staff / Principal Engineer & Tech Lead',
+    since: 'Aug 2022',
+  },
+  email: 'contact@luisperez.me',
+  avatar: '/images/profile.jpeg',
+  socials: [
+    {
+      id: 'scholar',
+      label: 'Google Scholar',
+      handle: '2.3k+ citations',
+      url: 'https://scholar.google.com/citations?user=WdafpDsAAAAJ&hl=en',
+      primary: true,
+    },
+    {
+      id: 'github',
+      label: 'GitHub',
+      handle: '@kandluis',
+      url: 'https://github.com/kandluis',
+      primary: true,
+    },
+    {
+      id: 'linkedin',
+      label: 'LinkedIn',
+      handle: 'in/nautilik',
+      url: 'https://www.linkedin.com/in/nautilik',
+      primary: true,
+    },
+    {
+      id: 'twitter',
+      label: 'X / Twitter',
+      handle: '@nautilik',
+      url: 'https://twitter.com/nautilik',
+      primary: true,
+    },
+    {
+      id: 'youtube',
+      label: 'YouTube',
+      handle: '@nautilik',
+      url: 'https://www.youtube.com/@nautilik',
+      primary: false,
+    },
+    {
+      id: 'facebook',
+      label: 'Facebook',
+      handle: 'kandluis',
+      url: 'https://www.facebook.com/kandluis',
+      primary: false,
+    },
+  ] satisfies SocialLink[],
+
+  proofMetrics: [
+    {
+      value: 'Waymo',
+      label: 'Formal Tech Lead',
+      detail: 'Directing technical strategy for a ~50-person org (200+ broader org) on world models & simulation',
+    },
+    {
+      value: '38%',
+      label: 'Lower Simulation Cost',
+      detail: 'Team result from production autoregressive transformer model family (Waymo)',
+    },
+    {
+      value: '2.3k+',
+      label: 'Citations',
+      detail: 'Published at CIKM, VLDB, MDPI & arXiv',
+    },
+    {
+      value: '70M+ QPS',
+      label: 'Prior Systems Scale',
+      detail: 'Sub-5ms C++ analytics (Procella @ YouTube) & Google Maps GNNs (up to 40%+ ETA drop)',
+    },
+  ] satisfies ProofMetric[],
+
+  focusThemes: [
+    {
+      tag: 'World Models & Simulation · 2023–2026',
+      title: 'Generative World Models & Autoregressive Simulation',
+      bullets: [
+        'Co-led a five-team LiDAR simulation working group and built a 100+ scene evaluation showing the generative model accounts for 92% of precision loss in simulated LiDAR.',
+        'Designed the autoregressive next-token formulation and served as tech lead for modeling and distillation on the production transformer model family (team result: 38% lower simulation cost and 9% less total triage time).',
+        'Set technical direction and launch criteria for causal behavior models over about 10 production launches (team result: 2x more real issues found per flagged simulation event and 30 to 40% higher precision).',
+      ],
+    },
+    {
+      tag: 'Model Efficiency · 2022–2026',
+      title: 'Compression, Pruning & Scaling Studies',
+      bullets: [
+        'Adapted pruning to compress a large generative world model to about 4 to 5x less memory and about 2x faster inference, with a downstream evaluation pipeline spanning five task types (deployed to production, 2026).',
+        'Led the first large-scale knowledge distillation of behavior models in simulation: 43% smaller, 25% lower inference latency, quality neutral, with estimated savings on the order of $1M per year.',
+        'Ran scaling studies on efficient attention and mixture-of-experts, and laid out scaling options for multi-billion-parameter models.',
+      ],
+    },
+    {
+      tag: 'Velocity & Org Scope · 2023–2026',
+      title: 'Research Speed, AI Agents & Direction Across Teams',
+      bullets: [
+        'Cut local build times by up to 98% and experiment launch times by up to 18.8x for one model team, sped up builds 3 to 25x for a second, and fixed a profiling stall for an estimated 10 to 15% gain in training throughput.',
+        'Built an AI code-review agent (400+ comments, 56% marked fixed by authors) and an always-on on-call support agent; led AI coding tool adoption for the simulation organization.',
+        'Formal Tech Lead directly setting technical direction for a ~50-person org (200+ broader org); created three cross-team working groups, authored multi-quarter roadmaps, and led ML interview rubrics to adoption across three engineering groups.',
+      ],
+    },
+  ] satisfies FocusThemeItem[],
+
+  knowsAbout: [
+    'World Models',
+    'Generative Simulation',
+    'Autoregressive Transformers',
+    'Mixture-of-Experts',
+    'Model Compression (Distillation & Pruning)',
+    'Closed-Loop Training',
+    'Large-Scale ML Training',
+    'LiDAR & Sensor Simulation',
+    'Autonomous Driving Simulation',
+    'AI-Assisted Engineering & Agents',
+    'Graph Neural Networks',
+    'Distributed Systems & Query Engines',
+    'JAX, PyTorch & TensorFlow',
+    'Technical Leadership',
+  ],
+
+  experience: [
+    {
+      id: 'waymo',
+      company: 'Waymo',
+      companyUrl: 'https://waymo.com/',
+      parentOrg: 'Alphabet',
+      role: 'Senior Staff / Principal Engineer & Tech Lead (Machine Learning)',
+      startDate: '2022-08',
+      endDate: null,
+      periodLabel: 'Aug 2022 — Present',
+      location: 'Mountain View, CA',
+      summary:
+        'Formal Tech Lead directly leading technical direction for a ~50-person ML org (within an immediate broader org of over 200) designing, scaling, and compressing large models that simulate road users and sensors to evaluate and train Waymo’s autonomous driving system. Progressed from road-user behavior models and distillation to helping start and lead the autoregressive transformer model family behind production behavior simulation, and deploying compressed generative world models alongside LiDAR simulation.',
+      highlights: [
+        'World model compression (2026, deployed): Adapted pruning to compress a large generative world model to about 4 to 5x less memory and about 2x faster inference, with a downstream evaluation pipeline across five task types (deployed to production).',
+        'LiDAR simulation (2026): Co-led a five-team working group (6 people across 5 teams) with a 9-workstream year-end plan, and built a 100+ scene evaluation showing the generative model accounts for 92% of precision loss in simulated LiDAR.',
+        'Autoregressive transformer model family (2024): Designed the autoregressive next-token formulation for full trajectories and served as tech lead for modeling and distillation on the first fully autoregressive distilled model in production. Team result: 38% lower simulation cost, 9% less total triage time, and 16% less evaluation-stage triage time.',
+        'Causal behavior models (2023): Set technical direction and launch criteria across 10+ engineers in three groups over about 10 production launches. Team result: 2x more real issues found per flagged simulation event, 20 to 40% better simulated post-conflict realism metrics, 15 to 50% fewer unrealistic simulated collisions, and 30 to 40% higher precision.',
+        'Foundation-model effort & JAX codebase (2023–2024): Helped start the foundation-model effort for behavior simulation—multi-quarter roadmap, working group, and codebase standards—and led development of the team’s first JAX-based model codebase behind later production models.',
+        'Large-scale distillation (2022): Led the first large-scale knowledge distillation of behavior models in simulation: 43% smaller, 25% lower inference latency, quality neutral, with estimated savings on the order of $1M per year.',
+        'Research velocity & ML infrastructure (2025–2026): Cut local build times by up to 98% and experiment launch times by up to 18.8x for one model team via pre-built cached binaries, sped up builds 3 to 25x for a second model family, made checkpoint writes 2x faster, and fixed a profiling setting stalling training for an estimated 10 to 15% throughput gain.',
+        'AI-assisted engineering (2025–2026): Built an AI code-review agent (400+ comments on 40+ code changes; authors marked 56% as fixed and declined 2%) and an always-on on-call support agent; led AI coding tool adoption for the simulation organization.',
+        'Organizational leadership & standards (2023–2026): Directly lead technical direction for a ~50-person org (within an immediate broader org of over 200); created three cross-team working groups, led ML modeling and ML system design interview rubrics to adoption across three engineering groups, and guided peers across teams (three of four engineers guided in 2026 now own roadmap workstreams).',
+      ],
+      technologies: [
+        'Generative World Models',
+        'Autoregressive Transformers',
+        'Mixture-of-Experts',
+        'Distillation & Pruning',
+        'Closed-Loop Training',
+        'LiDAR Simulation',
+        'JAX',
+        'TensorFlow',
+        'Python',
+        'C++',
+        'AI Coding Agents',
+      ],
+    },
+    {
+      id: 'meta-ai',
+      company: 'Meta AI',
+      companyUrl: 'https://ai.facebook.com/',
+      parentOrg: 'Meta (formerly Facebook AI)',
+      role: 'Technical Lead / Software Engineer',
+      startDate: '2020',
+      endDate: '2022',
+      periodLabel: '2020 — 2022',
+      location: 'Menlo Park, CA',
+      summary:
+        'Technical lead partnering with 5 teams and 30+ engineers across Instagram Reels, News Feed, Marketplace, and 0→1 Horizon Worlds creator efforts.',
+      highlights: [
+        'Re-engineered Meta AI’s multimodal content-understanding platform in PyTorch for vision, text, and audio interoperability, leading the migration of 100+ production models.',
+        'Led development of PyTorch Recipes (torchrecipes), launching new production models that increased Instagram Reels time spent by +2.3% and Marketplace CTR by +1.3%.',
+        'Maintained reproducible SOTA results across video, text, and audio domains supporting >3,000 daily active developers and 800+ DAUs on SOTA models.',
+        'Drove 0→1 AI/ML efforts for Horizon Worlds to empower creators building on Meta’s next computing platform.',
+      ],
+      links: [
+        {
+          label: 'Meta AI Interoperability Blog',
+          url: 'https://ai.facebook.com/blog/reengineering-facebook-ais-deep-learning-platforms-for-interoperability/',
+        },
+        {
+          label: 'torchrecipes on GitHub',
+          url: 'https://github.com/facebookresearch/recipes',
+        },
+        {
+          label: 'PyTorch Recipes Tutorials',
+          url: 'https://pytorch.org/tutorials/recipes/recipes_index.html',
+        },
+        {
+          label: 'Horizon Worlds',
+          url: 'https://www.oculus.com/horizon-worlds/',
+        },
+      ],
+      technologies: ['PyTorch', 'torchrecipes', 'Multimodal ML', 'Vision/Text/Audio', 'ML Platforms'],
+    },
+    {
+      id: 'ncat',
+      company: 'North Carolina A&T State University',
+      companyUrl: 'https://www.ncat.edu/',
+      parentOrg: 'Meta Engineer-in-Residence Program',
+      role: 'Visiting Faculty',
+      startDate: '2022',
+      endDate: '2022',
+      periodLabel: '2022',
+      location: 'Greensboro, NC',
+      summary:
+        'Lead instructor establishing a novel algorithms curriculum tailored for AI and cybersecurity, serving 400+ undergraduate and 20+ graduate students at the largest HBCU in the United States.',
+      highlights: [
+        'Designed and open-sourced COMP285: Algorithm Foundations for AI and Cybersecurity, lecturing 62 enrolled students and publishing full video lectures on YouTube.',
+        'Achieved 4.5/5 course satisfaction (+18.8%) and an NPS of 73, with >10% of students accepting full-time software engineering positions at Meta.',
+      ],
+      links: [
+        { label: 'Course Website', url: 'https://algorithms.luisperez.me' },
+        { label: 'YouTube Lecture Playlist', url: 'https://www.youtube.com/playlist?list=PL0KKKLEqGOyIgXP_kzDFcS9OB807s2Ar5' },
+        { label: 'Course GitHub Mirror', url: 'https://kandluis.github.io/algorithms-course/' },
+      ],
+      technologies: ['Algorithms', 'AI Foundations', 'Cybersecurity', 'Curriculum Design'],
+    },
+    {
+      id: 'deepmind',
+      company: 'DeepMind',
+      companyUrl: 'https://www.deepmind.com',
+      parentOrg: 'Alphabet',
+      role: 'Senior Research Engineer & Tech Lead',
+      startDate: '2018',
+      endDate: '2022',
+      periodLabel: '2018 — 2022',
+      location: 'Mountain View, CA',
+      summary:
+        'Technical lead for a Graph Neural Networks research team (7+ research engineers), collaborating across Google Maps, YouTube, Google Cloud, and Google Search to deploy SOTA ML architectures for recommendation, ranking, and prediction.',
+      highlights: [
+        'Productionized a GNN-based travel-time (ETA) model in Google Maps (CIKM 2021), reducing negative ETA outcomes across 80+ regions—up to 40%+ improvement in cities like Sydney and 18% average reduction globally.',
+        'Productionized a GNN-based video candidate-generation model for YouTube recommendations, decreasing eXtreme Low Quality (XLQ) content by 20%+ across key demographics.',
+      ],
+      links: [
+        {
+          label: 'DeepMind Traffic Prediction Blog',
+          url: 'https://www.deepmind.com/blog/traffic-prediction-with-advanced-graph-neural-networks',
+        },
+        {
+          label: 'CIKM 2021 Paper (ACM)',
+          url: 'https://dl.acm.org/doi/abs/10.1145/3459637.3481916',
+        },
+        {
+          label: 'Google Maps AI Blog',
+          url: 'https://blog.google/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/',
+        },
+      ],
+      technologies: ['Graph Neural Networks', 'TensorFlow', 'MetaGradients', 'Ranking & Recommendations', 'Google Maps'],
+    },
+    {
+      id: 'google',
+      company: 'Google',
+      companyUrl: 'https://research.google/pubs/pub48388/',
+      parentOrg: 'Alphabet',
+      role: 'Senior Software Engineer',
+      startDate: '2016',
+      endDate: '2018',
+      periodLabel: '2016 — 2018',
+      location: 'Mountain View, CA',
+      summary:
+        'Core contributor to Procella (VLDB 2019), YouTube’s unified SQL serving and analytics query engine, leading support for structured queries, ETL pipelines, and MapReduce-style execution.',
+      highlights: [
+        'Engineered performance-critical C++ query and storage infrastructure for YouTube’s real-time creator analytics platform, serving 70+ million QPS with sub-5ms indexed lookup latency.',
+      ],
+      links: [
+        { label: 'Google Research Publication', url: 'https://research.google/pubs/pub48388/' },
+        { label: 'VLDB 2019 Paper PDF', url: 'https://www.vldb.org/pvldb/vol12/p2022-chattopadhyay.pdf' },
+      ],
+      technologies: ['C++', 'Distributed Systems', 'SQL Query Engines', 'MapReduce', 'Columnar Storage'],
+    },
+    {
+      id: 'okta',
+      company: 'Okta',
+      role: 'Software Developer',
+      startDate: '2015',
+      endDate: '2016',
+      periodLabel: '2015 — 2016',
+      location: 'San Francisco, CA',
+      summary:
+        'Built enterprise cloud identity integrations for Fortune 500 customers.',
+      highlights: [
+        'Developed and deployed cloud service integrations in Node.js for Charles Schwab and GE, driving $10M+ in enterprise revenue.',
+      ],
+      technologies: ['Node.js', 'JavaScript', 'Enterprise Cloud Integrations'],
+    },
+    {
+      id: 'harvard-wyss',
+      company: 'Harvard University — Wyss Institute & Harvard Forest',
+      companyUrl: 'https://wyss.harvard.edu/media-post/termes/',
+      role: 'Researcher & Software Developer',
+      startDate: '2013',
+      endDate: '2015',
+      periodLabel: '2013 — 2015',
+      location: 'Cambridge, MA',
+      summary:
+        'Undergraduate researcher building scientific provenance systems at Harvard Forest and decentralized multi-robot construction simulations at the Wyss Institute.',
+      highlights: [
+        'Co-developed RDataTracker, an introspection-based program execution tracer for R, alongside automated testing and performance analytics frameworks.',
+        'Implemented decentralized AI structural construction simulations (SAP2000 integration) supporting the Wyss Institute TERMES autonomous robot project.',
+      ],
+      links: [
+        {
+          label: 'Harvard Provenance Project',
+          url: 'https://projects.iq.harvard.edu/provenance-at-harvard/publications/using-introspection-collect-provenance-r',
+        },
+        { label: 'TERMES Project (Wyss Institute)', url: 'https://wyss.harvard.edu/media-post/termes/' },
+        { label: 'SAP2000 Simulation Code', url: 'https://github.com/kandluis/sap2000' },
+      ],
+      technologies: ['R', 'Data Provenance', 'Decentralized AI', 'Robotics Simulation'],
+    },
+  ] satisfies ExperienceItem[],
+
+  education: [
+    {
+      institution: 'Stanford University',
+      url: 'https://www.stanford.edu/',
+      degree: 'M.S. in Computer Science',
+      field: 'Artificial Intelligence Specialization & CS Theory',
+      graduationYear: '2020',
+      gpa: '3.8 / 4.0',
+      honors: ['Community Impact Award', 'GRE 335/340 (6/6 Analytical Writing)'],
+      advisors: [
+        { label: 'Doug James (Advisor)', url: 'https://graphics.stanford.edu/~djames/' },
+        { label: 'Jure Leskovec (Research Collaborator)', url: 'https://profiles.stanford.edu/jure-leskovec' },
+      ],
+      notes: [
+        'Focused on convolutional neural networks, sequence models for vision and language, and graph neural networks for geometric deep learning.',
+      ],
+    },
+    {
+      institution: 'Harvard University',
+      url: 'https://www.harvard.edu/',
+      degree: 'B.A. in Computer Science & Mathematics',
+      field: 'Computer Science and Mathematics',
+      graduationYear: '2016',
+      gpa: '3.9 / 4.0',
+      honors: ['Cum Laude with Honors', 'Phi Beta Kappa', 'Harvard Detur Book Prize', 'John Harvard Scholar', 'SAT 2390'],
+    },
+    {
+      institution: 'Nacogdoches High School',
+      url: 'https://luisperez.me/experience/',
+      degree: 'High School Diploma',
+      field: 'Valedictorian',
+      graduationYear: '2012',
+      gpa: '106.25 / 100',
+      honors: ['Valedictorian'],
+    },
+  ] satisfies EducationItem[],
+
+  skills: [
+    {
+      category: 'World Models & Deep Learning',
+      subgroups: [
+        {
+          label: 'Architectures',
+          items: [
+            'Generative World Models',
+            'Autoregressive Transformers',
+            'Mixture-of-Experts',
+            'Intent-Conditioned Behavior Models',
+            'Learned Tokenizers',
+            'Graph Neural Networks (GNNs / GATs)',
+            'Convolutional & Seq2Seq Models',
+          ],
+        },
+        {
+          label: 'Model Efficiency',
+          items: ['Knowledge Distillation', 'Pruning', 'Efficient Attention', 'Scaling Studies'],
+        },
+      ],
+    },
+    {
+      category: 'ML Training, Evaluation & Agents',
+      subgroups: [
+        {
+          label: 'Training at Scale',
+          items: [
+            'Closed-Loop Training',
+            'Large-Scale Accelerator Training',
+            'Job Scheduling & Checkpointing',
+            'Training Profiling',
+            'Optimization',
+            'Distributional Shift & Noisy Labels',
+          ],
+        },
+        {
+          label: 'Evaluation & AI-Assisted Engineering',
+          items: [
+            'Simulation Realism & Precision Metrics',
+            'Perception-Based Sensor Evaluation',
+            'Golden Tests',
+            'Code-Review Agents',
+            'On-Call Support Agents',
+            'Team-Agent Workflows',
+          ],
+        },
+      ],
+    },
+    {
+      category: 'Languages & ML Frameworks',
+      subgroups: [
+        { label: 'Core Languages', items: ['Python', 'C++', 'C'] },
+        { label: 'Additional Languages', items: ['Java', 'SQL', 'JavaScript', 'R', 'Rust', 'Haskell', 'OCaml'] },
+        {
+          label: 'ML Frameworks & Libraries',
+          items: ['JAX', 'PyTorch', 'TensorFlow', 'PyTorch Lightning', 'torchrecipes', 'torchvision', 'torchtext', 'torchdata', 'Kornia'],
+        },
+      ],
+    },
+    {
+      category: 'Systems, Speed & Leadership',
+      subgroups: [
+        {
+          label: 'Systems & Engineering Speed',
+          items: [
+            'Distributed Systems',
+            'SQL Query Engines',
+            'MapReduce',
+            'Columnar Storage',
+            'Build Caching & Continuous Builds',
+            'Presubmit Checks & Experiment Launch Tooling',
+          ],
+        },
+        {
+          label: 'Technical Leadership',
+          items: [
+            'Technical Roadmaps',
+            'Launch Criteria',
+            'Cross-Team Working Groups',
+            'ML Interview Rubrics',
+            'Technical Guidance & Mentoring',
+            'Reading Groups',
+          ],
+        },
+      ],
+    },
+  ] satisfies SkillGroup[],
+
+  mission:
+    'I use qualitative, quantitative, and computational methods to holistically investigate and solve large-scale problems across products used by billions. I focus on building rigorous technical solutions that create measurable positive social impact—from safer autonomous mobility and carbon-reducing traffic routing in Google Maps to healthier video recommendations on YouTube and expanding computer science access for underrepresented students.',
+
+  principles: [
+    {
+      title: 'Focus on Long-Term Individual Growth',
+      description:
+        'Maximize people, technical, and leadership growth to build a clear, durable foundation for high-leverage impact.',
+    },
+    {
+      title: 'Create Positive External Impact',
+      description:
+        'Work must genuinely improve people’s lives and deliver net positive value—scale alone is never enough.',
+    },
+    {
+      title: 'Build Great Systems',
+      description:
+        'Lead by creating rather than fast-following: push technical boundaries while investing equally in human support systems that help teammates thrive.',
+    },
+    {
+      title: 'Be Kind',
+      description:
+        'Be direct, empathetic, and supportive. Foster collaborative team cultures that lift everyone rather than encouraging zero-sum competition.',
+    },
+    {
+      title: 'Do The Right Thing',
+      description:
+        'Choose what is right even when it is harder or more costly, measuring progress honestly and course-correcting quickly.',
+    },
+  ] satisfies PrincipleItem[],
+
+  highlights: [
+    {
+      category: 'Current Focus',
+      title: 'Generative World Models, Compression & Sensor Simulation at Waymo',
+      summary:
+        'Designing, scaling, and compressing large generative world models and autoregressive transformers for road-user and LiDAR simulation.',
+      url: 'https://waymo.com/',
+      year: '2022–Present',
+    },
+    {
+      category: 'Teaching',
+      title: 'COMP285: Algorithm Foundations for AI & Cybersecurity',
+      summary:
+        'Open-source university curriculum and YouTube lecture series developed as Visiting Faculty at North Carolina A&T (4.5/5 satisfaction, 73 NPS).',
+      url: 'https://algorithms.luisperez.me',
+      links: [
+        { label: 'Course Site', url: 'https://algorithms.luisperez.me' },
+        { label: 'YouTube Playlist', url: 'https://www.youtube.com/playlist?list=PL0KKKLEqGOyIgXP_kzDFcS9OB807s2Ar5' },
+        { label: 'GitHub Mirror', url: 'https://kandluis.github.io/algorithms-course/' },
+      ],
+      year: '2022',
+    },
+    {
+      category: 'Open Source',
+      title: 'Meta AI Interoperable Deep Learning Platforms & torchrecipes',
+      summary:
+        'Re-engineered Meta AI’s multimodal PyTorch platforms and open-sourced torchrecipes for reproducible vision, text, and audio training at scale.',
+      url: 'https://ai.facebook.com/blog/reengineering-facebook-ais-deep-learning-platforms-for-interoperability/',
+      links: [
+        { label: 'Engineering Blog', url: 'https://ai.facebook.com/blog/reengineering-facebook-ais-deep-learning-platforms-for-interoperability/' },
+        { label: 'GitHub Repo', url: 'https://github.com/facebookresearch/recipes' },
+        { label: 'Horizon Worlds', url: 'https://www.oculus.com/horizon-worlds/' },
+        { label: 'Meta', url: 'https://about.facebook.com/' },
+      ],
+      year: '2021–2022',
+    },
+    {
+      category: 'Research',
+      title: 'Google Maps Traffic ETA Prediction with Graph Neural Networks',
+      summary:
+        'CIKM 2021 paper & DeepMind production launch improving travel-time accuracy by up to 40%+ in major cities worldwide.',
+      url: 'https://www.deepmind.com/blog/traffic-prediction-with-advanced-graph-neural-networks',
+      links: [
+        { label: 'DeepMind Blog', url: 'https://www.deepmind.com/blog/traffic-prediction-with-advanced-graph-neural-networks' },
+        { label: 'Google Blog', url: 'https://blog.google/products/maps/google-maps-101-how-ai-helps-predict-traffic-and-determine-routes/' },
+        { label: 'ACM Paper', url: 'https://dl.acm.org/doi/abs/10.1145/3459637.3481916' },
+      ],
+      year: '2020–2021',
+    },
+  ] satisfies HighlightItem[],
+
+  pressCoverage: [
+    {
+      outlet: 'CNBC',
+      title: 'COVID-19 forced Google Maps to change how it predicts traffic',
+      url: 'https://www.cnbc.com/2020/09/03/covid-19-forced-google-maps-to-change-how-it-predicts-traffic.html',
+    },
+    {
+      outlet: 'The Verge',
+      title: 'How Google Maps predicts traffic and ETAs with DeepMind AI',
+      url: 'https://www.theverge.com/2020/9/3/21419632/how-google-maps-predicts-traffic-eta-ai-machine-learning-deepmind',
+    },
+    {
+      outlet: 'VentureBeat',
+      title: 'DeepMind claims its AI improved Google Maps travel time estimates by up to 50%',
+      url: 'https://venturebeat.com/2020/09/03/deepmind-claims-its-ai-improved-google-maps-travel-time-estimates-by-up-to-50/',
+    },
+    {
+      outlet: 'Engadget',
+      title: 'Google Maps teams up with DeepMind to boost ETA accuracy',
+      url: 'https://www.engadget.com/google-maps-deep-mind-ai-accuracy-140005698.html',
+    },
+    {
+      outlet: 'CNET',
+      title: "Here's how Google Maps uses AI to predict traffic and calculate routes",
+      url: 'https://www.cnet.com/news/heres-how-google-maps-uses-ai-to-predict-traffic-and-calculate-routes/',
+    },
+    {
+      outlet: 'ZDNet',
+      title: 'Google Maps and DeepMind enhance AI capabilities to improve route calculations',
+      url: 'https://www.zdnet.com/article/google-maps-and-deepmind-enhance-ai-capabilities-to-improve-route-calculations/',
+    },
+  ],
+
+  geometricDeepLearningTalkUrl: 'https://www.youtube.com/watch?v=9cxhvQK9ALQ',
+};

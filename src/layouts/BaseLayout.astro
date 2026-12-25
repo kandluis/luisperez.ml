@@ -1,0 +1,294 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import AgentViewPanel from '../components/AgentViewPanel.astro';
+import { profile, siteConfig } from '../data/profile';
+import { absoluteUrl, estimateTokens } from '../lib/content';
+import type { CitationMetaTag } from '../lib/structured-data';
+
+export interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  ogType?: 'website' | 'profile' | 'article';
+  jsonLd?: Record<string, unknown>;
+  citationTags?: CitationMetaTag[];
+  markdownUrl?: string;
+  markdownContent?: string;
+  activeNav?: 'home' | 'experience' | 'publications' | 'teaching' | 'none';
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description = siteConfig.description,
+  canonicalPath = Astro.url.pathname,
+  ogType = 'website',
+  jsonLd,
+  citationTags = [],
+  markdownUrl = '/index.md',
+  markdownContent,
+  activeNav = 'none',
+  noindex = false,
+} = Astro.props;
+
+const fullTitle = title === siteConfig.title ? title : `${title} | ${siteConfig.shortTitle}`;
+const canonicalUrl = absoluteUrl(canonicalPath);
+const ogImageUrl = absoluteUrl(profile.avatar);
+const tokenEstimate = markdownContent ? estimateTokens(markdownContent) : undefined;
+---
+
+<!doctype html>
+<html lang="en" data-view-mode="human">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={profile.name} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Machine & Agent Discovery Links -->
+    <link rel="alternate" type="text/markdown" title="Markdown version of this page" href={markdownUrl} />
+    <link rel="alternate" type="text/plain" title="LLMs index (llms.txt)" href="/llms.txt" />
+    <link rel="alternate" type="application/json" title="JSON Resume" href="/resume.json" />
+    <link rel="alternate" type="application/atom+xml" title={`${siteConfig.shortTitle} Feed`} href="/feed.xml" />
+    <link rel="describedby" type="text/markdown" href="/llms.txt" />
+    <link rel="agent-card" type="application/json" href="/.well-known/agent-card.json" />
+
+    <!-- Open Graph -->
+    <meta property="og:locale" content={siteConfig.locale} />
+    <meta property="og:site_name" content={siteConfig.shortTitle} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:alt" content={`Portrait of ${profile.name}`} />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:site" content="@nautilik" />
+    <meta name="twitter:creator" content="@nautilik" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <!-- Google Scholar / Highwire Press Citation Meta Tags -->
+    {citationTags.map((tag) => <meta name={tag.name} content={tag.content} />)}
+
+    <!-- Icons & Manifest -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/images/favicon-16x16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png" />
+    <link rel="manifest" href="/images/site.webmanifest" />
+    <meta name="theme-color" content="#fafaf9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0b0d11" media="(prefers-color-scheme: dark)" />
+
+    <!-- Typography (fast swap with system fallbacks) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Structured Data (JSON-LD) -->
+    {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+
+    <!-- Prevent theme flash before paint -->
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('view') === 'agent') {
+            document.documentElement.setAttribute('data-view-mode', 'agent');
+          }
+        } catch {}
+      })();
+    </script>
+
+    <!-- Optional GA4 Analytics (production domain only) -->
+    {siteConfig.analyticsId && (
+      <script is:inline define:vars={{ gaId: siteConfig.analyticsId, prodHost: siteConfig.domain }}>
+        if (window.location.hostname === prodHost && navigator.doNotTrack !== '1') {
+          const s = document.createElement('script');
+          s.async = true;
+          s.src = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+          document.head.appendChild(s);
+          window.dataLayer = window.dataLayer || [];
+          function gtag() {
+            window.dataLayer.push(arguments);
+          }
+          gtag('js', new Date());
+          gtag('config', gaId);
+        }
+      </script>
+    )}
+  </head>
+
+  <body class="min-h-screen flex flex-col bg-[#fafaf9] text-[#141413] dark:bg-[#0b0d11] dark:text-[#f4f4f5] transition-colors duration-150">
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:bg-blue-700 focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+    >
+      Skip to main content
+    </a>
+
+    <Header activeNav={activeNav} markdownUrl={markdownUrl} hasAgentView={Boolean(markdownContent)} />
+
+    <main id="main-content" class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+      <div data-human-view>
+        <slot />
+      </div>
+
+      {markdownContent && (
+        <div data-agent-view>
+          <AgentViewPanel
+            markdownUrl={markdownUrl}
+            markdownContent={markdownContent}
+            tokenEstimate={tokenEstimate ?? 0}
+          />
+        </div>
+      )}
+    </main>
+
+    <Footer markdownUrl={markdownUrl} />
+
+    <!-- Progressive Enhancement: Theme toggle, Human/Agent switch, Copy actions, and WebMCP hooks -->
+    <script is:inline define:vars={{ pageMarkdownUrl: markdownUrl }}>
+      (() => {
+        const root = document.documentElement;
+
+        // 1. Theme toggle
+        const themeBtn = document.querySelector('[data-theme-toggle]');
+        const syncThemeIcon = () => {
+          const isDark = root.classList.contains('dark');
+          if (themeBtn) {
+            themeBtn.setAttribute('aria-pressed', String(isDark));
+            themeBtn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+          }
+        };
+        syncThemeIcon();
+        themeBtn?.addEventListener('click', () => {
+          const isDark = root.classList.toggle('dark');
+          try {
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+          } catch {}
+          syncThemeIcon();
+        });
+
+        // 2. Human / Agent View toggle
+        const modeButtons = document.querySelectorAll('[data-set-view-mode]');
+        const syncModeUI = () => {
+          const current = root.getAttribute('data-view-mode') || 'human';
+          modeButtons.forEach((btn) => {
+            const target = btn.getAttribute('data-set-view-mode');
+            const active = target === current;
+            btn.setAttribute('aria-pressed', String(active));
+            btn.dataset.active = String(active);
+          });
+        };
+        syncModeUI();
+
+        modeButtons.forEach((btn) => {
+          btn.addEventListener('click', (e) => {
+            const target = btn.getAttribute('data-set-view-mode');
+            const hasPanel = Boolean(document.querySelector('[data-agent-view]'));
+            if (!target || !hasPanel) return;
+            e.preventDefault();
+            root.setAttribute('data-view-mode', target);
+            const url = new URL(window.location.href);
+            if (target === 'agent') {
+              url.searchParams.set('view', 'agent');
+            } else {
+              url.searchParams.delete('view');
+            }
+            window.history.replaceState({}, '', url.toString());
+            syncModeUI();
+          });
+        });
+
+        // 3. Universal copy-to-clipboard buttons (BibTeX, citations, Markdown, curl)
+        document.addEventListener('click', async (event) => {
+          const btn = event.target instanceof Element ? event.target.closest('[data-copy-text], [data-copy-target]') : null;
+          if (!btn) return;
+          let text = btn.getAttribute('data-copy-text') || '';
+          const targetSelector = btn.getAttribute('data-copy-target');
+          if (!text && targetSelector) {
+            const el = document.querySelector(targetSelector);
+            text = el?.textContent || '';
+          }
+          if (!text) return;
+          try {
+            await navigator.clipboard.writeText(text);
+            const originalLabel = btn.getAttribute('data-original-label') || btn.textContent || 'Copy';
+            btn.setAttribute('data-original-label', originalLabel);
+            btn.textContent = 'Copied ✓';
+            setTimeout(() => {
+              btn.textContent = originalLabel;
+            }, 1800);
+          } catch {}
+        });
+
+        // 4. WebMCP progressive enhancement (for agentic browsers supporting navigator/document.modelContext)
+        const modelContext = navigator.modelContext || document.modelContext;
+        if (modelContext && typeof modelContext.registerTool === 'function') {
+          const safeRegister = (tool) => {
+            try {
+              modelContext.registerTool(tool);
+            } catch {}
+          };
+
+          safeRegister({
+            name: 'get_profile',
+            description: 'Fetch Luis Perez structured JSON Resume (bio, Waymo/Meta AI/DeepMind/Google experience, education, skills, publications).',
+            inputSchema: { type: 'object', properties: {} },
+            execute: async () => {
+              const res = await fetch('/resume.json');
+              return await res.json();
+            },
+          });
+
+          safeRegister({
+            name: 'search_publications',
+            description: 'Search Luis Perez research publications by keyword, venue, or tag.',
+            inputSchema: {
+              type: 'object',
+              properties: {
+                query: { type: 'string', description: 'Optional search string matching title, venue, tag, or abstract.' },
+              },
+            },
+            execute: async ({ query = '' } = {}) => {
+              const res = await fetch('/publications.json');
+              const data = await res.json();
+              const q = String(query).trim().toLowerCase();
+              if (!q) return data.publications;
+              return data.publications.filter((p) =>
+                [p.title, p.venue, p.excerpt, ...(p.tags || [])].join(' ').toLowerCase().includes(q),
+              );
+            },
+          });
+
+          safeRegister({
+            name: 'get_page_markdown',
+            description: 'Return the clean Markdown representation of the currently open luisperez.me page.',
+            inputSchema: { type: 'object', properties: {} },
+            execute: async () => {
+              const res = await fetch(pageMarkdownUrl);
+              return await res.text();
+            },
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

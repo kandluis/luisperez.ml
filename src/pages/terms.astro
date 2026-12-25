@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile, siteConfig } from '../data/profile';
+import { generateTermsMarkdown } from '../lib/generators';
+
+const markdownContent = generateTermsMarkdown();
+---
+
+<BaseLayout
+  title="Terms & Privacy Policy"
+  description={`Privacy policy, access logs, and AI crawler usage permissions for ${siteConfig.domain}.`}
+  canonicalPath="/terms/"
+  markdownUrl="/terms.md"
+  markdownContent={markdownContent}
+>
+  <article class="max-w-3xl mx-auto space-y-6">
+    <header class="space-y-2 pb-5 border-b border-stone-200 dark:border-slate-800">
+      <p class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">
+        Policies
+      </p>
+      <h1 class="text-3xl font-bold tracking-tight text-stone-950 dark:text-white">
+        Terms &amp; Privacy Policy
+      </h1>
+      <p class="font-mono text-xs text-stone-500 dark:text-zinc-400">
+        Last updated {siteConfig.lastUpdated}
+      </p>
+    </header>
+
+    <div class="prose-editorial text-sm sm:text-base text-stone-700 dark:text-zinc-300">
+      <h2>Privacy Policy</h2>
+      <p>
+        The privacy of visitors to {siteConfig.domain} is important. I will never sell or share your email address or
+        other personal information with third parties without your direct consent.
+      </p>
+
+      <h2>Infrastructure &amp; Access Logs</h2>
+      <p>
+        Like most websites, edge infrastructure (Cloudflare Workers &amp; CDN) records standard non-personally-identifying
+        request logs—such as timestamp, requested path, HTTP status, referring page, and user-agent—to monitor
+        reliability, latency, and abuse prevention.
+      </p>
+
+      <h2>Analytics</h2>
+      <p>
+        This site may use Google Analytics (GA4) to understand aggregate readership patterns while respecting browser
+        Do Not Track preferences. See the{' '}
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">
+          Google Privacy Policy
+        </a>
+        .
+      </p>
+
+      <h2>Automated Access &amp; AI Agents</h2>
+      <p>
+        Public pages, Markdown mirrors (<a href="/llms.txt">/llms.txt</a>, <a href="/llms-full.txt">/llms-full.txt</a>),
+        structured JSON feeds (<a href="/resume.json">/resume.json</a>, <a href="/publications.json">/publications.json</a>),
+        and the read-only MCP endpoint (<a href="/mcp">/mcp</a>) are intentionally provided for search engines, research
+        tools, and AI assistants with attribution to {profile.name} ({siteConfig.url}).
+      </p>
+    </div>
+  </article>
+</BaseLayout>

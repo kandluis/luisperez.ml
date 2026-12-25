@@ -1,0 +1,78 @@
+---
+import { siteConfig } from '../data/profile';
+
+export interface Props {
+  markdownUrl: string;
+  markdownContent: string;
+  tokenEstimate: number;
+}
+
+const { markdownUrl, markdownContent, tokenEstimate } = Astro.props;
+---
+
+<section aria-label="Agent Markdown View" class="space-y-5">
+  <div class="rounded-2xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/70 dark:bg-blue-950/30 p-5">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center rounded-md bg-blue-700 px-2 py-0.5 font-mono text-xs font-semibold text-white">
+            AGENT VIEW
+          </span>
+          <span class="font-mono text-xs text-stone-600 dark:text-zinc-400">
+            ~{tokenEstimate.toLocaleString()} tokens · text/markdown
+          </span>
+        </div>
+        <h2 class="text-base sm:text-lg font-semibold text-stone-900 dark:text-white mt-2">
+          Clean Markdown representation for LLMs &amp; autonomous agents
+        </h2>
+        <p class="text-xs sm:text-sm text-stone-600 dark:text-zinc-400 mt-1">
+          Identical payload served when requesting this route with <code class="font-mono">Accept: text/markdown</code> or fetching <a href={markdownUrl} class="underline font-mono">{markdownUrl}</a> directly.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <button
+          type="button"
+          data-copy-target="#agent-markdown-source"
+          class="inline-flex items-center rounded-lg bg-stone-900 dark:bg-zinc-100 px-3.5 py-2 text-xs font-semibold text-white dark:text-stone-950 hover:opacity-90 transition-opacity cursor-pointer"
+        >
+          Copy Markdown
+        </button>
+        <a
+          href={markdownUrl}
+          class="inline-flex items-center rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 font-mono text-xs font-medium text-stone-800 dark:text-zinc-200 hover:border-blue-500 transition-colors"
+        >
+          Raw .md ↗
+        </a>
+        <button
+          type="button"
+          data-set-view-mode="human"
+          class="inline-flex items-center rounded-lg border border-stone-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-stone-800 dark:text-zinc-200 hover:border-stone-500 transition-colors cursor-pointer"
+        >
+          Back to Human View
+        </button>
+      </div>
+    </div>
+
+    <div class="mt-4 pt-4 border-t border-blue-200/70 dark:border-blue-900/50 flex flex-wrap gap-2 text-xs font-mono">
+      <a href="/llms.txt" class="px-2.5 py-1 rounded bg-white/90 dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-blue-500">/llms.txt</a>
+      <a href="/llms-full.txt" class="px-2.5 py-1 rounded bg-white/90 dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-blue-500">/llms-full.txt</a>
+      <a href="/resume.json" class="px-2.5 py-1 rounded bg-white/90 dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-blue-500">/resume.json</a>
+      <a href="/publications.json" class="px-2.5 py-1 rounded bg-white/90 dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-blue-500">/publications.json</a>
+      <a href="/publications.bib" class="px-2.5 py-1 rounded bg-white/90 dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-blue-500">/publications.bib</a>
+      <a href="/.well-known/agent-card.json" class="px-2.5 py-1 rounded bg-white/90 dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-blue-500">/.well-known/agent-card.json</a>
+      <a href="/mcp" class="px-2.5 py-1 rounded bg-white/90 dark:bg-slate-900 border border-stone-200 dark:border-slate-700 hover:border-blue-500">{siteConfig.url}/mcp</a>
+    </div>
+  </div>
+
+  <div class="rounded-2xl border border-stone-200 dark:border-slate-800 bg-white dark:bg-[#11151e] overflow-hidden">
+    <div class="px-4 py-2.5 border-b border-stone-200 dark:border-slate-800 bg-stone-50 dark:bg-slate-900/70 flex items-center justify-between text-xs font-mono text-stone-500 dark:text-zinc-400">
+      <span>{markdownUrl}</span>
+      <span>UTF-8 · Markdown</span>
+    </div>
+    <pre
+      id="agent-markdown-source"
+      class="p-5 text-xs sm:text-sm font-mono leading-relaxed overflow-x-auto whitespace-pre-wrap break-words text-stone-800 dark:text-zinc-200"
+    >{markdownContent}</pre>
+  </div>
+</section>

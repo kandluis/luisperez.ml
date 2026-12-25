@@ -1,0 +1,104 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import {
+  getSortedPublications,
+  getSortedTeaching,
+  publicationMarkdownUrl,
+  publicationUrl,
+  teachingMarkdownUrl,
+  teachingUrl,
+} from '../lib/content';
+
+const publications = await getSortedPublications();
+const teaching = await getSortedTeaching();
+
+const machineEndpoints = [
+  { path: '/llms.txt', desc: 'Curated AI-agent discovery index (llms.txt spec)' },
+  { path: '/llms-full.txt', desc: 'Complete single-file Markdown dossier of the entire site' },
+  { path: '/resume.json', desc: 'JSON Resume v1 structured career, education & skills' },
+  { path: '/publications.json', desc: 'Typed JSON catalog of all publications, DOIs & BibTeX' },
+  { path: '/publications.bib', desc: 'Complete BibTeX bibliography file' },
+  { path: '/.well-known/agent-card.json', desc: 'Agent2Agent (A2A) discovery card' },
+  { path: '/.well-known/mcp/server-card.json', desc: 'MCP server discovery card' },
+  { path: '/mcp', desc: 'Read-only MCP Streamable HTTP JSON-RPC 2.0 endpoint' },
+  { path: '/feed.xml', desc: 'Atom XML feed of publications and teaching' },
+  { path: '/sitemap-index.xml', desc: 'Canonical XML sitemap for search crawlers' },
+  { path: '/robots.txt', desc: 'Crawler permissions and Content-Signal declarations' },
+];
+---
+
+<BaseLayout
+  title="Sitemap"
+  description="Human and machine-readable directory of all pages, publications, teaching materials, and AI agent endpoints on luisperez.me."
+  canonicalPath="/sitemap/"
+  markdownUrl="/llms.txt"
+>
+  <div class="space-y-10 max-w-3xl mx-auto">
+    <header class="space-y-2 pb-5 border-b border-stone-200 dark:border-slate-800">
+      <p class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">
+        Directory
+      </p>
+      <h1 class="text-3xl font-bold tracking-tight text-stone-950 dark:text-white">
+        Site Map &amp; Machine Endpoints
+      </h1>
+      <p class="text-sm text-stone-600 dark:text-zinc-400">
+        Complete list of human pages, research papers, and machine-readable endpoints. For XML crawlers, see{' '}
+        <a href="/sitemap-index.xml" class="font-mono text-blue-700 dark:text-blue-400 underline">/sitemap-index.xml</a>.
+      </p>
+    </header>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-stone-950 dark:text-white">Core Pages</h2>
+      <ul class="space-y-2 text-sm">
+        <li><a href="/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">Overview &amp; Bio (/)</a> · <a href="/index.md" class="font-mono text-xs text-stone-500">/index.md</a></li>
+        <li><a href="/experience/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">Experience &amp; CV (/experience/)</a> · <a href="/experience.md" class="font-mono text-xs text-stone-500">/experience.md</a></li>
+        <li><a href="/publications/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">Publications (/publications/)</a> · <a href="/publications.md" class="font-mono text-xs text-stone-500">/publications.md</a></li>
+        <li><a href="/teaching/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">Teaching (/teaching/)</a> · <a href="/teaching.md" class="font-mono text-xs text-stone-500">/teaching.md</a></li>
+        <li><a href="/terms/" class="text-blue-700 dark:text-blue-400 hover:underline font-medium">Terms &amp; Privacy (/terms/)</a> · <a href="/terms.md" class="font-mono text-xs text-stone-500">/terms.md</a></li>
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-stone-950 dark:text-white">Publications ({publications.length})</h2>
+      <ul class="space-y-2 text-sm">
+        {publications.map((pub) => (
+          <li>
+            <a href={publicationUrl(pub.data.slug)} class="text-blue-700 dark:text-blue-400 hover:underline font-medium">
+              {pub.data.title}
+            </a>{' '}
+            <span class="font-mono text-xs text-stone-500">({pub.data.venue}, {pub.data.date.getUTCFullYear()})</span>{' '}
+            · <a href={publicationMarkdownUrl(pub.data.slug)} class="font-mono text-xs text-stone-500">.md</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-stone-950 dark:text-white">Teaching</h2>
+      <ul class="space-y-2 text-sm">
+        {teaching.map((course) => (
+          <li>
+            <a href={teachingUrl(course.data.slug)} class="text-blue-700 dark:text-blue-400 hover:underline font-medium">
+              {course.data.title}
+            </a>{' '}
+            · <a href={teachingMarkdownUrl(course.data.slug)} class="font-mono text-xs text-stone-500">.md</a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-lg font-semibold text-stone-950 dark:text-white">AI-Agent &amp; Structured Data Endpoints</h2>
+      <ul class="space-y-2 text-sm">
+        {machineEndpoints.map((ep) => (
+          <li class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-3">
+            <a href={ep.path} class="font-mono text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline shrink-0">
+              {ep.path}
+            </a>
+            <span class="text-xs text-stone-600 dark:text-zinc-400">{ep.desc}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

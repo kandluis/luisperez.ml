@@ -1,0 +1,61 @@
+import { bindings, defineConfig } from 'cf/config';
+
+export default defineConfig({
+  accountId: '17240660e16b5c56d603a75c744beb28',
+  worker: {
+    name: 'luisperez-me',
+    entrypoint: './worker/index.ts',
+    compatibilityDate: '2026-12-24',
+    compatibilityFlags: ['nodejs_compat'],
+    domains: ['luisperez.me', 'www.luisperez.me'],
+    env: {
+      ASSETS: bindings.assets(),
+    },
+    assets: {
+      htmlHandling: 'auto-trailing-slash',
+      notFoundHandling: '404-page',
+      runWorkerFirst: [
+        '/mcp',
+        '/',
+        '/bio',
+        '/bio/*',
+        '/bio.html',
+        '/experience',
+        '/experience/',
+        '/publications',
+        '/publications/',
+        '/publication/*',
+        '/teaching',
+        '/teaching/*',
+        '/terms',
+        '/terms/',
+        '/sitemap',
+        '/sitemap/',
+        '/portfolio',
+        '/portfolio/',
+        '/year-archive',
+        '/year-archive/*',
+        '/page-archive',
+        '/page-archive/*',
+        '/collection-archive',
+        '/collection-archive/*',
+        '/categories',
+        '/categories/*',
+        '/tags',
+        '/tags/*',
+        '/wordpress/*',
+      ],
+    },
+    observability: {
+      enabled: true,
+      logs: {
+        enabled: true,
+        headSamplingRate: 1,
+      },
+      traces: {
+        enabled: true,
+        headSamplingRate: 0.1,
+      },
+    },
+  },
+});

@@ -1,0 +1,138 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSortedTeaching, teachingMarkdownUrl, teachingUrl } from '../../lib/content';
+import { generateCourseMarkdown } from '../../lib/generators';
+import { buildCourseJsonLd } from '../../lib/structured-data';
+
+export async function getStaticPaths() {
+  const courses = await getSortedTeaching();
+  return courses.map((course) => ({
+    params: { slug: course.data.slug },
+    props: { course },
+  }));
+}
+
+const { course } = Astro.props;
+const { data } = course;
+const { Content } = await render(course);
+
+const canonicalPath = teachingUrl(data.slug);
+const mdPath = teachingMarkdownUrl(data.slug);
+const markdownContent = generateCourseMarkdown(course);
+const jsonLd = buildCourseJsonLd(course);
+---
+
+<BaseLayout
+  title={data.title}
+  description={data.excerpt}
+  canonicalPath={canonicalPath}
+  ogType="article"
+  jsonLd={jsonLd}
+  markdownUrl={mdPath}
+  markdownContent={markdownContent}
+  activeNav="teaching"
+>
+  <article class="max-w-3xl mx-auto space-y-8">
+    <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-xs text-stone-500 dark:text-zinc-400">
+      <a href="/" class="hover:text-stone-900 dark:hover:text-zinc-100">Overview</a>
+      <span aria-hidden="true">/</span>
+      <a href="/teaching/" class="hover:text-stone-900 dark:hover:text-zinc-100">Teaching</a>
+      <span aria-hidden="true">/</span>
+      <span class="font-mono text-stone-700 dark:text-zinc-300">{data.courseCode}</span>
+    </nav>
+
+    <header class="space-y-4 pb-6 border-b border-stone-200 dark:border-slate-800">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="inline-flex items-center rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 px-2.5 py-0.5 font-mono font-medium text-emerald-800 dark:text-emerald-300">
+          {data.courseType}
+        </span>
+        <span class="font-mono text-stone-500 dark:text-zinc-400">
+          {data.institution} · {data.term} · {data.location}
+        </span>
+      </div>
+
+      <h1 class="text-2xl sm:text-4xl font-bold tracking-tight text-stone-950 dark:text-white leading-tight">
+        {data.title}
+      </h1>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
+        {data.metrics.map((m) => (
+          <div class="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-white dark:bg-[#121620] p-3">
+            <p class="font-mono text-sm font-bold text-stone-950 dark:text-white">{m.value}</p>
+            <p class="text-[11px] text-stone-500 dark:text-zinc-400 mt-0.5">{m.label}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="flex flex-wrap gap-2.5 pt-2">
+        <a
+          href={data.courseUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center rounded-xl bg-stone-950 dark:bg-white px-4 py-2 text-xs sm:text-sm font-semibold text-white dark:text-stone-950 hover:opacity-90"
+        >
+          Course Website ↗
+        </a>
+        {data.youtubePlaylistUrl && (
+          <a
+            href={data.youtubePlaylistUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#121620] px-4 py-2 text-xs sm:text-sm font-semibold text-stone-800 dark:text-zinc-200 hover:border-blue-500"
+          >
+            YouTube Lectures ↗
+          </a>
+        )}
+        {data.legacyCourseUrl && (
+          <a
+            href={data.legacyCourseUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#121620] px-3.5 py-2 text-xs sm:text-sm font-medium text-stone-700 dark:text-zinc-300 hover:border-blue-500"
+          >
+            GitHub Mirror ↗
+          </a>
+        )}
+        {data.piazzaUrl && (
+          <a
+            href={data.piazzaUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#121620] px-3.5 py-2 text-xs sm:text-sm font-medium text-stone-700 dark:text-zinc-300 hover:border-blue-500"
+          >
+            Piazza ↗
+          </a>
+        )}
+      </div>
+    </header>
+
+    <!-- Logistics Box -->
+    <dl class="rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+      <div>
+        <dt class="font-mono text-xs text-stone-500 dark:text-zinc-400">Instructor</dt>
+        <dd class="font-medium text-stone-900 dark:text-zinc-100 mt-0.5">{data.instructor}</dd>
+      </div>
+      <div>
+        <dt class="font-mono text-xs text-stone-500 dark:text-zinc-400">Schedule</dt>
+        <dd class="font-medium text-stone-900 dark:text-zinc-100 mt-0.5">{data.schedule}</dd>
+      </div>
+      <div>
+        <dt class="font-mono text-xs text-stone-500 dark:text-zinc-400">Prerequisites</dt>
+        <dd class="font-medium text-stone-900 dark:text-zinc-100 mt-0.5">{data.prerequisites}</dd>
+      </div>
+      {data.staffEmail && (
+        <div>
+          <dt class="font-mono text-xs text-stone-500 dark:text-zinc-400">Faculty Archive Contact</dt>
+          <dd class="font-mono text-xs text-blue-700 dark:text-blue-400 mt-1">
+            <a href={`mailto:${data.staffEmail}`} class="hover:underline">{data.staffEmail}</a>
+          </dd>
+        </div>
+      )}
+    </dl>
+
+    <div class="prose-editorial text-stone-700 dark:text-zinc-300 text-sm sm:text-base">
+      <Content />
+    </div>
+  </article>
+</BaseLayout>

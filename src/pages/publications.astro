@@ -1,0 +1,194 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PublicationCard from '../components/PublicationCard.astro';
+import { profile } from '../data/profile';
+import { getSortedPublications } from '../lib/content';
+import { generatePublicationsMarkdown } from '../lib/generators';
+import { buildPublicationsIndexJsonLd } from '../lib/structured-data';
+
+const publications = await getSortedPublications();
+const publicationsMarkdown = generatePublicationsMarkdown(publications);
+const jsonLd = buildPublicationsIndexJsonLd(publications);
+
+const scholarUrl = profile.socials.find((s) => s.id === 'scholar')?.url;
+
+const tagCounts = new Map<string, number>();
+for (const pub of publications) {
+  for (const tag of pub.data.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+  }
+}
+const topTags = [...tagCounts.entries()]
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+  .slice(0, 7)
+  .map(([tag]) => tag);
+---
+
+<BaseLayout
+  title="Publications"
+  description={`Research papers, peer-reviewed publications (CIKM, VLDB, MDPI), and preprints authored by ${profile.name} across GNNs, distributed systems, computer vision, and NLP.`}
+  canonicalPath="/publications/"
+  ogType="website"
+  jsonLd={jsonLd}
+  markdownUrl="/publications.md"
+  markdownContent={publicationsMarkdown}
+  activeNav="publications"
+>
+  <div class="space-y-8">
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-stone-200 dark:border-slate-800">
+      <div class="space-y-2 max-w-2xl">
+        <p class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">
+          Research Archive
+        </p>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-stone-950 dark:text-white">
+          Publications ({publications.length})
+        </h1>
+        <p class="text-sm sm:text-base text-stone-600 dark:text-zinc-400 leading-relaxed">
+          Peer-reviewed papers and preprints spanning graph neural networks, high-scale SQL serving systems, computer vision, language models, and scientific data provenance.
+          {scholarUrl && (
+            <>
+              {' '}Also indexed on{' '}
+              <a href={scholarUrl} target="_blank" rel="noopener noreferrer" class="font-medium text-blue-700 dark:text-blue-400 underline underline-offset-3">
+                Google Scholar ↗
+              </a>.
+            </>
+          )}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0">
+        <a
+          href="/publications.bib"
+          class="inline-flex items-center rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#121620] px-3.5 py-2 font-mono text-xs font-medium text-stone-800 dark:text-zinc-200 hover:border-blue-500 transition-colors"
+        >
+          publications.bib
+        </a>
+        <a
+          href="/publications.json"
+          class="inline-flex items-center rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#121620] px-3.5 py-2 font-mono text-xs font-medium text-stone-800 dark:text-zinc-200 hover:border-blue-500 transition-colors"
+        >
+          publications.json
+        </a>
+      </div>
+    </header>
+
+    <!-- Progressive Enhancement Filter Bar -->
+    <div class="rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-4 space-y-3" data-pub-filters>
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <label for="pub-search" class="sr-only">Filter publications</label>
+        <input
+          id="pub-search"
+          type="search"
+          placeholder="Search title, venue, co-author, or topic..."
+          data-pub-search
+          class="flex-1 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-900 px-3.5 py-2 text-sm text-stone-900 dark:text-zinc-100 placeholder:text-stone-400 focus:outline-none focus:border-blue-500"
+        />
+        <p class="font-mono text-xs text-stone-500 dark:text-zinc-400 shrink-0" data-pub-count>
+          Showing {publications.length} of {publications.length}
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter publications by category">
+        <button
+          type="button"
+          data-filter-chip="all"
+          data-active="true"
+          class="rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border-stone-200 dark:border-slate-700 text-stone-600 dark:text-zinc-400 data-[active=true]:bg-stone-900 data-[active=true]:text-white data-[active=true]:border-stone-900 dark:data-[active=true]:bg-zinc-100 dark:data-[active=true]:text-stone-950"
+        >
+          All ({publications.length})
+        </button>
+        <button
+          type="button"
+          data-filter-chip="featured"
+          data-active="false"
+          class="rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border-stone-200 dark:border-slate-700 text-stone-600 dark:text-zinc-400 data-[active=true]:bg-stone-900 data-[active=true]:text-white data-[active=true]:border-stone-900 dark:data-[active=true]:bg-zinc-100 dark:data-[active=true]:text-stone-950"
+        >
+          Featured
+        </button>
+        <button
+          type="button"
+          data-filter-chip="peer-reviewed"
+          data-active="false"
+          class="rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border-stone-200 dark:border-slate-700 text-stone-600 dark:text-zinc-400 data-[active=true]:bg-stone-900 data-[active=true]:text-white data-[active=true]:border-stone-900 dark:data-[active=true]:bg-zinc-100 dark:data-[active=true]:text-stone-950"
+        >
+          Conference &amp; Journal
+        </button>
+        {topTags.map((tag) => (
+          <button
+            type="button"
+            data-filter-chip={`tag:${tag.toLowerCase()}`}
+            data-active="false"
+            class="rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border-stone-200 dark:border-slate-700 text-stone-600 dark:text-zinc-400 data-[active=true]:bg-stone-900 data-[active=true]:text-white data-[active=true]:border-stone-900 dark:data-[active=true]:bg-zinc-100 dark:data-[active=true]:text-stone-950"
+          >
+            {tag}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    <!-- Publications Grid (100% Static HTML) -->
+    <div class="grid grid-cols-1 gap-4" data-pub-list>
+      {publications.map((pub) => <PublicationCard publication={pub} />)}
+    </div>
+
+    <p
+      data-pub-empty
+      class="hidden rounded-2xl border border-dashed border-stone-300 dark:border-slate-700 p-8 text-center text-sm text-stone-500 dark:text-zinc-400"
+    >
+      No publications matched your filter. Try clearing the search query.
+    </p>
+  </div>
+
+  <script is:inline>
+    (() => {
+      const searchInput = document.querySelector('[data-pub-search]');
+      const chips = Array.from(document.querySelectorAll('[data-filter-chip]'));
+      const cards = Array.from(document.querySelectorAll('[data-pub-card]'));
+      const countEl = document.querySelector('[data-pub-count]');
+      const emptyEl = document.querySelector('[data-pub-empty]');
+      if (!cards.length) return;
+
+      let activeFilter = 'all';
+
+      const applyFilters = () => {
+        const query = (searchInput?.value || '').trim().toLowerCase();
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const searchHaystack = card.getAttribute('data-search') || '';
+          const venueType = card.getAttribute('data-venue-type') || '';
+          const featured = card.getAttribute('data-featured') === 'true';
+          const tags = (card.getAttribute('data-tags') || '').split('|');
+
+          let matchesChip = true;
+          if (activeFilter === 'featured') {
+            matchesChip = featured;
+          } else if (activeFilter === 'peer-reviewed') {
+            matchesChip = venueType === 'conference' || venueType === 'journal';
+          } else if (activeFilter.startsWith('tag:')) {
+            const targetTag = activeFilter.slice(4);
+            matchesChip = tags.includes(targetTag);
+          }
+
+          const matchesQuery = !query || searchHaystack.includes(query);
+          const show = matchesChip && matchesQuery;
+          card.classList.toggle('hidden', !show);
+          if (show) visible++;
+        });
+
+        if (countEl) countEl.textContent = `Showing ${visible} of ${cards.length}`;
+        if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
+      };
+
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          activeFilter = chip.getAttribute('data-filter-chip') || 'all';
+          chips.forEach((c) => (c.dataset.active = String(c === chip)));
+          applyFilters();
+        });
+      });
+
+      searchInput?.addEventListener('input', applyFilters);
+    })();
+  </script>
+</BaseLayout>

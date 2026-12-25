@@ -1,0 +1,256 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+import { formatAuthors, getSortedPublications, getSortedTeaching, publicationUrl, teachingUrl } from '../lib/content';
+import { generateExperienceMarkdown } from '../lib/generators';
+import { buildExperienceJsonLd } from '../lib/structured-data';
+
+const publications = await getSortedPublications();
+const teaching = await getSortedTeaching();
+const experienceMarkdown = generateExperienceMarkdown(publications, teaching);
+const jsonLd = buildExperienceJsonLd();
+---
+
+<BaseLayout
+  title="Experience & CV"
+  description={`Complete career history, technical skills, education, and technical leadership experience of ${profile.name} — Senior Staff / Principal Engineer and formal Tech Lead at Waymo, previously Meta AI, DeepMind, and Google.`}
+  canonicalPath="/experience/"
+  ogType="profile"
+  jsonLd={jsonLd}
+  markdownUrl="/experience.md"
+  markdownContent={experienceMarkdown}
+  activeNav="experience"
+>
+  <div class="space-y-12">
+    <!-- Top Header & Export Actions -->
+    <header class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-stone-200 dark:border-slate-800">
+      <div class="space-y-2 max-w-2xl">
+        <p class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">
+          Curriculum Vitae
+        </p>
+        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-stone-950 dark:text-white">
+          Experience &amp; Background
+        </h1>
+        <p class="text-sm sm:text-base text-stone-600 dark:text-zinc-400 leading-relaxed">
+          {profile.role} &amp; formal Tech Lead at {profile.currentEmployer.name}, directly leading technical direction for a ~50-person org (200+ broader org) on generative world models, autoregressive transformers, model compression, and sensor simulation.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 shrink-0" data-no-print>
+        <button
+          type="button"
+          onclick="window.print()"
+          class="inline-flex items-center rounded-xl bg-stone-950 dark:bg-white px-3.5 py-2 text-xs font-semibold text-white dark:text-stone-950 hover:opacity-90 transition-opacity cursor-pointer"
+        >
+          Print / Save PDF
+        </button>
+        <a
+          href="/resume.json"
+          class="inline-flex items-center rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#121620] px-3.5 py-2 font-mono text-xs font-medium text-stone-800 dark:text-zinc-200 hover:border-blue-500 transition-colors"
+        >
+          resume.json
+        </a>
+        <a
+          href="/experience.md"
+          class="inline-flex items-center rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#121620] px-3.5 py-2 font-mono text-xs font-medium text-stone-800 dark:text-zinc-200 hover:border-blue-500 transition-colors"
+        >
+          experience.md
+        </a>
+      </div>
+    </header>
+
+    <!-- Work Experience -->
+    <section aria-labelledby="work-heading" class="space-y-5">
+      <h2 id="work-heading" class="text-xl font-bold tracking-tight text-stone-950 dark:text-white">
+        Work Experience
+      </h2>
+
+      <div class="space-y-4">
+        {profile.experience.map((exp) => (
+          <article class="print-break-avoid rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-5 sm:p-6 space-y-3.5">
+            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1.5">
+              <div>
+                <h3 class="text-lg font-semibold text-stone-950 dark:text-white">
+                  {exp.companyUrl ? (
+                    <a href={exp.companyUrl} target="_blank" rel="noopener noreferrer" class="hover:text-blue-700 dark:hover:text-blue-400">
+                      {exp.company}
+                    </a>
+                  ) : (
+                    exp.company
+                  )}
+                  {exp.parentOrg && (
+                    <span class="text-sm font-normal text-stone-500 dark:text-zinc-400"> ({exp.parentOrg})</span>
+                  )}
+                </h3>
+                <p class="text-sm font-medium text-blue-700 dark:text-blue-400">{exp.role}</p>
+              </div>
+              <div class="font-mono text-xs text-stone-500 dark:text-zinc-400 sm:text-right shrink-0">
+                <p>{exp.periodLabel}</p>
+                {exp.location && <p class="text-[11px]">{exp.location}</p>}
+              </div>
+            </div>
+
+            <p class="text-sm text-stone-700 dark:text-zinc-300 leading-relaxed">
+              {exp.summary}
+            </p>
+
+            <ul class="list-disc pl-5 space-y-1.5 text-sm text-stone-700 dark:text-zinc-300 leading-relaxed">
+              {exp.highlights.map((bullet) => <li>{bullet}</li>)}
+            </ul>
+
+            {(exp.technologies || exp.links) && (
+              <div class="pt-3 border-t border-stone-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-3">
+                {exp.technologies && (
+                  <div class="flex flex-wrap gap-1.5">
+                    {exp.technologies.map((tech) => (
+                      <span class="rounded-md bg-stone-100 dark:bg-slate-800/90 px-2 py-0.5 text-[11px] font-medium text-stone-600 dark:text-zinc-400">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                {exp.links && (
+                  <div class="flex flex-wrap gap-3 text-xs font-medium">
+                    {exp.links.map((link) => (
+                      <a
+                        href={link.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="text-blue-700 dark:text-blue-400 hover:underline"
+                      >
+                        {link.label} ↗
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Education -->
+    <section aria-labelledby="education-heading" class="space-y-5">
+      <h2 id="education-heading" class="text-xl font-bold tracking-tight text-stone-950 dark:text-white">
+        Education
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {profile.education.map((edu) => (
+          <article class="print-break-avoid rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-5 space-y-2.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <h3 class="text-base font-semibold text-stone-950 dark:text-white">
+                <a href={edu.url} target={edu.url.startsWith('https://luisperez.me') ? undefined : '_blank'} rel={edu.url.startsWith('https://luisperez.me') ? undefined : 'noopener noreferrer'} class="hover:text-blue-700 dark:hover:text-blue-400">
+                  {edu.institution}
+                </a>
+              </h3>
+              <span class="font-mono text-xs text-stone-500 dark:text-zinc-400">{edu.graduationYear}</span>
+            </div>
+            <p class="text-sm font-medium text-stone-800 dark:text-zinc-200">{edu.degree}</p>
+            <p class="text-xs text-stone-500 dark:text-zinc-400">{edu.field}</p>
+            {edu.gpa && (
+              <p class="font-mono text-xs text-stone-700 dark:text-zinc-300">GPA: {edu.gpa}</p>
+            )}
+            {edu.honors && edu.honors.length > 0 && (
+              <ul class="list-disc pl-4 space-y-1 text-xs text-stone-600 dark:text-zinc-400 pt-1">
+                {edu.honors.map((honor) => <li>{honor}</li>)}
+              </ul>
+            )}
+            {edu.advisors && edu.advisors.length > 0 && (
+              <p class="text-xs text-stone-600 dark:text-zinc-400 pt-1">
+                Advisors:{' '}
+                {edu.advisors.map((adv, idx) => (
+                  <>
+                    <a href={adv.url} target="_blank" rel="noopener noreferrer" class="text-blue-700 dark:text-blue-400 hover:underline">
+                      {adv.label}
+                    </a>
+                    {idx < (edu.advisors?.length ?? 0) - 1 ? ', ' : ''}
+                  </>
+                ))}
+              </p>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Skills Matrix -->
+    <section aria-labelledby="skills-heading" class="space-y-5">
+      <h2 id="skills-heading" class="text-xl font-bold tracking-tight text-stone-950 dark:text-white">
+        Technical Skills
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {profile.skills.map((group) => (
+          <div class="print-break-avoid rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-5 space-y-3">
+            <h3 class="text-sm font-semibold uppercase tracking-wider font-mono text-blue-700 dark:text-blue-400">
+              {group.category}
+            </h3>
+            <div class="space-y-2.5">
+              {group.subgroups.map((sub) => (
+                <div>
+                  <p class="text-xs font-semibold text-stone-700 dark:text-zinc-300 mb-1.5">{sub.label}</p>
+                  <div class="flex flex-wrap gap-1.5">
+                    {sub.items.map((item) => (
+                      <span class="rounded-md border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-900 px-2.5 py-0.5 text-xs text-stone-700 dark:text-zinc-300">
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- Publications & Teaching Summary -->
+    <section aria-labelledby="cv-pubs-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-8 space-y-3">
+        <div class="flex items-baseline justify-between">
+          <h2 id="cv-pubs-heading" class="text-xl font-bold tracking-tight text-stone-950 dark:text-white">
+            Publications ({publications.length})
+          </h2>
+          <a href="/publications/" class="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline">
+            Interactive Archive →
+          </a>
+        </div>
+        <ul class="rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] divide-y divide-stone-100 dark:divide-slate-800/80">
+          {publications.map((pub) => (
+            <li class="p-4 text-sm">
+              <a href={publicationUrl(pub.data.slug)} class="font-semibold text-stone-950 dark:text-white hover:text-blue-700 dark:hover:text-blue-400">
+                {pub.data.title}
+              </a>
+              <p class="text-xs text-stone-500 dark:text-zinc-400 mt-1">
+                {pub.data.venue} ({pub.data.date.getUTCFullYear()}) · {formatAuthors(pub.data.authors, pub.data.etAl)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="lg:col-span-4 space-y-3">
+        <div class="flex items-baseline justify-between">
+          <h2 class="text-xl font-bold tracking-tight text-stone-950 dark:text-white">Teaching</h2>
+          <a href="/teaching/" class="text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline">
+            Details →
+          </a>
+        </div>
+        <div class="space-y-3">
+          {teaching.map((course) => (
+            <div class="rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-4 space-y-2">
+              <p class="font-mono text-[11px] text-stone-500 dark:text-zinc-400">{course.data.institution} · {course.data.term}</p>
+              <a href={teachingUrl(course.data.slug)} class="block text-sm font-semibold text-stone-950 dark:text-white hover:text-blue-700 dark:hover:text-blue-400">
+                {course.data.title}
+              </a>
+              <p class="text-xs text-stone-600 dark:text-zinc-400">{course.data.excerpt}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

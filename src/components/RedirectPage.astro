@@ -1,0 +1,28 @@
+---
+import { absoluteUrl } from '../lib/content';
+
+export interface Props {
+  to: string;
+  label?: string;
+}
+
+const { to, label = to } = Astro.props;
+const targetUrl = absoluteUrl(to);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirecting to {label}</title>
+    <meta name="robots" content="noindex, follow" />
+    <link rel="canonical" href={targetUrl} />
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+    <script is:inline define:vars={{ to }}>
+      window.location.replace(to);
+    </script>
+  </head>
+  <body>
+    <p>Redirecting to <a href={to}>{targetUrl}</a>…</p>
+  </body>
+</html>

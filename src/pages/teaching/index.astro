@@ -1,0 +1,103 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSortedTeaching, teachingMarkdownUrl, teachingUrl } from '../../lib/content';
+import { generateTeachingIndexMarkdown } from '../../lib/generators';
+import { buildCourseJsonLd } from '../../lib/structured-data';
+
+const courses = await getSortedTeaching();
+const markdownContent = generateTeachingIndexMarkdown(courses);
+const jsonLd = courses[0] ? buildCourseJsonLd(courses[0]) : undefined;
+---
+
+<BaseLayout
+  title="Teaching"
+  description="University lecturing, open-source algorithms curriculum, and recorded video lectures by Luis Perez at North Carolina A&T State University."
+  canonicalPath="/teaching/"
+  ogType="website"
+  jsonLd={jsonLd}
+  markdownUrl="/teaching.md"
+  markdownContent={markdownContent}
+  activeNav="teaching"
+>
+  <div class="space-y-8">
+    <header class="space-y-2 pb-6 border-b border-stone-200 dark:border-slate-800 max-w-2xl">
+      <p class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">
+        Education &amp; Curriculum
+      </p>
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-stone-950 dark:text-white">
+        Teaching
+      </h1>
+      <p class="text-sm sm:text-base text-stone-600 dark:text-zinc-400 leading-relaxed">
+        Designing industry-relevant computer science and AI courses with freely accessible notes, assignments, and lecture recordings.
+      </p>
+    </header>
+
+    <div class="space-y-6">
+      {courses.map((course) => (
+        <article class="rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-6 sm:p-8 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="inline-flex items-center rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 px-2.5 py-0.5 font-mono font-medium text-emerald-800 dark:text-emerald-300">
+              {course.data.courseCode} · {course.data.courseType}
+            </span>
+            <span class="font-mono text-stone-500 dark:text-zinc-400">
+              {course.data.institution} · {course.data.term}
+            </span>
+          </div>
+
+          <div class="space-y-2">
+            <h2 class="text-2xl font-bold tracking-tight text-stone-950 dark:text-white">
+              <a href={teachingUrl(course.data.slug)} class="hover:text-blue-700 dark:hover:text-blue-400 transition-colors">
+                {course.data.title}
+              </a>
+            </h2>
+            <p class="text-sm sm:text-base text-stone-600 dark:text-zinc-400 leading-relaxed">
+              {course.data.excerpt}
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {course.data.metrics.map((m) => (
+              <div class="rounded-xl border border-stone-200/80 dark:border-slate-800 bg-stone-50/70 dark:bg-slate-900/60 p-3">
+                <p class="font-mono text-sm sm:text-base font-bold text-stone-950 dark:text-white">{m.value}</p>
+                <p class="text-[11px] text-stone-500 dark:text-zinc-400 mt-0.5">{m.label}</p>
+              </div>
+            ))}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 pt-2 border-t border-stone-100 dark:border-slate-800/80 text-xs sm:text-sm font-medium">
+            <a
+              href={teachingUrl(course.data.slug)}
+              class="inline-flex items-center rounded-xl bg-stone-950 dark:bg-white px-4 py-2 text-white dark:text-stone-950 hover:opacity-90"
+            >
+              Read Full Syllabus &amp; Notes
+            </a>
+            <a
+              href={course.data.courseUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center rounded-xl border border-stone-300 dark:border-slate-700 px-3.5 py-2 text-stone-800 dark:text-zinc-200 hover:border-blue-500"
+            >
+              Open Course Website ↗
+            </a>
+            {course.data.youtubePlaylistUrl && (
+              <a
+                href={course.data.youtubePlaylistUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center rounded-xl border border-stone-300 dark:border-slate-700 px-3.5 py-2 text-stone-800 dark:text-zinc-200 hover:border-blue-500"
+              >
+                YouTube Playlist ↗
+              </a>
+            )}
+            <a
+              href={teachingMarkdownUrl(course.data.slug)}
+              class="ml-auto font-mono text-xs text-stone-400 hover:text-blue-600"
+            >
+              .md
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

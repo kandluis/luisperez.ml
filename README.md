@@ -1,49 +1,87 @@
-# Introduction
+# luisperez.me — Luis Perez
 
-Welcome to my personal website! My name is Luis Perez, and I'm a Technical Leader and Software Engineer/AI Researcher in the Bay Area, currently at Meta AI (previously at DeepMind and Google). These days, I'm teaching at North Carolina A&T, helping bring students from under-represented backgrounds into tech. I specialize in machine learning platforms, graph neural networks, and distributed systems. 
+Personal website, CV, research archive, and AI-agent interface for **Luis Perez** — Senior Staff / Principal Engineer & formal Tech Lead at Waymo (previously Meta AI, DeepMind, and Google; Visiting Faculty at North Carolina A&T).
 
-Credit to [academicpage](https://academicpages.github.io/) for the template used for this site.
+Built with **Astro 7**, **Tailwind CSS v4**, and **Cloudflare Workers Static Assets** so both humans and autonomous AI agents get a fast, complete, zero-drift representation of all biographical, career, teaching, and publication details.
 
-### Note: if you are using this repo and now get a notification about a security vulnerability, delete the Gemfile.lock file. 
+See **[ARCHITECTURE.md](./ARCHITECTURE.md)** for full system diagrams, machine/agent protocol specifications, and the legacy link-preservation map.
 
-## To run locally (not on GitHub Pages, to serve on your own computer)
+---
 
-1. Clone the repository setup for github pages.
-2. Make sure you have ruby-dev, bundler, and nodejs installed. On linux, you can run
-```sh
-sudo apt install ruby-dev ruby-bundler nodejs
-```
-3. Run `bundle clean` to clean up the directory (no need to run `--force`)
-4. Run `bundle install` to install ruby dependencies. If you get errors, delete Gemfile.lock and try again.
-5. Run `bundle exec jekyll serve --config _config.yml,_config.dev.yml --incremental` to generate the HTML and serve it from `localhost:4000` the local server will automatically rebuild and refresh the pages on change.
+## Key Capabilities
 
-### Tip: You should probably use `rbenv` or something similar to manage the dependencies required.
+- **Human UX:** Scannable T-shaped editorial + Bento landing page, dark/light mode, printable CV (`/experience/`), interactive search/filter publications archive with 1-click BibTeX copy (`/publications/`), and an in-page **Human / Agent View** toggle.
+- **AI-Agent & Crawler Layer (Single Source of Truth):**
+  - **Markdown Content Negotiation:** Request any page with `Accept: text/markdown` (or append `.md` / `?format=md`) for clean, token-efficient Markdown with `Vary: Accept`, `Content-Signal`, and `x-markdown-tokens` headers.
+  - **LLMs Index & Full Dossier:** [`/llms.txt`](https://luisperez.me/llms.txt) and [`/llms-full.txt`](https://luisperez.me/llms-full.txt).
+  - **Structured Data:** [`/resume.json`](https://luisperez.me/resume.json) (JSON Resume v1), [`/publications.json`](https://luisperez.me/publications.json), [`/publications.bib`](https://luisperez.me/publications.bib), Schema.org JSON-LD (`ProfilePage`, `Person`, `ScholarlyArticle`, `Course`), and Google Scholar `citation_*` meta tags.
+  - **Agent Protocols:** Read-only Streamable HTTP **MCP server** at `/mcp`, **A2A Agent Card** at `/.well-known/agent-card.json`, **MCP Server Card** at `/.well-known/mcp/server-card.json`, and progressive-enhancement **WebMCP** hooks.
 
-If on Mac, you can do this by first installing `rbenv` using Homebrew:
+---
 
-```sh
-brew install rbenv ruby-build
-```
+## Quickstart
 
-Once installed, you can follow the steps to install `budler` (enables the `bundle` command seen above) to a project-specific version of Ruby.
-```sh
-# Ruby version to use.
-rbenv install 3.1.2
-rbenv rehash
-# Only the first time, and follow output.
-rbenv init
+Requires **Node.js >= 22** and `npm`.
 
-# Sets local version to 3.1.2 for project.
-rbenv local 3.1.2
+```bash
+# 1. Install dependencies
+npm install
 
-# Installs bundler to 3.1.2. 
-gem install bundler
+# 2. Start Astro local dev server (hot reload for UI/content)
+npm run dev
+
+# 3. Build & preview the full Cloudflare Worker + static site locally
+#    (includes Accept: text/markdown negotiation, 301 redirects, and /mcp)
+npm run dev:worker
 ```
 
-You can then follow the steps outlined above.
+### Verification & Testing
 
-# Changelog -- bugfixes and enhancements
+Run the full verification suite (Astro + Worker TypeScript checks, production static build, 1,000+ link/schema/asset assertions, and Vitest Worker & MCP integration tests):
 
-There is one logistical issue with a ready-to-fork template theme like academic pages that makes it a little tricky to get bug fixes and updates to the core theme. If you fork this repository, customize it, then pull again, you'll probably get merge conflicts. If you want to save your various .yml configuration files and markdown files, you can delete the repository and fork it again. Or you can manually patch. 
+```bash
+npm run verify
+```
 
-To support this, all changes to the underlying code appear as a closed issue with the tag 'code change' -- get the list [here](https://github.com/academicpages/academicpages.github.io/issues?q=is%3Aclosed%20is%3Aissue%20label%3A%22code%20change%22%20). Each issue thread includes a comment linking to the single commit or a diff across multiple commits, so those with forked repositories can easily identify what they need to patch.
+### Testing Agent Endpoints Locally (`npm run dev:worker`)
+
+```bash
+# Negotiate Markdown on any URL
+curl -i -H "Accept: text/markdown" http://127.0.0.1:8787/
+
+# Inspect MCP discovery metadata
+curl -s http://127.0.0.1:8787/mcp | jq
+
+# Call an MCP tool over Streamable HTTP
+curl -s -X POST http://127.0.0.1:8787/mcp \
+  -H "Content-Type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_publications","arguments":{"venue":"CIKM"}}}' | jq
+```
+
+---
+
+## Deployment (Cloudflare Workers)
+
+### Local CLI Deploy
+
+```bash
+cf auth login
+npm run deploy
+```
+
+Custom domains (`luisperez.me` and `www.luisperez.me`) are declared in `cloudflare.config.ts` and attached automatically during deploy (`www.luisperez.me` permanently redirects to `https://luisperez.me`).
+
+### Automated CI/CD (GitHub Actions)
+
+`.github/workflows/ci-deploy.yml` runs `npm run verify` on every push and pull request and deploys automatically via `npm run deploy` on pushes to `master` when `ENABLE_CLOUDFLARE_DEPLOY=true` and `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` secrets are configured.
+
+---
+
+## Updating Content
+
+- **Bio, career, skills, education, highlights, press:** Edit [`src/data/profile.ts`](./src/data/profile.ts).
+- **Research publications:** Add or edit Markdown files in [`src/content/publications/`](./src/content/publications/) (schema defined in [`src/content.config.ts`](./src/content.config.ts)).
+- **Teaching:** Edit [`src/content/teaching/`](./src/content/teaching/).
+- **Static PDFs & images:** Place in `public/files/` and `public/images/`.
+
+Run `npm run verify` after edits to ensure all HTML pages, Markdown mirrors, JSON/BibTeX exports, links, and MCP responses stay in sync.

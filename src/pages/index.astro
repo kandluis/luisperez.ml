@@ -1,0 +1,431 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PublicationCard from '../components/PublicationCard.astro';
+import { profile, siteConfig } from '../data/profile';
+import { getSortedPublications, getSortedTeaching, teachingUrl } from '../lib/content';
+import { generateHomeMarkdown } from '../lib/generators';
+import { buildHomeJsonLd } from '../lib/structured-data';
+
+const publications = await getSortedPublications();
+const teaching = await getSortedTeaching();
+const featuredPublications = publications.filter((p) => p.data.featured);
+const primaryCourse = teaching[0];
+
+const homeMarkdown = generateHomeMarkdown(publications, teaching);
+const jsonLd = buildHomeJsonLd(publications);
+---
+
+<BaseLayout
+  title={siteConfig.title}
+  description={siteConfig.description}
+  canonicalPath="/"
+  ogType="profile"
+  jsonLd={jsonLd}
+  markdownUrl="/index.md"
+  markdownContent={homeMarkdown}
+  activeNav="home"
+>
+  <div class="space-y-14 sm:space-y-16">
+    <!-- 1. Above-the-Fold 6-Second Hero -->
+    <section aria-labelledby="hero-heading" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-8 space-y-5">
+        <div class="inline-flex items-center gap-2 rounded-full border border-stone-200 dark:border-slate-700/80 bg-white dark:bg-[#121620] px-3 py-1 text-xs font-medium text-stone-700 dark:text-zinc-300">
+          <span class="inline-block w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+          <span>{profile.currentEmployer.role} at {profile.currentEmployer.name}</span>
+          <span class="text-stone-300 dark:text-slate-600" aria-hidden="true">·</span>
+          <span class="text-stone-500 dark:text-zinc-400">{profile.location.display}</span>
+        </div>
+
+        <div class="space-y-3">
+          <h1 id="hero-heading" class="text-3xl sm:text-5xl font-bold tracking-tight text-stone-950 dark:text-white leading-[1.1]">
+            {profile.name}
+          </h1>
+          <p class="text-lg sm:text-xl font-medium text-stone-700 dark:text-zinc-200 leading-snug max-w-2xl">
+            {profile.headline}
+          </p>
+        </div>
+
+        <p class="text-sm sm:text-base text-stone-600 dark:text-zinc-400 leading-relaxed max-w-2xl">
+          I am a Senior Staff / Principal Engineer and formal Tech Lead at{' '}
+          <a href="https://waymo.com/" target="_blank" rel="noopener noreferrer" class="font-medium text-stone-900 dark:text-zinc-100 underline decoration-stone-300 dark:decoration-slate-600 underline-offset-3 hover:decoration-blue-600">Waymo</a>, directly leading technical direction for a ~50-person org (within an immediate broader org of 200+) designing, scaling, and compressing generative world models and autoregressive transformers for autonomous driving simulation. Previously technical lead at{' '}
+          <a href="https://ai.facebook.com/" target="_blank" rel="noopener noreferrer" class="font-medium text-stone-900 dark:text-zinc-100 underline decoration-stone-300 dark:decoration-slate-600 underline-offset-3 hover:decoration-blue-600">Meta AI</a>,{' '}
+          <a href="https://www.deepmind.com" target="_blank" rel="noopener noreferrer" class="font-medium text-stone-900 dark:text-zinc-100 underline decoration-stone-300 dark:decoration-slate-600 underline-offset-3 hover:decoration-blue-600">DeepMind</a>, and{' '}
+          <a href="https://research.google/pubs/pub48388/" target="_blank" rel="noopener noreferrer" class="font-medium text-stone-900 dark:text-zinc-100 underline decoration-stone-300 dark:decoration-slate-600 underline-offset-3 hover:decoration-blue-600">Google</a>, and Visiting Faculty at{' '}
+          <a href="https://www.ncat.edu/" target="_blank" rel="noopener noreferrer" class="font-medium text-stone-900 dark:text-zinc-100 underline decoration-stone-300 dark:decoration-slate-600 underline-offset-3 hover:decoration-blue-600">North Carolina A&amp;T</a>.
+          M.S. CS from <a href="https://www.stanford.edu/" target="_blank" rel="noopener noreferrer" class="font-medium text-stone-900 dark:text-zinc-100 underline decoration-stone-300 dark:decoration-slate-600 underline-offset-3 hover:decoration-blue-600">Stanford</a>{' '}
+          and B.A. CS &amp; Math from <a href="https://www.harvard.edu/" target="_blank" rel="noopener noreferrer" class="font-medium text-stone-900 dark:text-zinc-100 underline decoration-stone-300 dark:decoration-slate-600 underline-offset-3 hover:decoration-blue-600">Harvard</a>.
+        </p>
+
+        <!-- Primary Action Row -->
+        <div class="flex flex-wrap items-center gap-2.5 pt-1">
+          <a
+            href={`mailto:${profile.email}`}
+            class="inline-flex items-center gap-1.5 rounded-xl bg-stone-950 dark:bg-white px-4 py-2.5 text-sm font-semibold text-white dark:text-stone-950 hover:opacity-90 transition-opacity"
+          >
+            Contact
+          </a>
+          <a
+            href="/experience/"
+            class="inline-flex items-center gap-1.5 rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#121620] px-4 py-2.5 text-sm font-semibold text-stone-800 dark:text-zinc-100 hover:border-blue-500 transition-colors"
+          >
+            Full CV &amp; Experience →
+          </a>
+          {profile.socials
+            .filter((s) => s.primary)
+            .map((s) => (
+              <a
+                href={s.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center rounded-xl border border-stone-200 dark:border-slate-800 bg-white/80 dark:bg-[#121620] px-3 py-2 text-xs sm:text-sm font-medium text-stone-700 dark:text-zinc-300 hover:border-stone-400 dark:hover:border-slate-600 transition-colors"
+              >
+                {s.label} ↗
+              </a>
+            ))}
+        </div>
+      </div>
+
+      <!-- Portrait + Quick-Facts Card -->
+      <aside class="lg:col-span-4">
+        <div class="rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-5 space-y-4">
+          <div class="flex items-center gap-4">
+            <img
+              src={profile.avatar}
+              alt={`Portrait of ${profile.name}`}
+              width="88"
+              height="88"
+              loading="eager"
+              decoding="async"
+              class="w-20 h-20 rounded-2xl object-cover ring-1 ring-stone-200 dark:ring-slate-700 shrink-0"
+            />
+            <div class="min-w-0">
+              <p class="font-semibold text-stone-950 dark:text-white truncate">{profile.name}</p>
+              <p class="text-xs text-stone-500 dark:text-zinc-400 mt-0.5">World Models &amp; Generative Simulation</p>
+              <p class="font-mono text-[11px] text-blue-700 dark:text-blue-400 mt-1 truncate">{profile.email}</p>
+            </div>
+          </div>
+
+          <dl class="grid grid-cols-1 gap-2.5 pt-3 border-t border-stone-100 dark:border-slate-800/80 text-xs">
+            <div class="flex items-baseline justify-between gap-2">
+              <dt class="text-stone-500 dark:text-zinc-400">Affiliation</dt>
+              <dd class="font-medium text-stone-900 dark:text-zinc-100 text-right">Waymo (Alphabet)</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <dt class="text-stone-500 dark:text-zinc-400">Role</dt>
+              <dd class="font-medium text-stone-900 dark:text-zinc-100 text-right">Senior Staff / Principal · TL</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <dt class="text-stone-500 dark:text-zinc-400">Org Scope</dt>
+              <dd class="font-medium text-stone-900 dark:text-zinc-100 text-right">~50 org (200+ broader)</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <dt class="text-stone-500 dark:text-zinc-400">Previously</dt>
+              <dd class="font-medium text-stone-900 dark:text-zinc-100 text-right">Meta AI · DeepMind · Google</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <dt class="text-stone-500 dark:text-zinc-400">Education</dt>
+              <dd class="font-medium text-stone-900 dark:text-zinc-100 text-right">Stanford MS · Harvard BA</dd>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <dt class="text-stone-500 dark:text-zinc-400">Advisors</dt>
+              <dd class="font-medium text-stone-900 dark:text-zinc-100 text-right">
+                <a href="https://graphics.stanford.edu/~djames/" target="_blank" rel="noopener noreferrer" class="underline decoration-stone-300 dark:decoration-slate-600 hover:text-blue-600">D. James</a>,{' '}
+                <a href="https://profiles.stanford.edu/jure-leskovec" target="_blank" rel="noopener noreferrer" class="underline decoration-stone-300 dark:decoration-slate-600 hover:text-blue-600">J. Leskovec</a>
+              </dd>
+            </div>
+          </dl>
+
+          <div class="pt-3 border-t border-stone-100 dark:border-slate-800/80 flex items-center justify-between gap-2 text-[11px] font-mono">
+            <span class="text-stone-500 dark:text-zinc-400">For AI Agents:</span>
+            <div class="flex items-center gap-2">
+              <a href="/llms.txt" class="text-blue-700 dark:text-blue-400 hover:underline">llms.txt</a>
+              <a href="/resume.json" class="text-blue-700 dark:text-blue-400 hover:underline">resume.json</a>
+              <a href="/mcp" class="text-blue-700 dark:text-blue-400 hover:underline">/mcp</a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 2. Bento Proof Strip -->
+    <section aria-label="Career impact metrics" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+      {profile.proofMetrics.map((metric) => (
+        <div class="rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-4 sm:p-5">
+          <p class="text-2xl sm:text-3xl font-bold tracking-tight text-stone-950 dark:text-white font-mono">
+            {metric.value}
+          </p>
+          <p class="text-xs font-semibold uppercase tracking-wider text-blue-700 dark:text-blue-400 mt-1">
+            {metric.label}
+          </p>
+          <p class="text-xs text-stone-600 dark:text-zinc-400 mt-1.5 leading-relaxed">
+            {metric.detail}
+          </p>
+        </div>
+      ))}
+    </section>
+
+    <!-- 2b. Recent Work at Waymo -->
+    <section aria-labelledby="waymo-heading" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">
+            Current Work · Waymo (Aug 2022–Present)
+          </p>
+          <h2 id="waymo-heading" class="text-2xl font-bold tracking-tight text-stone-950 dark:text-white mt-1">
+            World Modeling, Compression &amp; Simulation
+          </h2>
+        </div>
+        <a href="/experience/" class="text-sm font-semibold text-blue-700 dark:text-blue-400 hover:underline">
+          Full Waymo highlights &amp; CV →
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        {profile.focusThemes.map((theme) => (
+          <div class="rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-5 flex flex-col gap-3">
+            <span class="font-mono text-[11px] uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">
+              {theme.tag}
+            </span>
+            <h3 class="text-base font-semibold text-stone-950 dark:text-white leading-snug">
+              {theme.title}
+            </h3>
+            <ul class="list-disc pl-4 space-y-2 text-xs sm:text-sm text-stone-600 dark:text-zinc-400 leading-relaxed">
+              {theme.bullets.map((bullet) => <li>{bullet}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <!-- 3. Featured Research -->
+    <section aria-labelledby="research-heading" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">
+            Selected Research
+          </p>
+          <h2 id="research-heading" class="text-2xl font-bold tracking-tight text-stone-950 dark:text-white mt-1">
+            Featured Publications
+          </h2>
+        </div>
+        <div class="flex items-center gap-3 text-sm">
+          <a
+            href="/publications.bib"
+            class="font-mono text-xs text-stone-500 dark:text-zinc-400 hover:text-blue-700 dark:hover:text-blue-400"
+          >
+            All BibTeX
+          </a>
+          <a
+            href="/publications/"
+            class="font-semibold text-blue-700 dark:text-blue-400 hover:underline"
+          >
+            View all {publications.length} papers →
+          </a>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {featuredPublications.map((pub) => <PublicationCard publication={pub} compact={true} />)}
+      </div>
+    </section>
+
+    <!-- 4. Career Snapshot Timeline -->
+    <section aria-labelledby="career-heading" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">
+            Experience
+          </p>
+          <h2 id="career-heading" class="text-2xl font-bold tracking-tight text-stone-950 dark:text-white mt-1">
+            Career Timeline
+          </h2>
+        </div>
+        <a href="/experience/" class="text-sm font-semibold text-blue-700 dark:text-blue-400 hover:underline">
+          Detailed CV, skills &amp; education →
+        </a>
+      </div>
+
+      <ol class="rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] divide-y divide-stone-100 dark:divide-slate-800/80">
+        {profile.experience.map((exp) => (
+          <li class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-baseline gap-2 sm:gap-6">
+            <span class="font-mono text-xs text-stone-500 dark:text-zinc-400 sm:w-32 shrink-0">
+              {exp.periodLabel}
+            </span>
+            <div class="flex-1 min-w-0 space-y-1">
+              <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                <h3 class="text-sm sm:text-base font-semibold text-stone-950 dark:text-white">
+                  {exp.companyUrl ? (
+                    <a href={exp.companyUrl} target="_blank" rel="noopener noreferrer" class="hover:text-blue-700 dark:hover:text-blue-400 transition-colors">
+                      {exp.company}
+                    </a>
+                  ) : (
+                    exp.company
+                  )}
+                </h3>
+                <span class="text-xs sm:text-sm text-stone-500 dark:text-zinc-400">· {exp.role}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-stone-600 dark:text-zinc-400 leading-relaxed">
+                {exp.summary}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 5. Teaching, Open Source & Press Bento -->
+    <section aria-labelledby="highlights-heading" class="space-y-5">
+      <div>
+        <p class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">
+          Teaching, Open Source &amp; Press
+        </p>
+        <h2 id="highlights-heading" class="text-2xl font-bold tracking-tight text-stone-950 dark:text-white mt-1">
+          Selected Highlights
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Teaching & Highlights Cards -->
+        <div class="lg:col-span-7 space-y-4">
+          {primaryCourse && (
+            <div class="rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-5 sm:p-6 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="inline-flex items-center rounded-md bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 font-mono text-xs font-medium text-emerald-800 dark:text-emerald-300">
+                  Visiting Faculty · NC A&amp;T
+                </span>
+                <span class="font-mono text-xs text-stone-500 dark:text-zinc-400">4.5/5 · 73 NPS</span>
+              </div>
+              <h3 class="text-lg font-semibold text-stone-950 dark:text-white">
+                <a href={teachingUrl(primaryCourse.data.slug)} class="hover:text-blue-700 dark:hover:text-blue-400 transition-colors">
+                  {primaryCourse.data.title}
+                </a>
+              </h3>
+              <p class="text-sm text-stone-600 dark:text-zinc-400 leading-relaxed">
+                {primaryCourse.data.excerpt}
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1 text-xs font-medium">
+                <a href={teachingUrl(primaryCourse.data.slug)} class="rounded-lg bg-stone-900 dark:bg-zinc-100 text-white dark:text-stone-950 px-3 py-1.5 hover:opacity-90">
+                  Course Overview
+                </a>
+                <a href={primaryCourse.data.courseUrl} target="_blank" rel="noopener noreferrer" class="rounded-lg border border-stone-200 dark:border-slate-700 px-3 py-1.5 text-stone-700 dark:text-zinc-300 hover:border-blue-500">
+                  Course Website ↗
+                </a>
+                {primaryCourse.data.youtubePlaylistUrl && (
+                  <a href={primaryCourse.data.youtubePlaylistUrl} target="_blank" rel="noopener noreferrer" class="rounded-lg border border-stone-200 dark:border-slate-700 px-3 py-1.5 text-stone-700 dark:text-zinc-300 hover:border-blue-500">
+                    YouTube Lectures ↗
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {profile.highlights
+              .filter((h) => h.category === 'Open Source' || h.category === 'Research')
+              .map((item) => (
+                <div class="rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-5 flex flex-col justify-between gap-3">
+                  <div class="space-y-2">
+                    <span class="font-mono text-[11px] uppercase tracking-wider text-stone-500 dark:text-zinc-400">
+                      {item.category} · {item.year}
+                    </span>
+                    <h3 class="text-sm sm:text-base font-semibold text-stone-950 dark:text-white leading-snug">
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" class="hover:text-blue-700 dark:hover:text-blue-400">
+                        {item.title} ↗
+                      </a>
+                    </h3>
+                    <p class="text-xs text-stone-600 dark:text-zinc-400 leading-relaxed">{item.summary}</p>
+                  </div>
+                  {item.links && (
+                    <div class="flex flex-wrap gap-2 pt-2 border-t border-stone-100 dark:border-slate-800/80 text-xs">
+                      {item.links.map((l) => (
+                        <a href={l.url} target="_blank" rel="noopener noreferrer" class="text-blue-700 dark:text-blue-400 hover:underline">
+                          {l.label}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              ))}
+          </div>
+        </div>
+
+        <!-- Press Coverage Card -->
+        <div class="lg:col-span-5 rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-5 sm:p-6 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <span class="font-mono text-xs uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">
+              Media &amp; Talks
+            </span>
+            <h3 class="text-lg font-semibold text-stone-950 dark:text-white">
+              Google Maps AI &amp; DeepMind Press
+            </h3>
+            <p class="text-xs sm:text-sm text-stone-600 dark:text-zinc-400 leading-relaxed">
+              Our GNN travel-time prediction launch in Google Maps was covered widely across technology and business press:
+            </p>
+            <ul class="space-y-2 pt-1">
+              {profile.pressCoverage.map((article) => (
+                <li>
+                  <a
+                    href={article.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group flex items-baseline justify-between gap-3 rounded-lg px-2.5 py-1.5 -mx-2.5 hover:bg-stone-50 dark:hover:bg-slate-800/60 transition-colors"
+                  >
+                    <span class="text-xs sm:text-sm font-medium text-stone-800 dark:text-zinc-200 group-hover:text-blue-700 dark:group-hover:text-blue-400">
+                      <span class="font-semibold text-stone-950 dark:text-white">{article.outlet}</span>
+                      <span class="text-stone-400 dark:text-zinc-500"> — </span>
+                      {article.title}
+                    </span>
+                    <span class="text-xs text-stone-400 shrink-0">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div class="pt-3 border-t border-stone-100 dark:border-slate-800/80 text-xs text-stone-600 dark:text-zinc-400">
+            Also interested in{' '}
+            <a
+              href={profile.geometricDeepLearningTalkUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="font-medium text-blue-700 dark:text-blue-400 hover:underline"
+            >
+              Geometric Deep Learning (talk) ↗
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Mission & Operating Principles -->
+    <section aria-labelledby="principles-heading" class="space-y-5">
+      <div class="max-w-3xl space-y-2">
+        <p class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">
+          Values
+        </p>
+        <h2 id="principles-heading" class="text-2xl font-bold tracking-tight text-stone-950 dark:text-white">
+          Mission &amp; Operating Principles
+        </h2>
+        <p class="text-sm sm:text-base text-stone-600 dark:text-zinc-400 leading-relaxed">
+          {profile.mission}
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+        {profile.principles.map((p, index) => (
+          <div class="rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-4 space-y-2">
+            <span class="font-mono text-xs text-blue-700 dark:text-blue-400 font-semibold">
+              0{index + 1}
+            </span>
+            <h3 class="text-sm font-semibold text-stone-950 dark:text-white leading-snug">
+              {p.title}
+            </h3>
+            <p class="text-xs text-stone-600 dark:text-zinc-400 leading-relaxed">
+              {p.description}
+            </p>
+          </div>
+        ))}
+      </div>
+    </section>
+  </div>
+</BaseLayout>
