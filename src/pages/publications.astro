@@ -20,7 +20,7 @@ for (const pub of publications) {
 }
 const topTags = [...tagCounts.entries()]
   .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-  .slice(0, 4)
+  .slice(0, 3)
   .map(([tag]) => tag);
 ---
 

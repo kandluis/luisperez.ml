@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import SupersegmentGnnDemo from '../components/demos/SupersegmentGnnDemo.astro';
 import { profile, siteConfig } from '../data/profile';
 import { getSortedPublications, getSortedTeaching } from '../lib/content';
 import { generateHomeMarkdown } from '../lib/generators';
@@ -225,6 +226,19 @@ const careerRows = profile.experience.map((exp) => ({
         alongside a pending 2025 US patent application in world modeling.
       </p>
     </div>
+  </section>
+
+  <!-- Quiet Editorial Interactive Figure -->
+  <section aria-label="Supersegment traffic graph explainer" class="mt-12 sm:mt-14">
+    <SupersegmentGnnDemo compact={true} />
+    <p class="mt-3 text-[0.86rem] leading-[1.6] text-[var(--ink-muted)]">
+      Click any road segment above to trace congestion propagation across a supersegment graph from our{' '}
+      <a href="/publication/2021-10-26-eta-prediction#demo" class="prose-link">Google Maps GNN paper</a>,
+      or explore interactive notes on{' '}
+      <a href="/publication/2019-09-09-procella#demo" class="prose-link">Procella tablet pruning</a>,{' '}
+      <a href="/publication/2017-12-13-effectiveness-of-data-augmentation#demo" class="prose-link">image augmentation</a>, and{' '}
+      <a href="/teaching/comp285-algorithms/#demo" class="prose-link">COMP285 shortest paths</a>.
+    </p>
   </section>
 
   <!-- Beat 2: Selected Work -->

@@ -1,6 +1,9 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import SupersegmentGnnDemo from '../../components/demos/SupersegmentGnnDemo.astro';
+import ProcellaPruningDemo from '../../components/demos/ProcellaPruningDemo.astro';
+import DataAugmentationDemo from '../../components/demos/DataAugmentationDemo.astro';
 import { profile } from '../../data/profile';
 import {
   formatDisplayDate,
@@ -34,6 +37,9 @@ const jsonLd = buildPublicationPageJsonLd(entry);
 const citationTags = buildCitationMetaTags(entry);
 const isPeerReviewed = data.venueType === 'conference' || data.venueType === 'journal';
 const isEtaPaper = data.slug === '2021-10-26-eta-prediction';
+const isProcellaPaper = data.slug === '2019-09-09-procella';
+const isDataAugPaper = data.slug === '2017-12-13-effectiveness-of-data-augmentation';
+const hasDemo = isEtaPaper || isProcellaPaper || isDataAugPaper;
 ---
 
 <BaseLayout
@@ -155,6 +161,29 @@ const isEtaPaper = data.slug === '2021-10-26-eta-prediction';
         </a>
       </div>
     </div>
+
+    <!-- Interactive Explainer (for papers with dedicated visual notes) -->
+    {hasDemo && (
+      <section id="demo" aria-label="Interactive explainer" class="scroll-mt-8 pb-8 border-b border-[var(--border-subtle)] space-y-3.5">
+        {isEtaPaper && (
+          <>
+            <h2 class="font-display text-[1.3rem] font-medium tracking-[-0.015em] leading-[1.25] text-[var(--ink)]">
+              Supersegment message passing
+            </h2>
+            <SupersegmentGnnDemo compact={false} />
+          </>
+        )}
+        {isProcellaPaper && (
+          <>
+            <h2 class="font-display text-[1.3rem] font-medium tracking-[-0.015em] leading-[1.25] text-[var(--ink)]">
+              Zone-map &amp; Bloom filter pruning
+            </h2>
+            <ProcellaPruningDemo />
+          </>
+        )}
+        {isDataAugPaper && <DataAugmentationDemo />}
+      </section>
+    )}
 
     <!-- Abstract / Body -->
     <section aria-labelledby="abstract-heading" class="space-y-4">

@@ -1,0 +1,954 @@
+---
+export interface Props {}
+
+const COLS = 15;
+const ROWS = 9;
+const CELL = 40;
+const WIDTH = COLS * CELL;
+const HEIGHT = ROWS * CELL;
+const START_COL = 1;
+const START_ROW = 4;
+const GOAL_COL = 13;
+const GOAL_ROW = 4;
+const START_IDX = START_ROW * COLS + START_COL;
+const GOAL_IDX = GOAL_ROW * COLS + GOAL_COL;
+
+const DEFAULT_WALLS: Array<[number, number]> = [
+  [7, 6],
+  [7, 7],
+  [7, 8],
+  [4, 5],
+  [4, 6],
+  [10, 3],
+];
+
+const DEFAULT_WEIGHTS: Array<[number, number]> = [
+  [5, 3],
+  [5, 4],
+  [5, 5],
+  [6, 2],
+  [6, 3],
+  [6, 4],
+  [6, 5],
+  [7, 2],
+  [7, 3],
+  [7, 4],
+  [7, 5],
+  [8, 2],
+  [8, 3],
+  [8, 4],
+  [8, 5],
+  [9, 3],
+  [9, 4],
+  [9, 5],
+];
+
+const initialGrid = new Array<number>(COLS * ROWS).fill(0);
+for (const [c, r] of DEFAULT_WALLS) initialGrid[r * COLS + c] = 1;
+for (const [c, r] of DEFAULT_WEIGHTS) initialGrid[r * COLS + c] = 2;
+
+const DIRS: Array<[number, number]> = [
+  [1, 0],
+  [0, -1],
+  [0, 1],
+  [-1, 0],
+];
+
+// Server-side Dijkstra computation for authentic zero-JS initial render
+function solveInitialDijkstra(grid: number[]) {
+  const n = COLS * ROWS;
+  const dist = new Array<number>(n).fill(Infinity);
+  const parent = new Array<number>(n).fill(-1);
+  const settled = new Array<boolean>(n).fill(false);
+  const settledSet = new Set<number>();
+  const heap: Array<[number, number, number]> = [[0, 0, START_IDX]];
+  let seq = 1;
+  dist[START_IDX] = 0;
+
+  while (heap.length > 0) {
+    heap.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const top = heap.shift();
+    if (!top) break;
+    const [d, , u] = top;
+    if (settled[u]) continue;
+    settled[u] = true;
+    settledSet.add(u);
+    if (u === GOAL_IDX) break;
+
+    const uc = u % COLS;
+    const ur = Math.floor(u / COLS);
+    for (const [dc, dr] of DIRS) {
+      const nc = uc + dc;
+      const nr = ur + dr;
+      if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+      const v = nr * COLS + nc;
+      if (grid[v] === 1 || settled[v]) continue;
+      const nd = d + (grid[v] === 2 ? 4 : 1);
+      if (nd < dist[v]) {
+        dist[v] = nd;
+        parent[v] = u;
+        heap.push([nd, seq++, v]);
+      }
+    }
+  }
+
+  const path: number[] = [];
+  if (parent[GOAL_IDX] !== -1 || GOAL_IDX === START_IDX) {
+    for (let cur = GOAL_IDX; cur !== -1; cur = parent[cur]) {
+      path.push(cur);
+    }
+    path.reverse();
+  }
+
+  const cost = path.slice(1).reduce((sum, idx) => sum + (grid[idx] === 2 ? 4 : 1), 0);
+  const pathSet = new Set(path);
+  const points = path
+    .map((idx) => `${(idx % COLS) * CELL + CELL / 2},${Math.floor(idx / COLS) * CELL + CELL / 2}`)
+    .join(' ');
+
+  return {
+    settledSet,
+    pathSet,
+    points,
+    visited: settledSet.size,
+    cost,
+    steps: Math.max(0, path.length - 1),
+  };
+}
+
+const initial = solveInitialDijkstra(initialGrid);
+const cells = initialGrid.map((type, idx) => ({
+  idx,
+  col: idx % COLS,
+  row: Math.floor(idx / COLS),
+  type,
+  settled: initial.settledSet.has(idx),
+  inPath: initial.pathSet.has(idx),
+}));
+---
+
+<figure class="space-y-3" data-sp-demo>
+  <div class="rounded-[12px] border border-[var(--border)] bg-[var(--surface)]/55 dark:bg-[var(--surface)]/80 p-4 sm:p-5 space-y-3.5">
+    <!-- Calm direct-manipulation controls -->
+    <div class="flex flex-wrap items-center justify-between gap-2 text-[0.82rem]" data-no-print>
+      <div class="flex flex-wrap items-center gap-2">
+        <div
+          class="inline-flex items-center p-0.5 rounded-full bg-[var(--canvas)] border border-[var(--border)]"
+          role="group"
+          aria-label="Search algorithm"
+        >
+          <button
+            type="button"
+            data-sp-algo="dijkstra"
+            data-active="true"
+            aria-pressed="true"
+            class="cursor-pointer px-2.5 py-1 rounded-full transition-colors text-[var(--ink-muted)] hover:text-[var(--ink)] data-[active=true]:bg-[var(--ink)] data-[active=true]:text-[var(--canvas)] data-[active=true]:font-medium"
+          >
+            Dijkstra (weighted)
+          </button>
+          <button
+            type="button"
+            data-sp-algo="bfs"
+            data-active="false"
+            aria-pressed="false"
+            class="cursor-pointer px-2.5 py-1 rounded-full transition-colors text-[var(--ink-muted)] hover:text-[var(--ink)] data-[active=true]:bg-[var(--ink)] data-[active=true]:text-[var(--canvas)] data-[active=true]:font-medium"
+          >
+            BFS (unweighted)
+          </button>
+        </div>
+
+        <div
+          class="inline-flex items-center p-0.5 rounded-full bg-[var(--canvas)] border border-[var(--border)]"
+          role="group"
+          aria-label="Terrain brush"
+        >
+          <button
+            type="button"
+            data-sp-brush="2"
+            data-active="true"
+            aria-pressed="true"
+            class="cursor-pointer px-2.5 py-1 rounded-full transition-colors text-[var(--ink-muted)] hover:text-[var(--ink)] data-[active=true]:bg-[var(--ink)] data-[active=true]:text-[var(--canvas)] data-[active=true]:font-medium"
+          >
+            4× terrain
+          </button>
+          <button
+            type="button"
+            data-sp-brush="1"
+            data-active="false"
+            aria-pressed="false"
+            class="cursor-pointer px-2.5 py-1 rounded-full transition-colors text-[var(--ink-muted)] hover:text-[var(--ink)] data-[active=true]:bg-[var(--ink)] data-[active=true]:text-[var(--canvas)] data-[active=true]:font-medium"
+          >
+            Wall
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          data-sp-step
+          class="cursor-pointer px-2.5 py-1 rounded-full bg-[var(--canvas)] border border-[var(--border)] hover:bg-[var(--surface-hover)] text-[var(--ink)] transition-colors"
+        >
+          Step
+        </button>
+        <button
+          type="button"
+          data-sp-play
+          class="cursor-pointer px-2.5 py-1 rounded-full bg-[var(--accent-soft)] hover:bg-[var(--surface-hover)] text-[var(--accent)] font-medium transition-colors"
+        >
+          Play
+        </button>
+        <button
+          type="button"
+          data-sp-reset
+          class="cursor-pointer px-2 py-1 rounded-full quiet-link hover:bg-[var(--canvas)] transition-colors"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Interactive 15x9 SVG Grid -->
+    <div class="rounded-[8px] border border-[var(--border)] bg-[var(--canvas)] overflow-hidden select-none touch-none">
+    <svg
+      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+      class="block w-full h-auto sp-svg"
+      role="grid"
+      aria-label="15 by 9 weighted shortest-path grid. Click or drag cells to toggle terrain or walls, or use arrow keys and Space."
+      data-sp-svg
+    >
+      <g data-sp-cells>
+        {cells.map((cell) => {
+          const x = cell.col * CELL;
+          const y = cell.row * CELL;
+          const cellKind = cell.type === 1 ? 'sp-wall' : cell.type === 2 ? 'sp-weight' : 'sp-open';
+          return (
+            <g
+              class:list={['sp-cell', cellKind, cell.settled && 'is-settled', cell.inPath && 'is-path']}
+              data-sp-cell={cell.idx}
+              data-col={cell.col}
+              data-row={cell.row}
+              role="gridcell"
+              tabindex={cell.idx === START_IDX ? 0 : -1}
+              aria-label={`Column ${cell.col + 1}, row ${cell.row + 1}${cell.idx === START_IDX ? ', start' : cell.idx === GOAL_IDX ? ', goal' : cell.type === 1 ? ', wall' : cell.type === 2 ? ', 4x terrain' : ', open'}`}
+            >
+              <rect
+                class="sp-cell-bg"
+                x={x}
+                y={y}
+                width={CELL}
+                height={CELL}
+              />
+              <rect
+                class="sp-cell-visited"
+                x={x + 1}
+                y={y + 1}
+                width={CELL - 2}
+                height={CELL - 2}
+              />
+              <rect
+                class="sp-cell-frontier"
+                x={x + 2}
+                y={y + 2}
+                width={CELL - 4}
+                height={CELL - 4}
+                rx="3"
+              />
+              <text
+                class="sp-weight-text"
+                x={x + CELL / 2}
+                y={y + CELL / 2 + 3.5}
+                text-anchor="middle"
+                aria-hidden="true"
+              >
+                4×
+              </text>
+            </g>
+          );
+        })}
+      </g>
+
+      <!-- Optimal path polyline -->
+      <polyline
+        data-sp-path
+        class="sp-path-line"
+        points={initial.points}
+      />
+
+      <!-- Draggable Start (S) marker -->
+      <g
+        data-sp-start
+        class="sp-endpoint"
+        transform={`translate(${START_COL * CELL + CELL / 2}, ${START_ROW * CELL + CELL / 2})`}
+      >
+        <circle r="11.5" class="sp-start-circle" />
+        <text y="4" text-anchor="middle" class="sp-start-label" aria-hidden="true">S</text>
+      </g>
+
+      <!-- Draggable Goal (G) marker -->
+      <g
+        data-sp-goal
+        class="sp-endpoint"
+        transform={`translate(${GOAL_COL * CELL + CELL / 2}, ${GOAL_ROW * CELL + CELL / 2})`}
+      >
+        <circle r="11.5" class="sp-goal-circle" />
+        <text y="4" text-anchor="middle" class="sp-goal-label" aria-hidden="true">G</text>
+      </g>
+    </svg>
+  </div>
+
+    <!-- Crisp tabular readout & quiet legend -->
+    <div class="flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 pt-3 border-t border-[var(--border)] text-[0.84rem]">
+      <div class="flex flex-wrap items-baseline gap-x-5 gap-y-1 tabular-nums text-[var(--ink-muted)]" aria-live="polite">
+        <span>
+          Visited <strong class="font-semibold text-[var(--ink)] ml-0.5" data-sp-visited>{initial.visited}</strong>
+        </span>
+        <span>
+          Path cost <strong class="font-semibold text-[var(--ink)] ml-0.5" data-sp-cost>{initial.cost}</strong>
+        </span>
+        <span>
+          Steps <strong class="font-semibold text-[var(--ink)] ml-0.5" data-sp-steps>{initial.steps}</strong>
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[0.78rem] text-[var(--ink-muted)]">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-[2px] sp-swatch-wall" aria-hidden="true"></span>
+          Wall
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-[2px] sp-swatch-weight" aria-hidden="true"></span>
+          4× terrain
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-2.5 h-2.5 rounded-[2px] sp-swatch-visited" aria-hidden="true"></span>
+          Visited
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-block w-3.5 h-[2.5px] rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+          Path
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <figcaption class="text-[0.86rem] text-[var(--ink-muted)] leading-relaxed">
+    Click or drag cells to toggle 4× terrain or walls, or drag <strong class="font-medium text-[var(--ink-secondary)]">S</strong> and <strong class="font-medium text-[var(--ink-secondary)]">G</strong>. Unweighted BFS minimizes hop count and cuts straight through 4× terrain; Dijkstra minimizes total path cost and routes around it.
+  </figcaption>
+</figure>
+
+<style>
+  .sp-svg {
+    cursor: crosshair;
+  }
+
+  .sp-cell {
+    outline: none;
+  }
+
+  .sp-cell:focus-visible .sp-cell-bg {
+    stroke: var(--accent);
+    stroke-width: 2;
+  }
+
+  .sp-cell-bg {
+    fill: var(--canvas);
+    stroke: var(--border-subtle);
+    stroke-width: 1;
+  }
+
+  .sp-cell.sp-wall .sp-cell-bg {
+    fill: var(--ink);
+    fill-opacity: 0.78;
+    stroke: var(--canvas);
+    stroke-opacity: 0.16;
+  }
+
+  .sp-cell.sp-weight .sp-cell-bg {
+    fill: var(--amber-soft, rgba(180, 83, 9, 0.12));
+    stroke: var(--border-subtle);
+  }
+
+  .sp-cell-visited {
+    fill: transparent;
+    pointer-events: none;
+  }
+
+  .sp-cell.sp-open.is-settled .sp-cell-visited {
+    fill: var(--accent-soft);
+  }
+
+  .sp-cell.sp-weight.is-settled .sp-cell-visited {
+    fill: var(--accent-soft);
+    fill-opacity: 0.72;
+  }
+
+  .sp-cell-frontier {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 1.5;
+    pointer-events: none;
+  }
+
+  .sp-cell.is-frontier .sp-cell-frontier {
+    stroke: var(--accent);
+    stroke-opacity: 0.6;
+  }
+
+  .sp-weight-text {
+    font-size: 10px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    fill: var(--amber, #b45309);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sp-cell.sp-weight .sp-weight-text {
+    opacity: 0.72;
+  }
+
+  .sp-cell.sp-weight.is-path .sp-weight-text {
+    opacity: 0.32;
+  }
+
+  .sp-path-line {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+
+  .sp-endpoint {
+    cursor: grab;
+  }
+
+  .sp-endpoint:active {
+    cursor: grabbing;
+  }
+
+  .sp-start-circle {
+    fill: var(--accent);
+    stroke: var(--canvas);
+    stroke-width: 2;
+  }
+
+  .sp-start-label {
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--canvas);
+    pointer-events: none;
+  }
+
+  .sp-goal-circle {
+    fill: var(--canvas);
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+
+  .sp-goal-label {
+    font-size: 11px;
+    font-weight: 600;
+    fill: var(--accent);
+    pointer-events: none;
+  }
+
+  .sp-swatch-wall {
+    background-color: var(--ink);
+    opacity: 0.78;
+  }
+
+  .sp-swatch-weight {
+    background-color: var(--amber-soft, rgba(180, 83, 9, 0.12));
+    border: 1px solid var(--amber, #b45309);
+  }
+
+  .sp-swatch-visited {
+    background-color: var(--accent-soft);
+    border: 1px solid var(--accent-underline);
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const COLS = 15;
+    const ROWS = 9;
+    const CELL = 40;
+    const N = COLS * ROWS;
+    const DEFAULT_START = 4 * COLS + 1;
+    const DEFAULT_GOAL = 4 * COLS + 13;
+    const DEFAULT_WALLS = [
+      [7, 6],
+      [7, 7],
+      [7, 8],
+      [4, 5],
+      [4, 6],
+      [10, 3],
+    ];
+    const DEFAULT_WEIGHTS = [
+      [5, 3],
+      [5, 4],
+      [5, 5],
+      [6, 2],
+      [6, 3],
+      [6, 4],
+      [6, 5],
+      [7, 2],
+      [7, 3],
+      [7, 4],
+      [7, 5],
+      [8, 2],
+      [8, 3],
+      [8, 4],
+      [8, 5],
+      [9, 3],
+      [9, 4],
+      [9, 5],
+    ];
+    const DIRS = [
+      [1, 0],
+      [0, -1],
+      [0, 1],
+      [-1, 0],
+    ];
+
+    class MinHeap {
+      constructor() {
+        this.items = [];
+      }
+      push(item) {
+        const a = this.items;
+        a.push(item);
+        let i = a.length - 1;
+        while (i > 0) {
+          const p = (i - 1) >> 1;
+          if (a[p][0] < a[i][0] || (a[p][0] === a[i][0] && a[p][1] < a[i][1])) break;
+          const tmp = a[p];
+          a[p] = a[i];
+          a[i] = tmp;
+          i = p;
+        }
+      }
+      pop() {
+        const a = this.items;
+        if (!a.length) return null;
+        const top = a[0];
+        const last = a.pop();
+        if (a.length && last) {
+          a[0] = last;
+          let i = 0;
+          const len = a.length;
+          while (true) {
+            const l = i * 2 + 1;
+            const r = l + 1;
+            let smallest = i;
+            if (l < len && (a[l][0] < a[smallest][0] || (a[l][0] === a[smallest][0] && a[l][1] < a[smallest][1]))) {
+              smallest = l;
+            }
+            if (r < len && (a[r][0] < a[smallest][0] || (a[r][0] === a[smallest][0] && a[r][1] < a[smallest][1]))) {
+              smallest = r;
+            }
+            if (smallest === i) break;
+            const tmp = a[i];
+            a[i] = a[smallest];
+            a[smallest] = tmp;
+            i = smallest;
+          }
+        }
+        return top;
+      }
+      get size() {
+        return this.items.length;
+      }
+    }
+
+    document.querySelectorAll('[data-sp-demo]').forEach((root) => {
+      if (root.getAttribute('data-sp-bound') === 'true') return;
+      root.setAttribute('data-sp-bound', 'true');
+
+      const svg = root.querySelector('[data-sp-svg]');
+      const cellEls = Array.from(root.querySelectorAll('[data-sp-cell]'));
+      const pathEl = root.querySelector('[data-sp-path]');
+      const startEl = root.querySelector('[data-sp-start]');
+      const goalEl = root.querySelector('[data-sp-goal]');
+      const visitedEl = root.querySelector('[data-sp-visited]');
+      const costEl = root.querySelector('[data-sp-cost]');
+      const stepsEl = root.querySelector('[data-sp-steps]');
+      const algoBtns = Array.from(root.querySelectorAll('[data-sp-algo]'));
+      const brushBtns = Array.from(root.querySelectorAll('[data-sp-brush]'));
+      const stepBtn = root.querySelector('[data-sp-step]');
+      const playBtn = root.querySelector('[data-sp-play]');
+      const resetBtn = root.querySelector('[data-sp-reset]');
+
+      if (!svg || cellEls.length !== N || !pathEl || !startEl || !goalEl) return;
+
+      const makeDefaultGrid = () => {
+        const g = new Uint8Array(N);
+        DEFAULT_WALLS.forEach(([c, r]) => (g[r * COLS + c] = 1));
+        DEFAULT_WEIGHTS.forEach(([c, r]) => (g[r * COLS + c] = 2));
+        return g;
+      };
+
+      let grid = makeDefaultGrid();
+      let startIdx = DEFAULT_START;
+      let goalIdx = DEFAULT_GOAL;
+      let algo = 'dijkstra';
+      let brush = 2; // 2 = 4x terrain, 1 = wall
+      let trace = null;
+      let currentStep = 0;
+      let playTimer = null;
+      let dragMode = null; // null | 'paint' | 'start' | 'goal'
+      let paintTarget = 2;
+      let focusedIdx = startIdx;
+
+      const prefersReducedMotion = () =>
+        window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const stopPlay = () => {
+        if (playTimer !== null) {
+          clearTimeout(playTimer);
+          playTimer = null;
+        }
+        if (playBtn) playBtn.textContent = 'Play';
+      };
+
+      const runSearch = () => {
+        const parent = new Int16Array(N).fill(-1);
+        const settledOrder = [];
+        const frontierSnapshots = [];
+        const inFrontier = new Set();
+        const settled = new Uint8Array(N);
+        let found = false;
+
+        if (algo === 'bfs') {
+          const seen = new Uint8Array(N);
+          const queue = [startIdx];
+          seen[startIdx] = 1;
+          inFrontier.add(startIdx);
+          for (let head = 0; head < queue.length; head++) {
+            const u = queue[head];
+            inFrontier.delete(u);
+            settled[u] = 1;
+            settledOrder.push(u);
+            if (u === goalIdx) {
+              found = true;
+              frontierSnapshots.push([]);
+              break;
+            }
+            const uc = u % COLS;
+            const ur = Math.floor(u / COLS);
+            for (const [dc, dr] of DIRS) {
+              const nc = uc + dc;
+              const nr = ur + dr;
+              if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+              const v = nr * COLS + nc;
+              if (grid[v] === 1 || seen[v]) continue;
+              seen[v] = 1;
+              parent[v] = u;
+              queue.push(v);
+              inFrontier.add(v);
+            }
+            frontierSnapshots.push(Array.from(inFrontier));
+          }
+        } else {
+          const dist = new Float64Array(N).fill(Infinity);
+          const heap = new MinHeap();
+          let seq = 0;
+          dist[startIdx] = 0;
+          heap.push([0, seq++, startIdx]);
+          inFrontier.add(startIdx);
+
+          while (heap.size > 0) {
+            const top = heap.pop();
+            if (!top) break;
+            const [d, , u] = top;
+            if (settled[u]) continue;
+            settled[u] = 1;
+            inFrontier.delete(u);
+            settledOrder.push(u);
+            if (u === goalIdx) {
+              found = true;
+              frontierSnapshots.push([]);
+              break;
+            }
+            const uc = u % COLS;
+            const ur = Math.floor(u / COLS);
+            for (const [dc, dr] of DIRS) {
+              const nc = uc + dc;
+              const nr = ur + dr;
+              if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) continue;
+              const v = nr * COLS + nc;
+              if (grid[v] === 1 || settled[v]) continue;
+              const nd = d + (grid[v] === 2 ? 4 : 1);
+              if (nd < dist[v]) {
+                dist[v] = nd;
+                parent[v] = u;
+                heap.push([nd, seq++, v]);
+                inFrontier.add(v);
+              }
+            }
+            frontierSnapshots.push(Array.from(inFrontier));
+          }
+        }
+
+        const path = [];
+        if (found) {
+          for (let cur = goalIdx; cur !== -1; cur = parent[cur]) {
+            path.push(cur);
+          }
+          path.reverse();
+        }
+
+        const cost = found
+          ? path.slice(1).reduce((sum, idx) => sum + (grid[idx] === 2 ? 4 : 1), 0)
+          : null;
+
+        return {
+          settledOrder,
+          frontierSnapshots,
+          path,
+          found,
+          cost,
+          steps: found ? Math.max(0, path.length - 1) : null,
+        };
+      };
+
+      const render = () => {
+        if (!trace) return;
+        const total = trace.settledOrder.length;
+        const clamped = Math.max(0, Math.min(currentStep, total));
+        const isComplete = clamped === total;
+
+        const settledSet = new Set();
+        for (let i = 0; i < clamped; i++) {
+          settledSet.add(trace.settledOrder[i]);
+        }
+        const frontierSet =
+          !isComplete && clamped > 0 ? new Set(trace.frontierSnapshots[clamped - 1] || []) : new Set();
+        const pathSet = isComplete && trace.found ? new Set(trace.path) : new Set();
+
+        for (let i = 0; i < N; i++) {
+          const el = cellEls[i];
+          const type = grid[i];
+          el.classList.toggle('sp-open', type === 0);
+          el.classList.toggle('sp-wall', type === 1);
+          el.classList.toggle('sp-weight', type === 2);
+          el.classList.toggle('is-settled', settledSet.has(i));
+          el.classList.toggle('is-frontier', frontierSet.has(i));
+          el.classList.toggle('is-path', pathSet.has(i));
+          el.setAttribute('tabindex', i === focusedIdx ? '0' : '-1');
+          const roleLabel =
+            i === startIdx ? 'start' : i === goalIdx ? 'goal' : type === 1 ? 'wall' : type === 2 ? '4x terrain' : 'open';
+          el.setAttribute('aria-label', `Column ${(i % COLS) + 1}, row ${Math.floor(i / COLS) + 1}, ${roleLabel}`);
+        }
+
+        const sx = (startIdx % COLS) * CELL + CELL / 2;
+        const sy = Math.floor(startIdx / COLS) * CELL + CELL / 2;
+        startEl.setAttribute('transform', `translate(${sx}, ${sy})`);
+
+        const gx = (goalIdx % COLS) * CELL + CELL / 2;
+        const gy = Math.floor(goalIdx / COLS) * CELL + CELL / 2;
+        goalEl.setAttribute('transform', `translate(${gx}, ${gy})`);
+
+        if (isComplete && trace.found && trace.path.length > 1) {
+          const pts = trace.path
+            .map((idx) => `${(idx % COLS) * CELL + CELL / 2},${Math.floor(idx / COLS) * CELL + CELL / 2}`)
+            .join(' ');
+          pathEl.setAttribute('points', pts);
+        } else {
+          pathEl.setAttribute('points', '');
+        }
+
+        if (visitedEl) visitedEl.textContent = String(clamped);
+        if (costEl) {
+          if (!isComplete) costEl.textContent = '…';
+          else costEl.textContent = trace.found ? String(trace.cost) : 'Unreachable';
+        }
+        if (stepsEl) {
+          if (!isComplete) stepsEl.textContent = '…';
+          else stepsEl.textContent = trace.found ? String(trace.steps) : '—';
+        }
+      };
+
+      const recomputeAndRender = (jumpToEnd = true) => {
+        stopPlay();
+        trace = runSearch();
+        currentStep = jumpToEnd ? trace.settledOrder.length : 0;
+        render();
+      };
+
+      const cellFromEvent = (e) => {
+        const rect = svg.getBoundingClientRect();
+        if (!rect.width || !rect.height) return -1;
+        const col = Math.floor(((e.clientX - rect.left) / rect.width) * COLS);
+        const row = Math.floor(((e.clientY - rect.top) / rect.height) * ROWS);
+        if (col < 0 || col >= COLS || row < 0 || row >= ROWS) return -1;
+        return row * COLS + col;
+      };
+
+      const applyCellInteraction = (idx) => {
+        if (idx < 0 || idx >= N) return;
+        if (dragMode === 'start') {
+          if (idx !== goalIdx && grid[idx] !== 1 && idx !== startIdx) {
+            startIdx = idx;
+            focusedIdx = idx;
+            recomputeAndRender(true);
+          }
+        } else if (dragMode === 'goal') {
+          if (idx !== startIdx && grid[idx] !== 1 && idx !== goalIdx) {
+            goalIdx = idx;
+            focusedIdx = idx;
+            recomputeAndRender(true);
+          }
+        } else if (dragMode === 'paint') {
+          if (idx === startIdx || idx === goalIdx) return;
+          if (grid[idx] !== paintTarget) {
+            grid[idx] = paintTarget;
+            recomputeAndRender(true);
+          }
+        }
+      };
+
+      svg.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        const idx = cellFromEvent(e);
+        if (idx === -1) return;
+        e.preventDefault();
+        try {
+          svg.setPointerCapture(e.pointerId);
+        } catch {}
+        focusedIdx = idx;
+        if (idx === startIdx) {
+          dragMode = 'start';
+        } else if (idx === goalIdx) {
+          dragMode = 'goal';
+        } else {
+          dragMode = 'paint';
+          paintTarget = grid[idx] === brush ? 0 : brush;
+          applyCellInteraction(idx);
+        }
+      });
+
+      svg.addEventListener('pointermove', (e) => {
+        if (!dragMode) return;
+        const idx = cellFromEvent(e);
+        applyCellInteraction(idx);
+      });
+
+      const endDrag = () => {
+        dragMode = null;
+      };
+      svg.addEventListener('pointerup', endDrag);
+      svg.addEventListener('pointercancel', endDrag);
+
+      // Keyboard navigation (roving tabindex + Space/Enter toggle)
+      svg.addEventListener('keydown', (e) => {
+        const col = focusedIdx % COLS;
+        const row = Math.floor(focusedIdx / COLS);
+        let next = -1;
+        if (e.key === 'ArrowRight') next = row * COLS + Math.min(COLS - 1, col + 1);
+        else if (e.key === 'ArrowLeft') next = row * COLS + Math.max(0, col - 1);
+        else if (e.key === 'ArrowDown') next = Math.min(ROWS - 1, row + 1) * COLS + col;
+        else if (e.key === 'ArrowUp') next = Math.max(0, row - 1) * COLS + col;
+        else if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          if (focusedIdx !== startIdx && focusedIdx !== goalIdx) {
+            grid[focusedIdx] = grid[focusedIdx] === brush ? 0 : brush;
+            recomputeAndRender(true);
+            cellEls[focusedIdx]?.focus();
+          }
+          return;
+        }
+        if (next !== -1 && next !== focusedIdx) {
+          e.preventDefault();
+          focusedIdx = next;
+          render();
+          cellEls[focusedIdx]?.focus();
+        }
+      });
+
+      algoBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const nextAlgo = btn.getAttribute('data-sp-algo');
+          if (!nextAlgo || nextAlgo === algo) return;
+          algo = nextAlgo;
+          algoBtns.forEach((b) => {
+            const active = b === btn;
+            b.dataset.active = String(active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+          recomputeAndRender(true);
+        });
+      });
+
+      brushBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.getAttribute('data-sp-brush'));
+          if (val !== 1 && val !== 2) return;
+          brush = val;
+          brushBtns.forEach((b) => {
+            const active = b === btn;
+            b.dataset.active = String(active);
+            b.setAttribute('aria-pressed', String(active));
+          });
+        });
+      });
+
+      stepBtn?.addEventListener('click', () => {
+        stopPlay();
+        if (!trace) trace = runSearch();
+        if (currentStep >= trace.settledOrder.length) {
+          currentStep = 1;
+        } else {
+          currentStep += 1;
+        }
+        render();
+      });
+
+      playBtn?.addEventListener('click', () => {
+        if (playTimer !== null) {
+          stopPlay();
+          return;
+        }
+        if (!trace) trace = runSearch();
+        if (prefersReducedMotion()) {
+          currentStep = trace.settledOrder.length;
+          render();
+          return;
+        }
+        if (currentStep >= trace.settledOrder.length) {
+          currentStep = 0;
+        }
+        playBtn.textContent = 'Pause';
+        const tick = () => {
+          if (!trace || currentStep >= trace.settledOrder.length) {
+            stopPlay();
+            return;
+          }
+          currentStep += 1;
+          render();
+          if (currentStep < trace.settledOrder.length) {
+            playTimer = setTimeout(tick, 28);
+          } else {
+            stopPlay();
+          }
+        };
+        tick();
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        grid = makeDefaultGrid();
+        startIdx = DEFAULT_START;
+        goalIdx = DEFAULT_GOAL;
+        focusedIdx = DEFAULT_START;
+        recomputeAndRender(true);
+      });
+
+      // Initialize live trace matching SSR initial state (zero repaint flash)
+      trace = runSearch();
+      currentStep = trace.settledOrder.length;
+    });
+  })();
+</script>

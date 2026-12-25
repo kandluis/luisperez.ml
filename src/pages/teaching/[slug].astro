@@ -1,6 +1,7 @@
 ---
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ShortestPathDemo from '../../components/demos/ShortestPathDemo.astro';
 import { getSortedTeaching, teachingMarkdownUrl, teachingUrl } from '../../lib/content';
 import { generateCourseMarkdown } from '../../lib/generators';
 import { buildCourseJsonLd } from '../../lib/structured-data';
@@ -21,6 +22,7 @@ const canonicalPath = teachingUrl(data.slug);
 const mdPath = teachingMarkdownUrl(data.slug);
 const markdownContent = generateCourseMarkdown(course);
 const jsonLd = buildCourseJsonLd(course);
+const isComp285 = data.slug === 'comp285-algorithms';
 ---
 
 <BaseLayout
@@ -80,7 +82,7 @@ const jsonLd = buildCourseJsonLd(course);
         )}
         {data.legacyCourseUrl && (
           <a href={data.legacyCourseUrl} target="_blank" rel="noopener noreferrer" class="subtle-link">
-            GitHub mirror ↗
+            Course GitHub repo ↗
           </a>
         )}
         {data.piazzaUrl && (
@@ -117,6 +119,19 @@ const jsonLd = buildCourseJsonLd(course);
         </div>
       )}
     </dl>
+
+    <!-- Interactive Shortest-Path Explainer -->
+    {isComp285 && (
+      <section id="demo" aria-labelledby="demo-heading" class="scroll-mt-8 pb-8 border-b border-[var(--border-subtle)] space-y-3.5">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 id="demo-heading" class="font-display text-[1.3rem] font-medium tracking-[-0.015em] leading-[1.25] text-[var(--ink)]">
+            Shortest paths: Dijkstra vs. BFS
+          </h2>
+          <span class="text-[0.82rem] text-[var(--ink-muted)]">COMP285 graph search</span>
+        </div>
+        <ShortestPathDemo />
+      </section>
+    )}
 
     <!-- Syllabus Body -->
     <div class="prose-human text-[1.03125rem]">

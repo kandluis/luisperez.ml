@@ -13,6 +13,12 @@ const detailHref = publicationUrl(data.slug);
 const mdHref = publicationMarkdownUrl(data.slug);
 const isPeerReviewed = data.venueType === 'conference' || data.venueType === 'journal';
 const showYear = !data.venue.includes(String(year));
+const interactiveSlugs = new Set([
+  '2021-10-26-eta-prediction',
+  '2019-09-09-procella',
+  '2017-12-13-effectiveness-of-data-augmentation',
+]);
+const hasInteractiveNote = interactiveSlugs.has(data.slug);
 ---
 
 <article
@@ -68,6 +74,11 @@ const showYear = !data.venue.includes(String(year));
     <a href={detailHref} class="prose-link font-medium">
       Abstract &amp; BibTeX
     </a>
+    {hasInteractiveNote && (
+      <a href={`${detailHref}#demo`} class="subtle-link">
+        Interactive note
+      </a>
+    )}
     {data.paperUrl && (
       <a href={data.paperUrl} target="_blank" rel="noopener noreferrer" class="subtle-link">
         Paper ↗

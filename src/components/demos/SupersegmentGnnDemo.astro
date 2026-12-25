@@ -1,0 +1,608 @@
+---
+export interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+
+interface NodeSpec {
+  id: string;
+  label: string;
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  lengthM: number;
+  freeSpeedMps: number;
+  onRoute: boolean;
+}
+
+interface EdgeSpec {
+  from: number;
+  to: number;
+  weight: number;
+  extendedOnly: boolean;
+}
+
+// 8 primary route segments (A -> B) + 5 off-route feeder segments (Section 4.1.4 Extended Supersegments)
+const nodes: NodeSpec[] = [
+  { id: 's0', label: 'Route segment 1 (arterial entry)', x1: 44, y1: 132, x2: 112, y2: 132, lengthM: 420, freeSpeedMps: 14, onRoute: true },
+  { id: 's1', label: 'Route segment 2 (approach)', x1: 112, y1: 132, x2: 182, y2: 120, lengthM: 480, freeSpeedMps: 16, onRoute: true },
+  { id: 's2', label: 'Route segment 3 (west merge)', x1: 182, y1: 120, x2: 254, y2: 104, lengthM: 560, freeSpeedMps: 20, onRoute: true },
+  { id: 's3', label: 'Route segment 4 (interchange)', x1: 254, y1: 104, x2: 328, y2: 102, lengthM: 640, freeSpeedMps: 24, onRoute: true },
+  { id: 's4', label: 'Route segment 5 (mainline merge)', x1: 328, y1: 102, x2: 402, y2: 108, lengthM: 640, freeSpeedMps: 24, onRoute: true },
+  { id: 's5', label: 'Route segment 6 (east merge)', x1: 402, y1: 108, x2: 474, y2: 118, lengthM: 540, freeSpeedMps: 20, onRoute: true },
+  { id: 's6', label: 'Route segment 7 (exit approach)', x1: 474, y1: 118, x2: 538, y2: 126, lengthM: 440, freeSpeedMps: 15, onRoute: true },
+  { id: 's7', label: 'Route segment 8 (destination arterial)', x1: 538, y1: 126, x2: 598, y2: 126, lengthM: 360, freeSpeedMps: 12, onRoute: true },
+  // Off-route feeders & ramps
+  { id: 'f0', label: 'Off-route north cross-street', x1: 156, y1: 40, x2: 182, y2: 120, lengthM: 320, freeSpeedMps: 13, onRoute: false },
+  { id: 'f1', label: 'Off-route north on-ramp', x1: 222, y1: 36, x2: 254, y2: 104, lengthM: 380, freeSpeedMps: 16, onRoute: false },
+  { id: 'f2', label: 'Off-route south arterial', x1: 302, y1: 184, x2: 328, y2: 102, lengthM: 350, freeSpeedMps: 14, onRoute: false },
+  { id: 'f3', label: 'Off-route eastbound feeder', x1: 384, y1: 36, x2: 402, y2: 108, lengthM: 340, freeSpeedMps: 15, onRoute: false },
+  { id: 'f4', label: 'Off-route south exit connector', x1: 474, y1: 118, x2: 506, y2: 184, lengthM: 360, freeSpeedMps: 14, onRoute: false },
+];
+
+const edges: EdgeSpec[] = [
+  // Primary supersegment edges: stronger upstream queue spillback (s_{i+1} -> s_i), lighter downstream coupling
+  ...[0, 1, 2, 3, 4, 5, 6].flatMap((i) => [
+    { from: i + 1, to: i, weight: 0.62, extendedOnly: false },
+    { from: i, to: i + 1, weight: 0.24, extendedOnly: false },
+  ]),
+  // Extended off-route feeder edges (Section 4.1.4)
+  { from: 8, to: 1, weight: 0.48, extendedOnly: true },
+  { from: 8, to: 2, weight: 0.44, extendedOnly: true },
+  { from: 9, to: 2, weight: 0.56, extendedOnly: true },
+  { from: 9, to: 3, weight: 0.62, extendedOnly: true },
+  { from: 10, to: 3, weight: 0.54, extendedOnly: true },
+  { from: 10, to: 4, weight: 0.48, extendedOnly: true },
+  { from: 11, to: 4, weight: 0.52, extendedOnly: true },
+  { from: 11, to: 5, weight: 0.48, extendedOnly: true },
+  { from: 12, to: 5, weight: 0.62, extendedOnly: true },
+  { from: 12, to: 4, weight: 0.34, extendedOnly: true },
+];
+
+// Initial SSR state: realistic merge slowdown on mainline segment 5 (index 4), 2-hop GNN active
+const initialObs = nodes.map((_, idx) => (idx === 4 ? 2 : 0));
+const initialHops = 2;
+const initialExtended = true;
+
+function obsToLoad(level: number): number {
+  if (level === 2) return 1.0;
+  if (level === 1) return 0.55;
+  return 0.0;
+}
+
+function runMessagePassing(obs: number[], hops: number, extended: boolean): number[] {
+  const h0 = obs.map(obsToLoad);
+  let h = [...h0];
+  for (let step = 0; step < hops; step++) {
+    const incomingMax = new Array(nodes.length).fill(0);
+    const incomingSum = new Array(nodes.length).fill(0);
+    for (const edge of edges) {
+      if (edge.extendedOnly && !extended) continue;
+      const srcLoad = h[edge.from];
+      if (srcLoad <= 0) continue;
+      const msg = edge.weight * srcLoad * (1 - 0.14 * h[edge.to]);
+      if (msg > incomingMax[edge.to]) incomingMax[edge.to] = msg;
+      incomingSum[edge.to] += msg;
+    }
+    h = h.map((prev, i) => {
+      const agg = 0.65 * incomingMax[i] + 0.35 * Math.tanh(incomingSum[i]);
+      return Math.min(1.25, Math.max(prev, h0[i] + 0.85 * agg));
+    });
+  }
+  return h;
+}
+
+function computeRouteEtaSec(loads: number[]): number {
+  let total = 0;
+  for (let i = 0; i < 8; i++) {
+    const tFree = nodes[i].lengthM / nodes[i].freeSpeedMps;
+    total += tFree * (1 + 2.4 * Math.pow(loads[i], 1.6));
+  }
+  return Math.round(total);
+}
+
+function formatDuration(sec: number): string {
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m}m ${String(s).padStart(2, '0')}s`;
+}
+
+function segmentColor(load: number, onRoute: boolean): string {
+  if (load >= 0.62) return 'var(--rust)';
+  if (load >= 0.14) return 'var(--amber)';
+  return onRoute ? 'var(--accent)' : 'var(--border-strong)';
+}
+
+const initFreeEta = computeRouteEtaSec(nodes.map(() => 0));
+const initLocalEta = computeRouteEtaSec(runMessagePassing(initialObs, 0, initialExtended));
+const initGnnLoads = runMessagePassing(initialObs, initialHops, initialExtended);
+const initGnnEta = computeRouteEtaSec(initGnnLoads);
+const initDelta = initGnnEta - initLocalEta;
+
+const waypoints = [
+  { x: 44, y: 132 },
+  { x: 112, y: 132 },
+  { x: 182, y: 120 },
+  { x: 254, y: 104 },
+  { x: 328, y: 102 },
+  { x: 402, y: 108 },
+  { x: 474, y: 118 },
+  { x: 538, y: 126 },
+  { x: 598, y: 126 },
+];
+
+const graphConfig = JSON.stringify({
+  nodes,
+  edges,
+  initialObs,
+  compact,
+});
+---
+
+<figure
+  class="space-y-3"
+  data-gnn-demo
+  data-config={graphConfig}
+>
+  <div class="rounded-[12px] border border-[var(--border)] bg-[var(--surface)]/55 dark:bg-[var(--surface)]/80 p-4 sm:p-5 space-y-3.5">
+    <!-- Calm control strip -->
+    <div
+      class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 text-[0.83rem]"
+      data-no-print
+    >
+      <div
+        class="inline-flex items-center rounded-full bg-[var(--canvas)] border border-[var(--border)] p-0.5"
+        role="group"
+        aria-label="Message-passing hops"
+      >
+        {[0, 1, 2].map((h) => (
+          <button
+            type="button"
+            data-gnn-hop={String(h)}
+            data-active={String(h === initialHops)}
+            aria-pressed={h === initialHops ? 'true' : 'false'}
+            class="px-2.5 py-1 rounded-full text-[0.8rem] transition-colors cursor-pointer text-[var(--ink-muted)] hover:text-[var(--ink)] data-[active=true]:bg-[var(--ink)] data-[active=true]:text-[var(--canvas)] data-[active=true]:font-medium"
+          >
+            {h === 0 ? '0 hops' : h === 1 ? '1 hop' : '2 hops'}
+          </button>
+        ))}
+      </div>
+
+      <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+        {!compact && (
+          <>
+            <label class="inline-flex items-center gap-1.5 text-[0.82rem] text-[var(--ink-secondary)] cursor-pointer select-none">
+              <input
+                type="checkbox"
+                checked
+                data-gnn-extended
+                class="accent-[var(--accent)] rounded cursor-pointer"
+              />
+              <span>Off-route feeders</span>
+            </label>
+            <button
+              type="button"
+              data-gnn-preset="ramp"
+              class="quiet-link text-[0.82rem] hover:underline cursor-pointer"
+            >
+              Ramp spillover
+            </button>
+            <button
+              type="button"
+              data-gnn-preset="merge"
+              class="quiet-link text-[0.82rem] hover:underline cursor-pointer"
+            >
+              Merge jam
+            </button>
+          </>
+        )}
+        <button
+          type="button"
+          data-gnn-reset
+          class="quiet-link text-[0.82rem] hover:underline cursor-pointer"
+        >
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Road Supersegment Graph SVG -->
+    <div class="overflow-hidden">
+      <svg
+        viewBox="0 0 640 214"
+        class="w-full h-auto block select-none"
+        role="img"
+        aria-label="Interactive road supersegment graph comparing independent segment timing with 1-hop and 2-hop graph neural network message passing"
+      >
+        <!-- Quiet cartographic street context (non-interactive) -->
+        <g stroke="var(--border)" stroke-width="1" opacity="0.55" fill="none">
+          <path d="M18 76 L622 76" />
+          <path d="M18 164 L622 164" />
+          <path d="M96 18 L126 196" />
+          <path d="M558 24 L530 194" />
+        </g>
+
+        <!-- Off-route feeder segments (indices 8..12) -->
+        <g data-gnn-feeders>
+          {nodes.slice(8).map((n, offset) => {
+            const idx = 8 + offset;
+            const mx = (n.x1 + n.x2) / 2;
+            const my = (n.y1 + n.y2) / 2;
+            const load = initGnnLoads[idx];
+            return (
+              <g data-gnn-seg-group={String(idx)}>
+                <line
+                  x1={n.x1}
+                  y1={n.y1}
+                  x2={n.x2}
+                  y2={n.y2}
+                  stroke={segmentColor(load, false)}
+                  stroke-width="4"
+                  stroke-linecap="round"
+                  stroke-dasharray={load < 0.14 ? '5 4' : undefined}
+                  opacity={load < 0.14 ? '0.85' : '1'}
+                  data-gnn-stroke={String(idx)}
+                />
+                <circle
+                  cx={mx}
+                  cy={my}
+                  r="4.5"
+                  fill="var(--canvas)"
+                  stroke="var(--rust)"
+                  stroke-width="2"
+                  class="hidden"
+                  data-gnn-pin={String(idx)}
+                />
+                <line
+                  x1={n.x1}
+                  y1={n.y1}
+                  x2={n.x2}
+                  y2={n.y2}
+                  stroke="transparent"
+                  stroke-width="22"
+                  stroke-linecap="round"
+                  class="cursor-pointer focus:outline-none focus-visible:stroke-[var(--accent)] focus-visible:stroke-opacity-20"
+                  role="button"
+                  tabindex="0"
+                  aria-label={`${n.label}: clear. Click to add slowdown.`}
+                  data-gnn-hit={String(idx)}
+                />
+              </g>
+            );
+          })}
+        </g>
+
+        <!-- Primary supersegment route A -> B (indices 0..7) -->
+        <g>
+          {nodes.slice(0, 8).map((n, idx) => {
+            const mx = (n.x1 + n.x2) / 2;
+            const my = (n.y1 + n.y2) / 2;
+            const load = initGnnLoads[idx];
+            const isPinned = initialObs[idx] > 0;
+            return (
+              <g data-gnn-seg-group={String(idx)}>
+                {/* Soft road casing */}
+                <line
+                  x1={n.x1}
+                  y1={n.y1}
+                  x2={n.x2}
+                  y2={n.y2}
+                  stroke="var(--canvas)"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                />
+                {/* Traffic-colored route segment */}
+                <line
+                  x1={n.x1}
+                  y1={n.y1}
+                  x2={n.x2}
+                  y2={n.y2}
+                  stroke={segmentColor(load, true)}
+                  stroke-width="5.5"
+                  stroke-linecap="round"
+                  data-gnn-stroke={String(idx)}
+                />
+                {/* Pin ring on user-slowed segment */}
+                <circle
+                  cx={mx}
+                  cy={my}
+                  r="5"
+                  fill="var(--canvas)"
+                  stroke={initialObs[idx] === 2 ? 'var(--rust)' : 'var(--amber)'}
+                  stroke-width="2"
+                  class:list={[!isPinned && 'hidden']}
+                  data-gnn-pin={String(idx)}
+                />
+                {/* Generous invisible hit area */}
+                <line
+                  x1={n.x1}
+                  y1={n.y1}
+                  x2={n.x2}
+                  y2={n.y2}
+                  stroke="transparent"
+                  stroke-width="24"
+                  stroke-linecap="round"
+                  class="cursor-pointer focus:outline-none focus-visible:stroke-[var(--accent)] focus-visible:stroke-opacity-20"
+                  role="button"
+                  tabindex="0"
+                  aria-label={`${n.label}: ${initialObs[idx] === 2 ? 'congested' : 'clear'}. Click to cycle traffic.`}
+                  data-gnn-hit={String(idx)}
+                />
+              </g>
+            );
+          })}
+        </g>
+
+        <!-- Clean junction nodes along the supersegment -->
+        <g pointer-events="none">
+          {waypoints.slice(1, -1).map((pt) => (
+            <circle cx={pt.x} cy={pt.y} r="3" fill="var(--canvas)" stroke="var(--ink-muted)" stroke-width="1.25" />
+          ))}
+
+          <!-- Origin A and Destination B markers -->
+          <circle cx="44" cy="132" r="10" fill="var(--ink)" />
+          <text x="44" y="136" text-anchor="middle" font-family="var(--font-sans)" font-size="11" font-weight="600" fill="var(--canvas)">A</text>
+
+          <circle cx="598" cy="126" r="10" fill="var(--ink)" />
+          <text x="598" y="130" text-anchor="middle" font-family="var(--font-sans)" font-size="11" font-weight="600" fill="var(--canvas)">B</text>
+
+          <!-- Subtle geographic labels -->
+          <text x="218" y="27" text-anchor="middle" font-family="var(--font-sans)" font-size="10.5" fill="var(--ink-muted)">On-ramp</text>
+          <text x="514" y="198" text-anchor="middle" font-family="var(--font-sans)" font-size="10.5" fill="var(--ink-muted)">Exit ramp</text>
+          <text
+            x="320"
+            y="72"
+            text-anchor="middle"
+            font-family="var(--font-sans)"
+            font-size="10.5"
+            fill="var(--ink-muted)"
+            paint-order="stroke"
+            stroke="var(--surface)"
+            stroke-width="5"
+            stroke-linejoin="round"
+            data-gnn-hint
+          >
+            Click any road segment to slow it down
+          </text>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Crisp tabular-nums ETA readout + minimal legend -->
+    <div class="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-baseline justify-between gap-x-5 gap-y-2 text-[0.84rem]">
+      <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 tabular-nums">
+        <span class="text-[var(--ink-muted)]">
+          Free-flow <strong class="font-medium text-[var(--ink-secondary)]" data-gnn-free>{formatDuration(initFreeEta)}</strong>
+        </span>
+        <span class="text-[var(--ink-muted)]">
+          Local (0 hops) <strong class="font-medium text-[var(--ink)]" data-gnn-local>{formatDuration(initLocalEta)}</strong>
+        </span>
+        <span class="text-[var(--ink-muted)]">
+          <span data-gnn-mode-label>GNN (2 hops)</span>{' '}
+          <strong class="font-semibold text-[var(--ink)]" data-gnn-eta>{formatDuration(initGnnEta)}</strong>
+          <span class="ml-1 text-[0.8rem] text-[var(--amber)]" data-gnn-delta>
+            {initDelta > 0 ? `(+${initDelta}s spillover)` : ''}
+          </span>
+        </span>
+      </div>
+
+      <div class="flex items-center gap-3.5 text-[0.78rem] text-[var(--ink-muted)]">
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[var(--accent)]" aria-hidden="true"></span>
+          Clear
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[var(--amber)]" aria-hidden="true"></span>
+          Slow
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-[var(--rust)]" aria-hidden="true"></span>
+          Congested
+        </span>
+      </div>
+    </div>
+  </div>
+
+  {!compact && (
+    <figcaption class="text-[0.84rem] text-[var(--ink-muted)] leading-relaxed">
+      Interactive illustration of supersegment message passing (Figure 2 &amp; Section 4.1.4): each road segment is a graph node, and iterative neighbor updates propagate congestion upstream along the route and from off-route ramps before vehicles reach the bottleneck.
+    </figcaption>
+  )}
+</figure>
+
+<script is:inline>
+  (() => {
+    const roots = document.querySelectorAll('[data-gnn-demo]');
+    roots.forEach((root) => {
+      if (root.getAttribute('data-gnn-ready') === 'true') return;
+      root.setAttribute('data-gnn-ready', 'true');
+
+      const raw = root.getAttribute('data-config');
+      if (!raw) return;
+      const cfg = JSON.parse(raw);
+
+      const obs = [...cfg.initialObs];
+      let hops = 2;
+      let extended = true;
+
+      const hopBtns = Array.from(root.querySelectorAll('[data-gnn-hop]'));
+      const extendedInput = root.querySelector('[data-gnn-extended]');
+      const resetBtn = root.querySelector('[data-gnn-reset]');
+      const presetBtns = Array.from(root.querySelectorAll('[data-gnn-preset]'));
+      const feedersGroup = root.querySelector('[data-gnn-feeders]');
+      const localEl = root.querySelector('[data-gnn-local]');
+      const etaEl = root.querySelector('[data-gnn-eta]');
+      const deltaEl = root.querySelector('[data-gnn-delta]');
+      const modeLabelEl = root.querySelector('[data-gnn-mode-label]');
+      const hintEl = root.querySelector('[data-gnn-hint]');
+
+      const obsToLoad = (lvl) => (lvl === 2 ? 1.0 : lvl === 1 ? 0.55 : 0.0);
+
+      const propagate = (currentObs, numHops, useExtended) => {
+        const h0 = currentObs.map(obsToLoad);
+        let h = [...h0];
+        for (let step = 0; step < numHops; step++) {
+          const maxIn = new Array(cfg.nodes.length).fill(0);
+          const sumIn = new Array(cfg.nodes.length).fill(0);
+          for (const e of cfg.edges) {
+            if (e.extendedOnly && !useExtended) continue;
+            const src = h[e.from];
+            if (src <= 0) continue;
+            const msg = e.weight * src * (1 - 0.14 * h[e.to]);
+            if (msg > maxIn[e.to]) maxIn[e.to] = msg;
+            sumIn[e.to] += msg;
+          }
+          h = h.map((prev, i) => {
+            const agg = 0.65 * maxIn[i] + 0.35 * Math.tanh(sumIn[i]);
+            return Math.min(1.25, Math.max(prev, h0[i] + 0.85 * agg));
+          });
+        }
+        return h;
+      };
+
+      const routeEta = (loads) => {
+        let total = 0;
+        for (let i = 0; i < 8; i++) {
+          const tFree = cfg.nodes[i].lengthM / cfg.nodes[i].freeSpeedMps;
+          total += tFree * (1 + 2.4 * Math.pow(loads[i], 1.6));
+        }
+        return Math.round(total);
+      };
+
+      const fmt = (sec) => {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${m}m ${String(s).padStart(2, '0')}s`;
+      };
+
+      const colorFor = (load, onRoute) => {
+        if (load >= 0.62) return 'var(--rust)';
+        if (load >= 0.14) return 'var(--amber)';
+        return onRoute ? 'var(--accent)' : 'var(--border-strong)';
+      };
+
+      const levelName = (lvl) => (lvl === 2 ? 'congested' : lvl === 1 ? 'slow' : 'clear');
+
+      const render = () => {
+        const localLoads = propagate(obs, 0, extended);
+        const gnnLoads = propagate(obs, hops, extended);
+        const localEta = routeEta(localLoads);
+        const gnnEta = routeEta(gnnLoads);
+        const delta = gnnEta - localEta;
+
+        if (feedersGroup) {
+          feedersGroup.setAttribute('opacity', extended ? '1' : '0.28');
+        }
+
+        cfg.nodes.forEach((n, idx) => {
+          const stroke = root.querySelector(`[data-gnn-stroke="${idx}"]`);
+          const pin = root.querySelector(`[data-gnn-pin="${idx}"]`);
+          const hit = root.querySelector(`[data-gnn-hit="${idx}"]`);
+          const load = gnnLoads[idx];
+          if (stroke) {
+            stroke.setAttribute('stroke', colorFor(load, n.onRoute));
+            if (!n.onRoute) {
+              if (load < 0.14) {
+                stroke.setAttribute('stroke-dasharray', '5 4');
+                stroke.setAttribute('opacity', '0.85');
+              } else {
+                stroke.removeAttribute('stroke-dasharray');
+                stroke.setAttribute('opacity', '1');
+              }
+            }
+          }
+          if (pin) {
+            if (obs[idx] > 0) {
+              pin.classList.remove('hidden');
+              pin.setAttribute('stroke', obs[idx] === 2 ? 'var(--rust)' : 'var(--amber)');
+            } else {
+              pin.classList.add('hidden');
+            }
+          }
+          if (hit) {
+            hit.setAttribute('aria-label', `${n.label}: ${levelName(obs[idx])}. Click to cycle traffic.`);
+          }
+        });
+
+        hopBtns.forEach((btn) => {
+          const active = Number(btn.getAttribute('data-gnn-hop')) === hops;
+          btn.dataset.active = String(active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+
+        if (localEl) localEl.textContent = fmt(localEta);
+        if (etaEl) etaEl.textContent = fmt(gnnEta);
+        if (modeLabelEl) {
+          modeLabelEl.textContent = hops === 0 ? 'Independent (0 hops)' : `GNN (${hops} ${hops === 1 ? 'hop' : 'hops'})`;
+        }
+        if (deltaEl) {
+          deltaEl.textContent = delta > 0 ? `(+${delta}s spillover)` : '';
+        }
+      };
+
+      const cycleSegment = (idx) => {
+        obs[idx] = (obs[idx] + 1) % 3;
+        if (idx >= 8 && obs[idx] > 0 && !extended) {
+          extended = true;
+          if (extendedInput) extendedInput.checked = true;
+        }
+        if (hintEl) hintEl.setAttribute('opacity', '0');
+        render();
+      };
+
+      root.querySelectorAll('[data-gnn-hit]').forEach((hit) => {
+        const idx = Number(hit.getAttribute('data-gnn-hit'));
+        hit.addEventListener('click', () => cycleSegment(idx));
+        hit.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            cycleSegment(idx);
+          }
+        });
+      });
+
+      hopBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          hops = Number(btn.getAttribute('data-gnn-hop'));
+          render();
+        });
+      });
+
+      extendedInput?.addEventListener('change', () => {
+        extended = Boolean(extendedInput.checked);
+        render();
+      });
+
+      presetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const mode = btn.getAttribute('data-gnn-preset');
+          obs.fill(0);
+          if (mode === 'ramp') {
+            obs[9] = 2; // North on-ramp jam
+            obs[12] = 2; // South exit ramp backup
+            extended = true;
+            if (extendedInput) extendedInput.checked = true;
+            hops = 2;
+          } else if (mode === 'merge') {
+            obs[4] = 2;
+            hops = 2;
+          }
+          if (hintEl) hintEl.setAttribute('opacity', '0');
+          render();
+        });
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        for (let i = 0; i < obs.length; i++) obs[i] = cfg.initialObs[i];
+        hops = 2;
+        extended = true;
+        if (extendedInput) extendedInput.checked = true;
+        render();
+      });
+
+      render();
+    });
+  })();
+</script>

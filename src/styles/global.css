@@ -22,6 +22,10 @@
   --accent-hover: #143666;
   --accent-soft: rgba(30, 77, 140, 0.08);
   --accent-underline: rgba(30, 77, 140, 0.34);
+  --amber: #b45309;
+  --amber-soft: rgba(180, 83, 9, 0.12);
+  --rust: #b91c1c;
+  --rust-soft: rgba(185, 28, 28, 0.12);
 }
 
 html.dark {
@@ -38,6 +42,10 @@ html.dark {
   --accent-hover: #9fc3f2;
   --accent-soft: rgba(122, 170, 232, 0.12);
   --accent-underline: rgba(122, 170, 232, 0.42);
+  --amber: #e5a95c;
+  --amber-soft: rgba(229, 169, 92, 0.16);
+  --rust: #ef7b72;
+  --rust-soft: rgba(239, 123, 114, 0.16);
 }
 
 @layer base {
@@ -213,6 +221,42 @@ html.dark {
     padding-left: 1rem;
     color: var(--ink-secondary);
     margin: 1.25rem 0;
+  }
+
+  .demo-range {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 4px;
+    border-radius: 9999px;
+    background: var(--border);
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+
+  .demo-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: var(--canvas);
+    border: 2px solid var(--accent);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    transition: transform 120ms ease;
+  }
+
+  .demo-range::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+  }
+
+  .demo-range::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    background: var(--canvas);
+    border: 2px solid var(--accent);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    transition: transform 120ms ease;
   }
 }
 

@@ -1,0 +1,487 @@
+---
+export interface Props {}
+
+interface TabletSpec {
+  id: string;
+  minDay: number;
+  maxDay: number;
+  keys: string[];
+  bloomMask: number;
+}
+
+function bloomBits(key: string): [number, number] {
+  let h1 = 2166136261;
+  let h2 = 5381;
+  for (let i = 0; i < key.length; i++) {
+    const c = key.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+    h2 = ((h2 << 5) + h2 + c) >>> 0;
+  }
+  const b1 = h1 % 8;
+  let b2 = h2 % 8;
+  if (b2 === b1) b2 = (b1 + 3) % 8;
+  return [b1, b2];
+}
+
+function computeMask(keys: string[]): number {
+  let mask = 0;
+  for (const key of keys) {
+    const [b1, b2] = bloomBits(key);
+    mask |= (1 << b1) | (1 << b2);
+  }
+  return mask;
+}
+
+const rawTablets: Array<{ id: string; minDay: number; maxDay: number; keys: string[] }> = [
+  { id: 'T01', minDay: 1, maxDay: 3, keys: ['ch_104', 'ch_607'] },
+  { id: 'T02', minDay: 2, maxDay: 5, keys: ['ch_219', 'ch_512'] },
+  { id: 'T03', minDay: 4, maxDay: 7, keys: ['ch_388', 'ch_741'] },
+  { id: 'T04', minDay: 6, maxDay: 9, keys: ['ch_442', 'ch_664'] },
+  { id: 'T05', minDay: 8, maxDay: 11, keys: ['ch_219', 'ch_741'] },
+  { id: 'T06', minDay: 10, maxDay: 13, keys: ['ch_388', 'ch_512'] },
+  { id: 'T07', minDay: 12, maxDay: 15, keys: ['ch_219', 'ch_607'] },
+  { id: 'T08', minDay: 14, maxDay: 17, keys: ['ch_104', 'ch_905'] },
+  { id: 'T09', minDay: 16, maxDay: 19, keys: ['ch_512', 'ch_741'] },
+  { id: 'T10', minDay: 18, maxDay: 21, keys: ['ch_442', 'ch_607'] },
+  { id: 'T11', minDay: 20, maxDay: 23, keys: ['ch_104', 'ch_219'] },
+  { id: 'T12', minDay: 22, maxDay: 25, keys: ['ch_388', 'ch_664'] },
+  { id: 'T13', minDay: 24, maxDay: 27, keys: ['ch_512', 'ch_905'] },
+  { id: 'T14', minDay: 26, maxDay: 29, keys: ['ch_104', 'ch_741'] },
+  { id: 'T15', minDay: 28, maxDay: 31, keys: ['ch_219', 'ch_442'] },
+  { id: 'T16', minDay: 30, maxDay: 32, keys: ['ch_512', 'ch_607'] },
+];
+
+const tablets: TabletSpec[] = rawTablets.map((t) => ({
+  ...t,
+  bloomMask: computeMask(t.keys),
+}));
+
+const channelOptions = ['any', 'ch_388', 'ch_104', 'ch_219', 'ch_512'] as const;
+
+const initStart = 10;
+const initEnd = 18;
+const initChannel = 'ch_388';
+const initUseZone = true;
+const initUseBloom = true;
+
+type TabletStatus = 'match' | 'false-positive' | 'skip-range' | 'skip-bloom';
+
+function evaluateTablet(
+  t: TabletSpec,
+  startDay: number,
+  endDay: number,
+  channel: string,
+  useZone: boolean,
+  useBloom: boolean,
+): TabletStatus {
+  if (useZone && (t.maxDay < startDay || t.minDay > endDay)) {
+    return 'skip-range';
+  }
+  if (channel !== 'any' && useBloom) {
+    const [b1, b2] = bloomBits(channel);
+    const probeMask = (1 << b1) | (1 << b2);
+    if ((t.bloomMask & probeMask) !== probeMask) {
+      return 'skip-bloom';
+    }
+    if (!t.keys.includes(channel)) {
+      return 'false-positive';
+    }
+  }
+  return 'match';
+}
+
+const initProbe = bloomBits(initChannel);
+const initStatuses = tablets.map((t) => evaluateTablet(t, initStart, initEnd, initChannel, initUseZone, initUseBloom));
+const initScanned = initStatuses.filter((s) => s === 'match' || s === 'false-positive').length;
+const initSkippedPct = (((tablets.length - initScanned) / tablets.length) * 100).toFixed(1);
+const initRowsAvoided = (tablets.length - initScanned).toFixed(1);
+
+const statusLabel: Record<TabletStatus, string> = {
+  match: 'Scanned',
+  'false-positive': 'Bloom FP',
+  'skip-range': 'Skipped · range',
+  'skip-bloom': 'Skipped · bloom',
+};
+
+const demoPayload = JSON.stringify({
+  tablets,
+  initStart,
+  initEnd,
+  initChannel,
+});
+---
+
+<figure class="space-y-3" data-procella-demo data-config={demoPayload}>
+  <div class="rounded-[12px] border border-[var(--border)] bg-[var(--surface)]/55 dark:bg-[var(--surface)]/80 p-4 sm:p-5 space-y-4">
+    <!-- Live SQL query predicate -->
+    <div class="rounded-[8px] bg-[var(--canvas)] border border-[var(--border)] px-3.5 py-2.5 font-mono text-[0.79rem] text-[var(--ink-secondary)] leading-relaxed overflow-x-auto">
+      <span>SELECT SUM(views) FROM analytics WHERE day BETWEEN </span>
+      <strong class="text-[var(--ink)] font-semibold tabular-nums" data-pr-q-start>{initStart}</strong>
+      <span> AND </span>
+      <strong class="text-[var(--ink)] font-semibold tabular-nums" data-pr-q-end>{initEnd}</strong>
+      <span data-pr-q-ch-wrap>
+        <span> AND channel_id = '</span><strong class="text-[var(--accent)] font-semibold" data-pr-q-ch>{initChannel}</strong><span>'</span>
+      </span>
+    </div>
+
+    <!-- Calm interactive controls -->
+    <div class="space-y-3" data-no-print>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 text-[0.83rem]">
+        <label class="flex items-center gap-3">
+          <span class="text-[var(--ink-muted)] shrink-0 w-20">Start day</span>
+          <input
+            type="range"
+            min="1"
+            max="32"
+            value={initStart}
+            data-pr-start
+            class="demo-range flex-1"
+          />
+          <span class="tabular-nums font-medium text-[var(--ink)] w-6 text-right" data-pr-start-val>{initStart}</span>
+        </label>
+
+        <label class="flex items-center gap-3">
+          <span class="text-[var(--ink-muted)] shrink-0 w-20">End day</span>
+          <input
+            type="range"
+            min="1"
+            max="32"
+            value={initEnd}
+            data-pr-end
+            class="demo-range flex-1"
+          />
+          <span class="tabular-nums font-medium text-[var(--ink)] w-6 text-right" data-pr-end-val>{initEnd}</span>
+        </label>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5 text-[0.82rem]">
+        <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by channel_id">
+          <span class="text-[var(--ink-muted)] mr-1">channel_id:</span>
+          {channelOptions.map((ch) => (
+            <button
+              type="button"
+              data-pr-channel={ch}
+              data-active={String(ch === initChannel)}
+              aria-pressed={ch === initChannel ? 'true' : 'false'}
+              class:list={[
+                'px-2.5 py-0.5 rounded-full transition-colors cursor-pointer text-[0.78rem] text-[var(--ink-muted)] hover:text-[var(--ink)] hover:bg-[var(--canvas)] data-[active=true]:bg-[var(--ink)] data-[active=true]:text-[var(--canvas)] data-[active=true]:font-medium',
+                ch !== 'any' && 'font-mono',
+              ]}
+            >
+              {ch === 'any' ? 'Any' : ch}
+            </button>
+          ))}
+        </div>
+
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+          <label class="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] cursor-pointer select-none">
+            <input type="checkbox" checked data-pr-zone class="accent-[var(--accent)] cursor-pointer" />
+            <span>Zone maps</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 text-[var(--ink-secondary)] cursor-pointer select-none">
+            <input type="checkbox" checked data-pr-bloom class="accent-[var(--accent)] cursor-pointer" />
+            <span>Bloom filters</span>
+          </label>
+          <button type="button" data-pr-reset class="quiet-link hover:underline cursor-pointer">
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 16 Partitioned Columnar Tablets -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" data-pr-grid>
+      {tablets.map((t, idx) => {
+        const st = initStatuses[idx];
+        const isSkipped = st === 'skip-range' || st === 'skip-bloom';
+        const isFp = st === 'false-positive';
+        return (
+          <div
+            data-pr-tablet={String(idx)}
+            data-status={st}
+            class:list={[
+              'rounded-[8px] border px-2.5 py-2 space-y-1.5 transition-opacity',
+              st === 'match' && 'border-[var(--accent)] bg-[var(--canvas)]',
+              isFp && 'border-[var(--amber)] bg-[var(--amber-soft)]',
+              isSkipped && 'border-[var(--border)] bg-transparent opacity-45 dark:opacity-65',
+            ]}
+          >
+            <div class="flex items-baseline justify-between gap-1">
+              <span class="font-mono text-[0.72rem] font-medium text-[var(--ink)]">{t.id}</span>
+              <span
+                data-pr-status={String(idx)}
+                class:list={[
+                  'text-[0.7rem] leading-none',
+                  st === 'match' && 'text-[var(--accent)] font-medium',
+                  isFp && 'text-[var(--amber)] font-medium',
+                  isSkipped && 'text-[var(--ink-muted)]',
+                ]}
+              >
+                {statusLabel[st]}
+              </span>
+            </div>
+
+            <p class="text-[0.77rem] tabular-nums text-[var(--ink-secondary)]">
+              Days {t.minDay}–{t.maxDay}
+            </p>
+
+            <!-- 8-bit Bloom filter strip -->
+            <div class="flex items-center gap-[3px] pt-0.5" aria-label={`8-bit Bloom filter for ${t.id}`}>
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((bit) => {
+                const set = Boolean(t.bloomMask & (1 << bit));
+                const isProbe = bit === initProbe[0] || bit === initProbe[1];
+                return (
+                  <span
+                    data-pr-bit={`${idx}-${bit}`}
+                    class:list={[
+                      'h-[7px] flex-1 rounded-[2px]',
+                      set
+                        ? isProbe
+                          ? isFp
+                            ? 'bg-[var(--amber)]'
+                            : 'bg-[var(--accent)]'
+                          : 'bg-[var(--ink-muted)]/60'
+                        : isProbe
+                          ? 'border border-[var(--border-strong)] bg-transparent'
+                          : 'bg-[var(--border)]',
+                    ]}
+                  />
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+
+    <!-- Live tabular-nums pruning summary -->
+    <div class="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-baseline justify-between gap-x-5 gap-y-1.5 text-[0.83rem] tabular-nums">
+      <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+        <span class="text-[var(--ink-muted)]">
+          Tablets scanned:{' '}
+          <strong class="font-semibold text-[var(--ink)]" data-pr-scanned>{initScanned} / {tablets.length}</strong>
+        </span>
+        <span class="text-[var(--ink-muted)]">
+          Data skipped:{' '}
+          <strong class="font-semibold text-[var(--accent)]" data-pr-pct>{initSkippedPct}%</strong>
+        </span>
+        <span class="text-[var(--ink-muted)]">
+          Rows avoided:{' '}
+          <strong class="font-medium text-[var(--ink-secondary)]" data-pr-rows>{initRowsAvoided}M / 16.0M</strong>
+        </span>
+      </div>
+
+      <span class="font-mono text-[0.74rem] text-[var(--ink-muted)]" data-pr-probe-note>
+        Bloom probes ({initChannel}): bits #{initProbe[0]}, #{initProbe[1]}
+      </span>
+    </div>
+  </div>
+
+  <figcaption class="text-[0.84rem] text-[var(--ink-muted)] leading-relaxed">
+    Interactive model of Procella’s metadata pruning (Section 3.4 &amp; Table 3): min/max zone maps skip out-of-range tablets, and 2-hash Bloom filters eliminate non-matching tablets without opening columnar files—occasionally triggering a real hash collision (<span class="text-[var(--amber)] font-medium">Bloom FP</span>) that still requires a scan.
+  </figcaption>
+</figure>
+
+<script is:inline>
+  (() => {
+    const roots = document.querySelectorAll('[data-procella-demo]');
+    roots.forEach((root) => {
+      if (root.getAttribute('data-pr-ready') === 'true') return;
+      root.setAttribute('data-pr-ready', 'true');
+
+      const raw = root.getAttribute('data-config');
+      if (!raw) return;
+      const cfg = JSON.parse(raw);
+
+      let startDay = cfg.initStart;
+      let endDay = cfg.initEnd;
+      let channel = cfg.initChannel;
+      let useZone = true;
+      let useBloom = true;
+
+      const startInput = root.querySelector('[data-pr-start]');
+      const endInput = root.querySelector('[data-pr-end]');
+      const startVal = root.querySelector('[data-pr-start-val]');
+      const endVal = root.querySelector('[data-pr-end-val]');
+      const qStart = root.querySelector('[data-pr-q-start]');
+      const qEnd = root.querySelector('[data-pr-q-end]');
+      const qChWrap = root.querySelector('[data-pr-q-ch-wrap]');
+      const qCh = root.querySelector('[data-pr-q-ch]');
+      const channelBtns = Array.from(root.querySelectorAll('[data-pr-channel]'));
+      const zoneInput = root.querySelector('[data-pr-zone]');
+      const bloomInput = root.querySelector('[data-pr-bloom]');
+      const resetBtn = root.querySelector('[data-pr-reset]');
+      const scannedEl = root.querySelector('[data-pr-scanned]');
+      const pctEl = root.querySelector('[data-pr-pct]');
+      const rowsEl = root.querySelector('[data-pr-rows]');
+      const probeNoteEl = root.querySelector('[data-pr-probe-note]');
+
+      const bloomBits = (key) => {
+        let h1 = 2166136261;
+        let h2 = 5381;
+        for (let i = 0; i < key.length; i++) {
+          const c = key.charCodeAt(i);
+          h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+          h2 = ((h2 << 5) + h2 + c) >>> 0;
+        }
+        const b1 = h1 % 8;
+        let b2 = h2 % 8;
+        if (b2 === b1) b2 = (b1 + 3) % 8;
+        return [b1, b2];
+      };
+
+      const labels = {
+        match: 'Scanned',
+        'false-positive': 'Bloom FP',
+        'skip-range': 'Skipped · range',
+        'skip-bloom': 'Skipped · bloom',
+      };
+
+      const render = () => {
+        if (startInput) startInput.value = String(startDay);
+        if (endInput) endInput.value = String(endDay);
+        if (startVal) startVal.textContent = String(startDay);
+        if (endVal) endVal.textContent = String(endDay);
+        if (qStart) qStart.textContent = String(startDay);
+        if (qEnd) qEnd.textContent = String(endDay);
+
+        if (qChWrap && qCh) {
+          if (channel === 'any') {
+            qChWrap.classList.add('hidden');
+          } else {
+            qChWrap.classList.remove('hidden');
+            qCh.textContent = channel;
+          }
+        }
+
+        channelBtns.forEach((btn) => {
+          const active = btn.getAttribute('data-pr-channel') === channel;
+          btn.dataset.active = String(active);
+          btn.setAttribute('aria-pressed', String(active));
+        });
+
+        const probe = channel === 'any' ? null : bloomBits(channel);
+        let scanned = 0;
+
+        cfg.tablets.forEach((t, idx) => {
+          let st = 'match';
+          if (useZone && (t.maxDay < startDay || t.minDay > endDay)) {
+            st = 'skip-range';
+          } else if (probe && useBloom) {
+            const probeMask = (1 << probe[0]) | (1 << probe[1]);
+            if ((t.bloomMask & probeMask) !== probeMask) {
+              st = 'skip-bloom';
+            } else if (!t.keys.includes(channel)) {
+              st = 'false-positive';
+            }
+          }
+
+          if (st === 'match' || st === 'false-positive') scanned++;
+
+          const card = root.querySelector(`[data-pr-tablet="${idx}"]`);
+          const stEl = root.querySelector(`[data-pr-status="${idx}"]`);
+          const isFp = st === 'false-positive';
+
+          if (card) {
+            card.setAttribute('data-status', st);
+            card.className = [
+              'rounded-[8px] border px-2.5 py-2 space-y-1.5 transition-opacity',
+              st === 'match'
+                ? 'border-[var(--accent)] bg-[var(--canvas)]'
+                : isFp
+                  ? 'border-[var(--amber)] bg-[var(--amber-soft)]'
+                  : 'border-[var(--border)] bg-transparent opacity-45 dark:opacity-65',
+            ].join(' ');
+          }
+
+          if (stEl) {
+            stEl.textContent = labels[st];
+            stEl.className = [
+              'text-[0.7rem] leading-none',
+              st === 'match'
+                ? 'text-[var(--accent)] font-medium'
+                : isFp
+                  ? 'text-[var(--amber)] font-medium'
+                  : 'text-[var(--ink-muted)]',
+            ].join(' ');
+          }
+
+          for (let bit = 0; bit < 8; bit++) {
+            const bitEl = root.querySelector(`[data-pr-bit="${idx}-${bit}"]`);
+            if (!bitEl) continue;
+            const set = Boolean(t.bloomMask & (1 << bit));
+            const isProbe = probe && useBloom && (bit === probe[0] || bit === probe[1]);
+            bitEl.className = [
+              'h-[7px] flex-1 rounded-[2px]',
+              set
+                ? isProbe
+                  ? isFp
+                    ? 'bg-[var(--amber)]'
+                    : 'bg-[var(--accent)]'
+                  : 'bg-[var(--ink-muted)]/60'
+                : isProbe
+                  ? 'border border-[var(--border-strong)] bg-transparent'
+                  : 'bg-[var(--border)]',
+            ].join(' ');
+          }
+        });
+
+        const skipped = cfg.tablets.length - scanned;
+        const pct = ((skipped / cfg.tablets.length) * 100).toFixed(1);
+        if (scannedEl) scannedEl.textContent = `${scanned} / ${cfg.tablets.length}`;
+        if (pctEl) pctEl.textContent = `${pct}%`;
+        if (rowsEl) rowsEl.textContent = `${skipped.toFixed(1)}M / 16.0M`;
+        if (probeNoteEl) {
+          probeNoteEl.textContent =
+            probe && useBloom
+              ? `Bloom probes (${channel}): bits #${probe[0]}, #${probe[1]}`
+              : channel === 'any'
+                ? 'No channel_id equality filter'
+                : 'Bloom filters disabled';
+        }
+      };
+
+      startInput?.addEventListener('input', () => {
+        startDay = Number(startInput.value);
+        if (startDay > endDay) endDay = startDay;
+        render();
+      });
+
+      endInput?.addEventListener('input', () => {
+        endDay = Number(endInput.value);
+        if (endDay < startDay) startDay = endDay;
+        render();
+      });
+
+      channelBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          channel = btn.getAttribute('data-pr-channel') || 'any';
+          render();
+        });
+      });
+
+      zoneInput?.addEventListener('change', () => {
+        useZone = Boolean(zoneInput.checked);
+        render();
+      });
+
+      bloomInput?.addEventListener('change', () => {
+        useBloom = Boolean(bloomInput.checked);
+        render();
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        startDay = cfg.initStart;
+        endDay = cfg.initEnd;
+        channel = cfg.initChannel;
+        useZone = true;
+        useBloom = true;
+        if (zoneInput) zoneInput.checked = true;
+        if (bloomInput) bloomInput.checked = true;
+        render();
+      });
+
+      render();
+    });
+  })();
+</script>

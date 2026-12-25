@@ -1,0 +1,685 @@
+---
+export interface Props {}
+
+const benchmarkRows = [
+  { method: 'None (baseline)', goldfish: '85.5%', goldfishBest: false, cats: '70.5%', catsBest: false },
+  { method: 'Traditional (affine)', goldfish: '89.0%', goldfishBest: false, cats: '77.5%', catsBest: true },
+  { method: 'GAN style transfer', goldfish: '86.5%', goldfishBest: false, cats: '72.0%', catsBest: false },
+  { method: 'Neural (no aux. loss)', goldfish: '91.5%', goldfishBest: true, cats: '76.5%', catsBest: false },
+  { method: 'Neural (content loss)', goldfish: '90.0%', goldfishBest: false, cats: '77.0%', catsBest: false },
+  { method: 'Control (no pairing)', goldfish: '84.0%', goldfishBest: false, cats: '71.0%', catsBest: false },
+] as const;
+---
+
+<figure
+  data-aug-demo
+  class="rounded-[12px] border border-[var(--border)] bg-[var(--canvas)] p-4 sm:p-5 space-y-4"
+>
+  <div class="flex flex-wrap items-baseline justify-between gap-2">
+    <h2 class="font-display text-[1.18rem] font-medium tracking-[-0.012em] text-[var(--ink)]">
+      Affine transformations (<span class="font-mono text-[0.94em] font-normal">y = Wx + b</span>)
+    </h2>
+    <span class="text-[0.82rem] text-[var(--ink-muted)]">
+      Section 2 &amp; 3.1 · Tables I–II
+    </span>
+  </div>
+
+  <!-- Side-by-side HiDPI Canvas2D previews -->
+  <div class="grid grid-cols-2 gap-3 sm:gap-5">
+    <div class="space-y-1.5">
+      <div class="flex items-baseline justify-between text-[0.8rem] text-[var(--ink-muted)]">
+        <span class="font-medium text-[var(--ink-secondary)]">Original</span>
+        <span class="tabular-nums">x ∈ [-1, 1]²</span>
+      </div>
+      <div class="aspect-square w-full overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--surface)]">
+        <canvas
+          data-aug-original
+          aria-label="Original procedural goldfish calibration image"
+          class="block h-full w-full"
+        ></canvas>
+      </div>
+    </div>
+
+    <div class="space-y-1.5">
+      <div class="flex items-baseline justify-between text-[0.8rem] text-[var(--ink-muted)]">
+        <span class="font-medium text-[var(--ink-secondary)]">Augmented</span>
+        <span class="hidden sm:inline">Drag to shift b</span>
+        <span class="sm:hidden">Drag to shift</span>
+      </div>
+      <div class="aspect-square w-full overflow-hidden rounded-[8px] border border-[var(--border)] bg-[var(--surface)]">
+        <canvas
+          data-aug-warped
+          aria-label="Affine-warped image preview; drag to adjust translation vector b"
+          class="block h-full w-full cursor-grab active:cursor-grabbing touch-none"
+        ></canvas>
+      </div>
+    </div>
+  </div>
+
+  <noscript>
+    <p class="rounded-[8px] bg-[var(--surface)] px-3.5 py-2.5 text-[0.86rem] text-[var(--ink-secondary)]">
+      Enable JavaScript to warp the sample tile interactively with real <span class="font-mono text-[0.84em]">y = Wx + b</span> affine matrices. Published Tiny-ImageNet-200 benchmark results from Tables I–II appear below.
+    </p>
+  </noscript>
+
+  <!-- Live 2x3 Affine Matrix Readout -->
+  <div
+    class="rounded-[8px] bg-[var(--surface)] px-3.5 py-2.5 font-mono text-[0.78rem] sm:text-[0.81rem] tabular-nums text-[var(--ink-secondary)] flex flex-wrap items-center justify-between gap-x-5 gap-y-2"
+  >
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+      <div class="inline-flex items-center gap-1.5">
+        <span class="text-[var(--ink-muted)]">W =</span>
+        <span class="inline-grid grid-cols-2 gap-x-2.5 border-x border-[var(--border-strong)] px-2 py-0.5 leading-tight text-[var(--ink)]">
+          <span data-aug-m="w00" class="text-right">1.06</span>
+          <span data-aug-m="w01" class="text-right">0.37</span>
+          <span data-aug-m="w10" class="text-right">-0.22</span>
+          <span data-aug-m="w11" class="text-right">1.02</span>
+        </span>
+      </div>
+
+      <div class="inline-flex items-center gap-1.5">
+        <span class="text-[var(--ink-muted)]">b =</span>
+        <span class="inline-grid grid-cols-1 border-x border-[var(--border-strong)] px-2 py-0.5 leading-tight text-[var(--ink)]">
+          <span data-aug-m="bx" class="text-right">0.04</span>
+          <span data-aug-m="by" class="text-right">-0.03</span>
+        </span>
+      </div>
+    </div>
+
+    <div class="text-[var(--ink-muted)]">
+      det(W) = <span data-aug-m="det" class="text-[var(--ink)] font-medium">1.17</span>
+    </div>
+  </div>
+
+  <!-- Calm Controls -->
+  <div data-no-print class="space-y-3.5 pt-0.5">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-x-5 gap-y-3">
+      <label class="block space-y-1">
+        <span class="flex items-baseline justify-between text-[0.84rem]">
+          <span class="text-[var(--ink-secondary)] font-medium">Rotate</span>
+          <span data-aug-val="rotate" class="tabular-nums text-[var(--ink-muted)]">-12°</span>
+        </span>
+        <input
+          type="range"
+          min="-45"
+          max="45"
+          step="1"
+          value="-12"
+          data-aug-input="rotate"
+          class="demo-range w-full accent-[var(--accent)]"
+        />
+      </label>
+
+      <label class="block space-y-1">
+        <span class="flex items-baseline justify-between text-[0.84rem]">
+          <span class="text-[var(--ink-secondary)] font-medium">Zoom</span>
+          <span data-aug-val="zoom" class="tabular-nums text-[var(--ink-muted)]">1.08×</span>
+        </span>
+        <input
+          type="range"
+          min="0.75"
+          max="1.45"
+          step="0.01"
+          value="1.08"
+          data-aug-input="zoom"
+          class="demo-range w-full accent-[var(--accent)]"
+        />
+      </label>
+
+      <label class="block space-y-1">
+        <span class="flex items-baseline justify-between text-[0.84rem]">
+          <span class="text-[var(--ink-secondary)] font-medium">Shear</span>
+          <span data-aug-val="shear" class="tabular-nums text-[var(--ink-muted)]">0.14</span>
+        </span>
+        <input
+          type="range"
+          min="-0.45"
+          max="0.45"
+          step="0.01"
+          value="0.14"
+          data-aug-input="shear"
+          class="demo-range w-full accent-[var(--accent)]"
+        />
+      </label>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          data-aug-action="flip"
+          aria-pressed="false"
+          class="px-3 py-1 rounded-full text-[0.84rem] border border-[var(--border)] text-[var(--ink-secondary)] hover:bg-[var(--surface)] hover:text-[var(--ink)] transition-colors data-[active=true]:bg-[var(--accent-soft)] data-[active=true]:border-[var(--accent-underline)] data-[active=true]:text-[var(--accent)] data-[active=true]:font-medium cursor-pointer"
+        >
+          Flip horizontal
+        </button>
+        <button
+          type="button"
+          data-aug-action="randomize"
+          class="px-3 py-1 rounded-full text-[0.84rem] border border-[var(--border)] text-[var(--ink-secondary)] hover:bg-[var(--surface)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+        >
+          Randomize
+        </button>
+        <button
+          type="button"
+          data-aug-action="reset"
+          class="px-3 py-1 rounded-full text-[0.84rem] text-[var(--ink-muted)] hover:bg-[var(--surface)] hover:text-[var(--ink)] transition-colors cursor-pointer"
+        >
+          Reset
+        </button>
+      </div>
+      <span class="text-[0.8rem] text-[var(--ink-muted)]">
+        Double-click output to recenter
+      </span>
+    </div>
+  </div>
+
+  <!-- Compact Published Accuracy Summary (Tables I & II, p. 5 of 1712.04621.pdf) -->
+  <div class="border-t border-[var(--border-subtle)] pt-4 space-y-2.5">
+    <div class="flex flex-wrap items-baseline justify-between gap-2">
+      <h3 class="text-[0.9rem] font-medium text-[var(--ink)]">
+        Published validation accuracy (Tables I &amp; II)
+      </h3>
+      <span class="text-[0.8rem] text-[var(--ink-muted)]">
+        Tiny-ImageNet-200 · SmallNet · 40 epochs
+      </span>
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-[0.86rem] border-collapse">
+        <thead>
+          <tr class="border-b border-[var(--border)] text-[var(--ink-muted)] text-left">
+            <th class="py-1.5 pr-3 font-normal">Augmentation method</th>
+            <th class="py-1.5 px-2 font-normal text-right whitespace-nowrap">Dogs vs. Goldfish</th>
+            <th class="py-1.5 pl-2 font-normal text-right whitespace-nowrap">Dogs vs. Cats</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--border-subtle)] text-[var(--ink-secondary)]">
+          {benchmarkRows.map((row) => (
+            <tr>
+              <td class="py-1.5 pr-3">{row.method}</td>
+              <td
+                class:list={[
+                  'py-1.5 px-2 text-right tabular-nums whitespace-nowrap',
+                  row.goldfishBest ? 'text-[var(--accent)] font-semibold' : '',
+                ]}
+              >
+                {row.goldfish}
+              </td>
+              <td
+                class:list={[
+                  'py-1.5 pl-2 text-right tabular-nums whitespace-nowrap',
+                  row.catsBest ? 'text-[var(--accent)] font-semibold' : '',
+                ]}
+              >
+                {row.cats}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <figcaption class="text-[0.84rem] leading-[1.58] text-[var(--ink-muted)]">
+    Traditional augmentation applies a composition of rotation, scale, shear, reflection, and translation (<span class="font-mono text-[0.82em]">y = Wx + b</span>) to double a constrained training set before classification, rivaling heavier GAN and learned neural augmentation baselines at a fraction of the compute.
+  </figcaption>
+</figure>
+
+<script>
+  (() => {
+    const roots = document.querySelectorAll<HTMLElement>('[data-aug-demo]');
+    roots.forEach((root) => {
+      const origCanvas = root.querySelector<HTMLCanvasElement>('[data-aug-original]');
+      const warpCanvas = root.querySelector<HTMLCanvasElement>('[data-aug-warped]');
+      if (!origCanvas || !warpCanvas) return;
+
+      const rotateInput = root.querySelector<HTMLInputElement>('[data-aug-input="rotate"]');
+      const zoomInput = root.querySelector<HTMLInputElement>('[data-aug-input="zoom"]');
+      const shearInput = root.querySelector<HTMLInputElement>('[data-aug-input="shear"]');
+
+      const rotateVal = root.querySelector<HTMLElement>('[data-aug-val="rotate"]');
+      const zoomVal = root.querySelector<HTMLElement>('[data-aug-val="zoom"]');
+      const shearVal = root.querySelector<HTMLElement>('[data-aug-val="shear"]');
+
+      const flipBtn = root.querySelector<HTMLButtonElement>('[data-aug-action="flip"]');
+      const randomizeBtn = root.querySelector<HTMLButtonElement>('[data-aug-action="randomize"]');
+      const resetBtn = root.querySelector<HTMLButtonElement>('[data-aug-action="reset"]');
+
+      const matrixEls = {
+        w00: root.querySelector<HTMLElement>('[data-aug-m="w00"]'),
+        w01: root.querySelector<HTMLElement>('[data-aug-m="w01"]'),
+        w10: root.querySelector<HTMLElement>('[data-aug-m="w10"]'),
+        w11: root.querySelector<HTMLElement>('[data-aug-m="w11"]'),
+        bx: root.querySelector<HTMLElement>('[data-aug-m="bx"]'),
+        by: root.querySelector<HTMLElement>('[data-aug-m="by"]'),
+        det: root.querySelector<HTMLElement>('[data-aug-m="det"]'),
+      };
+
+      const state = {
+        rotate: -12,
+        zoom: 1.08,
+        shear: 0.14,
+        flip: false,
+        bx: 0.04,
+        by: -0.03,
+      };
+
+      const offscreen = document.createElement('canvas');
+      const SRC_RES = 512;
+      offscreen.width = SRC_RES;
+      offscreen.height = SRC_RES;
+
+      function getPalette() {
+        const isDark = document.documentElement.classList.contains('dark');
+        const cs = getComputedStyle(document.documentElement);
+        const pick = (name: string, fallback: string) => cs.getPropertyValue(name).trim() || fallback;
+        return {
+          isDark,
+          canvas: pick('--canvas', isDark ? '#111110' : '#fcfcfb'),
+          surface: pick('--surface', isDark ? '#1b1b19' : '#f3f3ef'),
+          border: pick('--border', isDark ? '#282825' : '#e5e5df'),
+          borderStrong: pick('--border-strong', isDark ? '#464640' : '#c8c8c0'),
+          ink: pick('--ink', isDark ? '#efefec' : '#171716'),
+          inkMuted: pick('--ink-muted', isDark ? '#91918a' : '#656560'),
+          accent: pick('--accent', isDark ? '#7aaae8' : '#1e4d8c'),
+          amber: pick('--amber', isDark ? '#e5a95c' : '#b45309'),
+          pond: isDark ? '#192129' : '#eef3f8',
+          pondRipple: isDark ? 'rgba(122, 170, 232, 0.16)' : 'rgba(30, 77, 140, 0.13)',
+          gridLine: isDark ? 'rgba(239, 239, 236, 0.06)' : 'rgba(23, 23, 22, 0.055)',
+          lilyFill: isDark ? '#24362d' : '#d8e6dc',
+          lilyStroke: isDark ? '#3a5748' : '#9bb8a4',
+          fishBody: isDark ? '#e89942' : '#d97706',
+          fishHighlight: isDark ? '#f5be78' : '#f59e0b',
+          fishFin: isDark ? 'rgba(232, 153, 66, 0.55)' : 'rgba(217, 119, 6, 0.45)',
+          fishDeep: isDark ? '#b45309' : '#9a3412',
+        };
+      }
+
+      /**
+       * Draws a deterministic, theme-reactive procedural calibration tile
+       * inspired by the paper's Tiny-ImageNet Dogs-vs-Goldfish benchmark.
+       */
+      function renderOffscreenSource() {
+        const ctx = offscreen.getContext('2d');
+        if (!ctx) return;
+        const p = getPalette();
+        const S = SRC_RES;
+
+        ctx.save();
+        ctx.clearRect(0, 0, S, S);
+
+        // Soft sunlit pond background
+        ctx.fillStyle = p.pond;
+        ctx.fillRect(0, 0, S, S);
+
+        // Subtle 4x4 reference grid so affine distortion is immediately legible
+        ctx.strokeStyle = p.gridLine;
+        ctx.lineWidth = 1.5;
+        for (let i = 1; i < 4; i++) {
+          const pos = Math.round((S * i) / 4) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(pos, 0);
+          ctx.lineTo(pos, S);
+          ctx.moveTo(0, pos);
+          ctx.lineTo(S, pos);
+          ctx.stroke();
+        }
+
+        // Delicate concentric water ripples around top-right focal area
+        ctx.strokeStyle = p.pondRipple;
+        ctx.lineWidth = 2;
+        for (const r of [S * 0.22, S * 0.34, S * 0.46]) {
+          ctx.beginPath();
+          ctx.arc(S * 0.54, S * 0.47, r, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Asymmetric lily pad (top-left) so rotation and horizontal flip are unmistakable
+        ctx.save();
+        ctx.translate(S * 0.2, S * 0.23);
+        ctx.rotate(-0.35);
+        ctx.fillStyle = p.lilyFill;
+        ctx.strokeStyle = p.lilyStroke;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, S * 0.13, 0.22, Math.PI * 2 - 0.22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        // Subtle leaf veins
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (const a of [1.1, 2.2, 3.3, 4.4, 5.4]) {
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(a) * S * 0.105, Math.sin(a) * S * 0.105);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        // Secondary small leaf near bottom-right
+        ctx.save();
+        ctx.translate(S * 0.81, S * 0.8);
+        ctx.rotate(2.2);
+        ctx.fillStyle = p.lilyFill;
+        ctx.strokeStyle = p.lilyStroke;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, S * 0.085, 0.26, Math.PI * 2 - 0.26);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+
+        // Minimalist sunlit goldfish swimming diagonally up-right
+        ctx.save();
+        ctx.translate(S * 0.51, S * 0.52);
+        ctx.rotate(-0.24);
+
+        // Translucent flowing tail fin (left side)
+        ctx.fillStyle = p.fishFin;
+        ctx.beginPath();
+        ctx.moveTo(-S * 0.14, 0);
+        ctx.bezierCurveTo(-S * 0.24, -S * 0.12, -S * 0.34, -S * 0.11, -S * 0.31, -S * 0.02);
+        ctx.bezierCurveTo(-S * 0.25, 0.0, -S * 0.25, 0.02, -S * 0.3, S * 0.08);
+        ctx.bezierCurveTo(-S * 0.33, S * 0.15, -S * 0.22, S * 0.13, -S * 0.14, S * 0.02);
+        ctx.closePath();
+        ctx.fill();
+
+        // Pectoral fins
+        ctx.beginPath();
+        ctx.moveTo(S * 0.02, S * 0.05);
+        ctx.quadraticCurveTo(-S * 0.05, S * 0.17, -S * 0.11, S * 0.12);
+        ctx.quadraticCurveTo(-S * 0.04, S * 0.08, -S * 0.03, S * 0.03);
+        ctx.closePath();
+        ctx.fill();
+
+        // Dorsal fin
+        ctx.beginPath();
+        ctx.moveTo(-S * 0.07, -S * 0.075);
+        ctx.quadraticCurveTo(S * 0.01, -S * 0.18, S * 0.09, -S * 0.075);
+        ctx.closePath();
+        ctx.fill();
+
+        // Main body
+        const grad = ctx.createLinearGradient(-S * 0.15, -S * 0.1, S * 0.22, S * 0.1);
+        grad.addColorStop(0, p.fishDeep);
+        grad.addColorStop(0.45, p.fishBody);
+        grad.addColorStop(1, p.fishHighlight);
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(S * 0.21, 0);
+        ctx.bezierCurveTo(S * 0.16, -S * 0.125, -S * 0.06, -S * 0.11, -S * 0.16, 0);
+        ctx.bezierCurveTo(-S * 0.06, S * 0.105, S * 0.15, S * 0.12, S * 0.21, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // Subtle dorsal ridge stripe
+        ctx.strokeStyle = p.fishDeep;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(S * 0.12, -S * 0.03);
+        ctx.quadraticCurveTo(0, -S * 0.055, -S * 0.11, -S * 0.01);
+        ctx.stroke();
+
+        // Crisp eye
+        ctx.fillStyle = p.ink;
+        ctx.beginPath();
+        ctx.arc(S * 0.135, -S * 0.022, S * 0.015, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = p.canvas;
+        ctx.beginPath();
+        ctx.arc(S * 0.14, -S * 0.027, S * 0.005, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+
+        // Subtle calibration ticks at opposite corners (+ marks)
+        ctx.strokeStyle = p.accent;
+        ctx.lineWidth = 2;
+        const tick = S * 0.024;
+        for (const [cx, cy] of [
+          [S * 0.86, S * 0.14],
+          [S * 0.14, S * 0.86],
+        ]) {
+          ctx.beginPath();
+          ctx.moveTo(cx - tick, cy);
+          ctx.lineTo(cx + tick, cy);
+          ctx.moveTo(cx, cy - tick);
+          ctx.lineTo(cx, cy + tick);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function computeMatrix() {
+        const rad = (state.rotate * Math.PI) / 180;
+        const c = Math.cos(rad);
+        const s = Math.sin(rad);
+        const f = state.flip ? -1 : 1;
+        const z = state.zoom;
+        const k = state.shear;
+
+        // W = R(theta) * ShearX(k) * Scale(z * f, z)
+        const w00 = z * f * c;
+        const w01 = z * (k * c - s);
+        const w10 = z * f * s;
+        const w11 = z * (k * s + c);
+        const det = w00 * w11 - w01 * w10;
+        return { w00, w01, w10, w11, det };
+      }
+
+      function fmt(n: number): string {
+        const cleaned = Math.abs(n) < 0.0005 ? 0 : n;
+        return cleaned.toFixed(2);
+      }
+
+      function syncCanvasSize(canvas: HTMLCanvasElement) {
+        const rect = canvas.getBoundingClientRect();
+        const cssSize = Math.max(120, Math.round(rect.width || 240));
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const target = Math.round(cssSize * dpr);
+        if (canvas.width !== target || canvas.height !== target) {
+          canvas.width = target;
+          canvas.height = target;
+        }
+        return { cssSize, dpr };
+      }
+
+      function draw() {
+        const p = getPalette();
+        const { w00, w01, w10, w11, det } = computeMatrix();
+
+        // 1. Render Original canvas
+        {
+          const { cssSize, dpr } = syncCanvasSize(origCanvas!);
+          const ctx = origCanvas!.getContext('2d');
+          if (ctx) {
+            ctx.save();
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, cssSize, cssSize);
+            ctx.drawImage(offscreen, 0, 0, cssSize, cssSize);
+            ctx.restore();
+          }
+        }
+
+        // 2. Render Augmented canvas using exact affine transform y = Wx + b
+        {
+          const { cssSize, dpr } = syncCanvasSize(warpCanvas!);
+          const ctx = warpCanvas!.getContext('2d');
+          if (ctx) {
+            const half = cssSize / 2;
+            ctx.save();
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            // Stationary output backdrop & subtle reference axes
+            ctx.fillStyle = p.surface;
+            ctx.fillRect(0, 0, cssSize, cssSize);
+
+            ctx.strokeStyle = p.border;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(Math.round(half) + 0.5, 0);
+            ctx.lineTo(Math.round(half) + 0.5, cssSize);
+            ctx.moveTo(0, Math.round(half) + 0.5);
+            ctx.lineTo(cssSize, Math.round(half) + 0.5);
+            ctx.stroke();
+
+            // Apply exact affine map: y = W * x + b
+            ctx.save();
+            ctx.translate(half + state.bx * half, half + state.by * half);
+            ctx.transform(w00, w10, w01, w11, 0, 0);
+            ctx.drawImage(offscreen, -half, -half, cssSize, cssSize);
+            ctx.restore();
+
+            // Uniform-stroke cobalt hairline around the affine-mapped image corners
+            const corners: Array<[number, number]> = [
+              [-1, -1],
+              [1, -1],
+              [1, 1],
+              [-1, 1],
+            ];
+            ctx.beginPath();
+            corners.forEach(([u, v], idx) => {
+              const px = half + half * (w00 * u + w01 * v + state.bx);
+              const py = half + half * (w10 * u + w11 * v + state.by);
+              if (idx === 0) ctx.moveTo(px, py);
+              else ctx.lineTo(px, py);
+            });
+            ctx.closePath();
+            ctx.strokeStyle = p.accent;
+            ctx.lineWidth = 1.25;
+            ctx.stroke();
+
+            ctx.restore();
+          }
+        }
+
+        // 3. Update live numeric readouts
+        if (matrixEls.w00) matrixEls.w00.textContent = fmt(w00);
+        if (matrixEls.w01) matrixEls.w01.textContent = fmt(w01);
+        if (matrixEls.w10) matrixEls.w10.textContent = fmt(w10);
+        if (matrixEls.w11) matrixEls.w11.textContent = fmt(w11);
+        if (matrixEls.bx) matrixEls.bx.textContent = fmt(state.bx);
+        if (matrixEls.by) matrixEls.by.textContent = fmt(state.by);
+        if (matrixEls.det) matrixEls.det.textContent = fmt(det);
+
+        if (rotateVal) rotateVal.textContent = `${state.rotate}°`;
+        if (zoomVal) zoomVal.textContent = `${state.zoom.toFixed(2)}×`;
+        if (shearVal) shearVal.textContent = fmt(state.shear);
+
+        if (rotateInput) rotateInput.value = String(state.rotate);
+        if (zoomInput) zoomInput.value = state.zoom.toFixed(2);
+        if (shearInput) shearInput.value = state.shear.toFixed(2);
+
+        if (flipBtn) {
+          flipBtn.setAttribute('aria-pressed', state.flip ? 'true' : 'false');
+          flipBtn.setAttribute('data-active', state.flip ? 'true' : 'false');
+        }
+      }
+
+      rotateInput?.addEventListener('input', () => {
+        state.rotate = Number(rotateInput.value);
+        draw();
+      });
+
+      zoomInput?.addEventListener('input', () => {
+        state.zoom = Number(zoomInput.value);
+        draw();
+      });
+
+      shearInput?.addEventListener('input', () => {
+        state.shear = Number(shearInput.value);
+        draw();
+      });
+
+      flipBtn?.addEventListener('click', () => {
+        state.flip = !state.flip;
+        draw();
+      });
+
+      randomizeBtn?.addEventListener('click', () => {
+        state.rotate = Math.round((Math.random() * 64 - 32));
+        state.zoom = Math.round((0.84 + Math.random() * 0.44) * 100) / 100;
+        state.shear = Math.round((Math.random() * 0.56 - 0.28) * 100) / 100;
+        state.flip = Math.random() < 0.5;
+        state.bx = Math.round((Math.random() * 0.28 - 0.14) * 100) / 100;
+        state.by = Math.round((Math.random() * 0.28 - 0.14) * 100) / 100;
+        draw();
+      });
+
+      resetBtn?.addEventListener('click', () => {
+        state.rotate = 0;
+        state.zoom = 1.0;
+        state.shear = 0;
+        state.flip = false;
+        state.bx = 0;
+        state.by = 0;
+        draw();
+      });
+
+      // Direct drag manipulation on Augmented canvas to shift translation b
+      let dragging = false;
+      let startX = 0;
+      let startY = 0;
+      let startBx = 0;
+      let startBy = 0;
+
+      warpCanvas.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        startX = e.clientX;
+        startY = e.clientY;
+        startBx = state.bx;
+        startBy = state.by;
+        warpCanvas.setPointerCapture(e.pointerId);
+      });
+
+      warpCanvas.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const rect = warpCanvas.getBoundingClientRect();
+        const half = Math.max(60, rect.width / 2);
+        const dx = (e.clientX - startX) / half;
+        const dy = (e.clientY - startY) / half;
+        state.bx = Math.max(-0.35, Math.min(0.35, startBx + dx));
+        state.by = Math.max(-0.35, Math.min(0.35, startBy + dy));
+        draw();
+      });
+
+      const endDrag = () => {
+        dragging = false;
+      };
+      warpCanvas.addEventListener('pointerup', endDrag);
+      warpCanvas.addEventListener('pointercancel', endDrag);
+
+      warpCanvas.addEventListener('dblclick', () => {
+        state.bx = 0;
+        state.by = 0;
+        draw();
+      });
+
+      // Re-render smoothly when light/dark theme toggles
+      const observer = new MutationObserver(() => {
+        renderOffscreenSource();
+        draw();
+      });
+      observer.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+
+      // Re-render cleanly on viewport resize
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => draw());
+        ro.observe(warpCanvas);
+      } else {
+        window.addEventListener('resize', draw);
+      }
+
+      renderOffscreenSource();
+      draw();
+    });
+  })();
+</script>
