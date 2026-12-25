@@ -91,7 +91,7 @@ sequenceDiagram
 ## 3. Dual-Audience Design Decisions
 
 ### Human UX/UI
-- **6-Second Scannability (`/`):** Above-the-fold hero establishes identity, current role (Senior Staff / Principal Engineer & formal Tech Lead at Waymo directing a ~50-person org within a 200+ broader org), prior affiliations (Meta AI, DeepMind, Google, NC A&T), education (Stanford MS, Harvard BA), contact links, a 4-metric proof summary (`Waymo`, `38% Lower Simulation Cost`, `6.2k+ Citations`, `70M+ QPS`), and a Waymo world modeling, compression, and simulation showcase.
+- **6-Second Scannability (`/`):** Above-the-fold editorial hero establishes identity, current role (Senior Staff / Principal Engineer & formal Tech Lead at Waymo directing a ~50-person org within a 200+ broader org), prior affiliations (Meta AI, DeepMind, Google, NC A&T), education (Stanford MS, Harvard BA), contact links, a Waymo world modeling, compression, and simulation showcase, and a structured proof summary (`Waymo`, `38% Lower Simulation Cost`, `6.2k+ Citations`, `10B+/mo Prior Systems & ML Scale`).
 - **Progressive Disclosure:** Compact homepage cards lead cleanly into full views:
   - `/experience/` — Complete work history with quantified bullets, skills matrix, education, and print-ready `@media print` styling.
   - `/publications/` — Instant client-side progressive-enhancement search, venue/topic filter chips, and 1-click BibTeX copy (with all 9 papers fully rendered in static HTML for zero-JS visitors).

@@ -187,9 +187,9 @@ export const profile = {
       detail: 'Google Scholar (~6,200 citations across CIKM, VLDB, MDPI & arXiv) + pending US patent',
     },
     {
-      value: '70M+ QPS',
-      label: 'Prior Systems Scale',
-      detail: 'Sub-5ms C++ analytics (Procella @ YouTube) & Google Maps GNNs (up to 40%+ ETA drop)',
+      value: '10B+/mo',
+      label: 'Prior Systems & ML Scale',
+      detail: 'YouTube Procella SQL engine (team result: tens of billions of queries/month) & Google Maps GNNs (public figure: up to 50% better real-time ETA accuracy)',
     },
   ] satisfies ProofMetric[],
 
@@ -289,12 +289,12 @@ export const profile = {
       periodLabel: 'Jul 2020 — Jul 2022',
       location: 'Menlo Park, CA',
       summary:
-        'Technical lead partnering with 5 teams and 30+ engineers across Instagram Reels, News Feed, Marketplace, and 0→1 Horizon Worlds creator efforts.',
+        'Technical lead partnering with 5 teams and 30+ engineers across PyTorch distributed training, PyTorch ecosystem authoring libraries, Instagram Reels, News Feed, Marketplace, and 0→1 Horizon Worlds creator efforts.',
       highlights: [
-        'Achieved SOTA results across video, text, and audio domains with large (100B+) foundation models (e.g., OPT), bringing distributed training techniques (DDP/FSDP) into production training workflows.',
-        'Re-engineered Meta AI’s multimodal content-understanding platform in PyTorch—consolidating vision, text, and audio training stacks and leading the migration of 100+ production models from Caffe2 to PyTorch.',
-        'Led development of PyTorch Recipes (torchrecipes), launching new production models that increased Instagram Reels time spent by +2.3% and Marketplace CTR by +1.3%.',
-        'Accelerated organization growth and established reproducible SOTA training foundations supporting >3,000 daily active developers and 800+ DAUs on SOTA models.',
+        'Achieved SOTA results across video, text, and audio domains with large (100B+) foundation models (e.g., OPT), bringing distributed training techniques (DDP/FSDP) from fairseq into production training workflows.',
+        'Re-engineered Meta AI’s multimodal content-understanding platform in PyTorch—consolidating vision, text, and audio stacks, conceiving first-class multimodality (torchmm), and leading the migration of 100+ production models from Caffe2 to PyTorch.',
+        'Led development and open-source roadmapping of PyTorch Recipes (torchrecipes) alongside PyTorch ecosystem domain libraries (torchvision, torchtext, torchdata, torcheval), enabling new production models across News Feed, Instagram Reels (+2.3% time spent), and Marketplace (+1.3% CTR).',
+        'Co-authored PyTorch Lightning architecture reviews covering FX Graph Mode quantization, sharded checkpointing, accelerator/plugin separation, and distributed metrics, contributing upstream PRs and establishing reproducible SOTA training foundations supporting >3,000 daily active developers and 800+ DAUs on SOTA models.',
         'Drove 0→1 AI/ML efforts for Horizon Worlds to empower creators building on Meta’s next computing platform.',
       ],
       links: [
@@ -319,7 +319,7 @@ export const profile = {
           url: 'https://www.oculus.com/horizon-worlds/',
         },
       ],
-      technologies: ['PyTorch', 'torchrecipes', 'OPT (100B+)', 'DDP / FSDP', 'Multimodal ML', 'ML Platforms'],
+      technologies: ['PyTorch', 'PyTorch Lightning', 'torchrecipes', 'OPT (100B+)', 'DDP / FSDP', 'Multimodal ML', 'ML Platforms'],
     },
     {
       id: 'ncat',
@@ -335,7 +335,8 @@ export const profile = {
         'Lead instructor establishing a novel algorithms curriculum tailored for AI and cybersecurity, serving 400+ undergraduate and 20+ graduate students at the largest HBCU in the United States.',
       highlights: [
         'Designed and open-sourced COMP285: Algorithm Foundations for AI and Cybersecurity, lecturing 62 enrolled students and publishing full video lectures on YouTube.',
-        'Achieved 4.5/5 course satisfaction (+18.8%) and an NPS of 73, with >10% of students accepting full-time software engineering positions at Meta.',
+        'Achieved 4.5/5 course satisfaction (+18.8%) and an NPS of 73 (up from -12), with COMP285 students placing at the NC A&T hackathon (including the top team) and >10% accepting full-time software engineering positions at Meta.',
+        'Organized an HBCU Alumni at Meta career panel, helped shape Meta’s Experimental Engineer-in-Residence curriculum strategy, and led four educator sessions at Meta’s Summer 2022 EIR Offsite.',
       ],
       links: [
         { label: 'Course Website', url: 'https://algorithms.luisperez.me' },
@@ -355,12 +356,12 @@ export const profile = {
       periodLabel: 'Aug 2018 — Jul 2020',
       location: 'Mountain View, CA',
       summary:
-        'Technical lead for a Graph Neural Networks research team (7+ research engineers), collaborating across Google Maps, YouTube, Google Cloud, and Google Search to deploy SOTA ML architectures for recommendation, ranking, and prediction.',
+        'Founding member and technical lead for DeepMind’s applied Graph Neural Networks research team (7+ research engineers), collaborating across Google Maps, YouTube, Google Cloud, and Google Search to deploy SOTA ML architectures for recommendation, ranking, and prediction.',
       highlights: [
-        'Productionized a GNN-based travel-time (ETA) model in Google Maps (CIKM 2021), reducing negative ETA outcomes across 80+ regions—up to 40%+ improvement in cities like Sydney and 18% average reduction globally.',
-        'Drove global production rollout of traffic Graph Neural Networks across 101 regions—cutting RMSE variance by ~66%, reducing evaluation distribution variance by 1000x via multi-batch evaluation, improving distributed GPU training speed by 20%+, and advancing extended-graph research (+2.35% on key traffic metrics).',
-        'Productionized a GNN-based video candidate-generation model for YouTube recommendations, decreasing eXtreme Low Quality (XLQ) content by 20%+ across key demographics.',
-        'Expanded video graph-and-corpus dataset coverage from 40% to 94% for YouTube content-quality models (demonstrating 57% relative eval recall / +5% absolute test lift on video quality signals), drove the public DeepMind Graph Nets on Traffic blog post, and presented GNN research at the Research at Google Conference.',
+        'Google Maps traffic GNN (CIKM 2021, co-author): Tech lead for the research engineering behind global traffic ETA prediction. Team results with the Maps team: 13.5% reduction in the partner’s key metric at first launch and 10%+ reduction at global rollout across about 100 regions; DeepMind public figure: up to 50% better real-time arrival-time accuracy in cities including Berlin, Jakarta, São Paulo, Sydney, Tokyo, and Washington D.C.',
+        'ML evaluation rigor & training infrastructure: Cut model evaluation variance by over 1000x and error-metric variance by about 66%, cleared reproducibility gates for global launch, landed training infrastructure (70+ code changes, 20% faster distributed GPU training, >90% unit-test coverage), built the training data replication pipeline (over a hundred million files and hundreds of terabytes), and drove extended-graph research (+2.35% on partner key metrics).',
+        'YouTube recommendations & content quality GNNs: Productionized a GNN-based video candidate-generation model reducing eXtreme Low Quality (XLQ) content by 20%+ across key demographics; led a YouTube page-quality graph model showing a 57% relative improvement in evaluation recall; and built the data pipeline for a YouTube co-watch graph model raising feature coverage from 40% to 94% (+1% relative offline recall gain).',
+        'Research leadership & code quality: Wrote the 2020 traffic research plan, ran 50+ experiments and weekly partner milestones, helped drive the public DeepMind blog post, presented at an internal research conference, started a graph network reading group, earned Python readability (top 12%), reviewed 150+ changes, and coached 7+ C++ readability candidates.',
       ],
       links: [
         {
@@ -389,18 +390,19 @@ export const profile = {
       periodLabel: 'Aug 2016 — Aug 2018',
       location: 'Mountain View, CA',
       summary:
-        'Core contributor to Procella (VLDB 2019), YouTube’s unified SQL serving and analytics query engine, leading structured query support, stateless indexing, ETL pipelines, and MapReduce-style execution.',
+        'Co-author of Procella (VLDB 2019), YouTube’s C++ SQL serving and analytics query engine (team result: tens of billions of queries per month to thousands of monthly users). Worked across the evaluation engine, compiler rewrites, type system, stateless indexing, privacy compliance, and performance; previously built the Dremel–Procella integration as a 2015 intern.',
       highlights: [
-        'Engineered performance-critical C++ query and storage infrastructure for YouTube’s real-time creator analytics platform, serving 70+ million QPS with sub-5ms indexed lookup latency.',
-        'Designed and implemented structured SQL subquery (IN, SCALAR, ARRAY) and subquery-join support in Procella, alongside centralized type management and field-level descriptor pruning (shrinking query plans from 112K to 4K lines), delivering 9x–15x speedups on ad-hoc structured benchmarks.',
-        'Decoupled file indexes from stateful storage into stateless in-memory indexes, removing 92+ TB of storage, increasing realtime tablet skipping from 5% to 85%, and avoiding ~4.9B rows/hour scanned per task.',
-        'Enabled profile-guided compiler optimization (AutoFDO) for 17–19% CPU savings, cut analytics dashboard latency by 5x (p90 < 2s) and executive dashboard latency from 20s to 8s, deprecated unused data feeds (~300 TiB storage and 7% root-server CPU saved), and owned DEFINE TABLE DDL support used by thousands of daily analysts.',
+        'Stateless indexing & performance: Replaced a stateful index system with a stateless design—raising real-time data skipping from 5% to 85% for the most-queried tables, deleting about 90 TB of index data from Bigtable, and avoiding scanning billions of rows per hour per task. Owned profile-guided compilation (AutoFDO), cutting CPU use by 17 to 19%.',
+        'Structured queries & type system: Implemented subqueries and subquery joins for nested data (including a join type unsupported by Dremel) with query rewrites delivering 8x gains when triggered; designed a central type manager and field-level descriptor pruning that made query plans about 96% smaller, alongside a profiling pass saving 25% CPU.',
+        'Usability, adoption & dashboards: Designed client-defined temporary tables, owned integration with Google’s internal SQL workbench (doubling adoption and lifting small-user adoption by 64.7%), launched an internal dashboard product with 5x lower latency, and led the engine side of moving YouTube active-user dashboards to HyperLogLog (sub-second median year-over-year latency, 60% lower 90th-percentile latency across three dashboards).',
+        'Privacy, cost & approximate algorithms: Built GDPR batch evaluation (millions of calls per batch), virtual/hidden columns, and validation across 40+ aggregate tables; owned 30+ data feeds and deleted about 300 TiB of low-use data (7% less CPU on one server); improved approximate quantile efficiency 2x and wrote the correctness proof for a teammate’s algorithm (team result: up to 10x faster).',
+        'Code quality & mentoring: Earned C++ readability in under 7 months (top 6%), completed about 140 C++ readability reviews in six months (about 1% of all C++ readability reviews at Google, more than 3x the average reviewer), helped 13+ engineers earn readability, and mentored two interns (co-mentoring a third).',
       ],
       links: [
         { label: 'Google Research Publication', url: 'https://research.google/pubs/pub48388/' },
         { label: 'VLDB 2019 Paper PDF', url: 'https://www.vldb.org/pvldb/vol12/p2022-chattopadhyay.pdf' },
       ],
-      technologies: ['C++', 'Distributed Systems', 'SQL Query Engines', 'AutoFDO', 'MapReduce', 'Columnar Storage'],
+      technologies: ['C++', 'Distributed Systems', 'SQL Query Engines', 'AutoFDO', 'Bigtable', 'Columnar Storage'],
     },
     {
       id: 'okta',
@@ -560,9 +562,9 @@ export const profile = {
           label: 'Systems & Engineering Speed',
           items: [
             'Distributed Systems',
-            'SQL Query Engines',
-            'MapReduce',
-            'Columnar Storage',
+            'SQL Query Engines & Compilers',
+            'Stateless Indexing & Columnar Storage',
+            'Profile-Guided Compilation (AutoFDO)',
             'Build Caching & Continuous Builds',
             'Presubmit Checks & Experiment Launch Tooling',
           ],
@@ -654,7 +656,7 @@ export const profile = {
       category: 'Research',
       title: 'Google Maps Traffic ETA Prediction with Graph Neural Networks',
       summary:
-        'CIKM 2021 paper & DeepMind production launch improving travel-time accuracy by up to 40%+ in major cities worldwide.',
+        'CIKM 2021 co-authored paper & DeepMind production launch with Google Maps (team result: 10%+ global error reduction across about 100 regions; DeepMind public figure: up to 50% better real-time ETA accuracy in major cities).',
       url: 'https://www.deepmind.com/blog/traffic-prediction-with-advanced-graph-neural-networks',
       links: [
         { label: 'DeepMind Blog', url: 'https://www.deepmind.com/blog/traffic-prediction-with-advanced-graph-neural-networks' },
