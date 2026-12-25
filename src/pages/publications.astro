@@ -34,21 +34,18 @@ const topTags = [...tagCounts.entries()]
   markdownContent={publicationsMarkdown}
   activeNav="publications"
 >
-  <div class="space-y-8">
-    <header class="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-6 border-b border-stone-200 dark:border-slate-800">
-      <div class="space-y-2 max-w-2xl">
-        <p class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">
-          Research Archive
-        </p>
-        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-stone-950 dark:text-white">
-          Publications ({publications.length})
+  <div class="space-y-10">
+    <header class="pb-8 border-b border-[var(--rule)] flex flex-col md:flex-row md:items-end justify-between gap-6">
+      <div class="space-y-3 max-w-[60ch]">
+        <h1 class="font-editorial text-[2.25rem] sm:text-[3rem] font-normal tracking-[-0.025em] text-[var(--ink)] leading-[1.08]">
+          Publications
         </h1>
-        <p class="text-sm sm:text-base text-stone-600 dark:text-zinc-400 leading-relaxed">
-          Peer-reviewed papers and preprints spanning graph neural networks, high-scale SQL serving systems, computer vision, language models, and scientific data provenance.
+        <p class="text-[0.95rem] text-[var(--ink-secondary)] leading-[1.72]">
+          {publications.length} peer-reviewed papers and preprints across graph neural networks, SQL serving systems, computer vision, language models, and scientific data provenance.
           {scholarUrl && (
             <>
               {' '}Also indexed on{' '}
-              <a href={scholarUrl} target="_blank" rel="noopener noreferrer" class="font-medium text-blue-700 dark:text-blue-400 underline underline-offset-3">
+              <a href={scholarUrl} target="_blank" rel="noopener noreferrer" class="editorial-link font-medium">
                 Google Scholar ↗
               </a>.
             </>
@@ -56,44 +53,39 @@ const topTags = [...tagCounts.entries()]
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <a
-          href="/publications.bib"
-          class="inline-flex items-center rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#121620] px-3.5 py-2 font-mono text-xs font-medium text-stone-800 dark:text-zinc-200 hover:border-blue-500 transition-colors"
-        >
+      <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1 text-[0.78rem] font-mono shrink-0">
+        <a href="/publications.bib" class="editorial-link">
           publications.bib
         </a>
-        <a
-          href="/publications.json"
-          class="inline-flex items-center rounded-xl border border-stone-300 dark:border-slate-700 bg-white dark:bg-[#121620] px-3.5 py-2 font-mono text-xs font-medium text-stone-800 dark:text-zinc-200 hover:border-blue-500 transition-colors"
-        >
+        <span aria-hidden="true" class="text-[var(--rule)]">/</span>
+        <a href="/publications.json" class="editorial-link">
           publications.json
         </a>
       </div>
     </header>
 
-    <!-- Progressive Enhancement Filter Bar -->
-    <div class="rounded-2xl border border-stone-200/90 dark:border-slate-800 bg-white dark:bg-[#121620] p-4 space-y-3" data-pub-filters>
-      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+    <!-- Quiet Catalog Filter Strip -->
+    <div class="space-y-4 pb-6 border-b border-[var(--rule)]" data-pub-filters>
+      <div class="flex flex-col sm:flex-row sm:items-baseline gap-4">
         <label for="pub-search" class="sr-only">Filter publications</label>
         <input
           id="pub-search"
           type="search"
-          placeholder="Search title, venue, co-author, or topic..."
+          placeholder="Filter by title, venue, co-author, or topic (press / to focus)..."
           data-pub-search
-          class="flex-1 rounded-xl border border-stone-200 dark:border-slate-700 bg-stone-50 dark:bg-slate-900 px-3.5 py-2 text-sm text-stone-900 dark:text-zinc-100 placeholder:text-stone-400 focus:outline-none focus:border-blue-500"
+          class="flex-1 bg-transparent border-b border-[var(--rule)] focus:border-[var(--accent)] pb-2 text-[0.92rem] text-[var(--ink)] placeholder:text-[var(--ink-muted)] focus:outline-none transition-colors"
         />
-        <p class="font-mono text-xs text-stone-500 dark:text-zinc-400 shrink-0" data-pub-count>
+        <p class="font-mono text-[0.75rem] tabular-nums text-[var(--ink-muted)] shrink-0" data-pub-count>
           Showing {publications.length} of {publications.length}
         </p>
       </div>
 
-      <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter publications by category">
+      <div class="flex flex-wrap items-baseline gap-x-5 gap-y-2 text-[0.8125rem]" role="group" aria-label="Filter publications by category">
         <button
           type="button"
           data-filter-chip="all"
           data-active="true"
-          class="rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border-stone-200 dark:border-slate-700 text-stone-600 dark:text-zinc-400 data-[active=true]:bg-stone-900 data-[active=true]:text-white data-[active=true]:border-stone-900 dark:data-[active=true]:bg-zinc-100 dark:data-[active=true]:text-stone-950"
+          class="cursor-pointer transition-colors text-[var(--ink-muted)] hover:text-[var(--ink)] data-[active=true]:text-[var(--ink)] data-[active=true]:font-medium data-[active=true]:underline data-[active=true]:decoration-[var(--accent)] data-[active=true]:decoration-[1.5px] data-[active=true]:underline-offset-4"
         >
           All ({publications.length})
         </button>
@@ -101,15 +93,15 @@ const topTags = [...tagCounts.entries()]
           type="button"
           data-filter-chip="featured"
           data-active="false"
-          class="rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border-stone-200 dark:border-slate-700 text-stone-600 dark:text-zinc-400 data-[active=true]:bg-stone-900 data-[active=true]:text-white data-[active=true]:border-stone-900 dark:data-[active=true]:bg-zinc-100 dark:data-[active=true]:text-stone-950"
+          class="cursor-pointer transition-colors text-[var(--ink-muted)] hover:text-[var(--ink)] data-[active=true]:text-[var(--ink)] data-[active=true]:font-medium data-[active=true]:underline data-[active=true]:decoration-[var(--accent)] data-[active=true]:decoration-[1.5px] data-[active=true]:underline-offset-4"
         >
-          Featured
+          Selected
         </button>
         <button
           type="button"
           data-filter-chip="peer-reviewed"
           data-active="false"
-          class="rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border-stone-200 dark:border-slate-700 text-stone-600 dark:text-zinc-400 data-[active=true]:bg-stone-900 data-[active=true]:text-white data-[active=true]:border-stone-900 dark:data-[active=true]:bg-zinc-100 dark:data-[active=true]:text-stone-950"
+          class="cursor-pointer transition-colors text-[var(--ink-muted)] hover:text-[var(--ink)] data-[active=true]:text-[var(--ink)] data-[active=true]:font-medium data-[active=true]:underline data-[active=true]:decoration-[var(--accent)] data-[active=true]:decoration-[1.5px] data-[active=true]:underline-offset-4"
         >
           Conference &amp; Journal
         </button>
@@ -118,7 +110,7 @@ const topTags = [...tagCounts.entries()]
             type="button"
             data-filter-chip={`tag:${tag.toLowerCase()}`}
             data-active="false"
-            class="rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors cursor-pointer border-stone-200 dark:border-slate-700 text-stone-600 dark:text-zinc-400 data-[active=true]:bg-stone-900 data-[active=true]:text-white data-[active=true]:border-stone-900 dark:data-[active=true]:bg-zinc-100 dark:data-[active=true]:text-stone-950"
+            class="cursor-pointer transition-colors text-[var(--ink-muted)] hover:text-[var(--ink)] data-[active=true]:text-[var(--ink)] data-[active=true]:font-medium data-[active=true]:underline data-[active=true]:decoration-[var(--accent)] data-[active=true]:decoration-[1.5px] data-[active=true]:underline-offset-4"
           >
             {tag}
           </button>
@@ -126,16 +118,16 @@ const topTags = [...tagCounts.entries()]
       </div>
     </div>
 
-    <!-- Publications Grid (100% Static HTML) -->
-    <div class="grid grid-cols-1 gap-4" data-pub-list>
+    <!-- Publications Ruled List (100% Static HTML) -->
+    <div class="divide-y divide-[var(--rule)]" data-pub-list>
       {publications.map((pub) => <PublicationCard publication={pub} />)}
     </div>
 
     <p
       data-pub-empty
-      class="hidden rounded-2xl border border-dashed border-stone-300 dark:border-slate-700 p-8 text-center text-sm text-stone-500 dark:text-zinc-400"
+      class="hidden py-12 text-center font-editorial italic text-[1.05rem] text-[var(--ink-muted)]"
     >
-      No publications matched your filter. Try clearing the search query.
+      No publications matched that query.
     </p>
   </div>
 
@@ -189,6 +181,13 @@ const topTags = [...tagCounts.entries()]
       });
 
       searchInput?.addEventListener('input', applyFilters);
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== searchInput && !['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName || '')) {
+          e.preventDefault();
+          searchInput?.focus();
+        }
+      });
     })();
   </script>
 </BaseLayout>

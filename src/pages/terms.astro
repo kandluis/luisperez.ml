@@ -13,20 +13,17 @@ const markdownContent = generateTermsMarkdown();
   markdownUrl="/terms.md"
   markdownContent={markdownContent}
 >
-  <article class="max-w-3xl mx-auto space-y-6">
-    <header class="space-y-2 pb-5 border-b border-stone-200 dark:border-slate-800">
-      <p class="text-xs font-mono uppercase tracking-wider text-blue-700 dark:text-blue-400 font-semibold">
-        Policies
-      </p>
-      <h1 class="text-3xl font-bold tracking-tight text-stone-950 dark:text-white">
+  <article class="max-w-[68ch] space-y-8">
+    <header class="space-y-2.5 pb-7 border-b border-[var(--rule)]">
+      <h1 class="font-editorial text-[2.25rem] sm:text-[2.85rem] font-normal tracking-[-0.025em] text-[var(--ink)] leading-[1.08]">
         Terms &amp; Privacy Policy
       </h1>
-      <p class="font-mono text-xs text-stone-500 dark:text-zinc-400">
+      <p class="font-mono text-[0.76rem] tabular-nums text-[var(--ink-muted)]">
         Last updated {siteConfig.lastUpdated}
       </p>
     </header>
 
-    <div class="prose-editorial text-sm sm:text-base text-stone-700 dark:text-zinc-300">
+    <div class="prose-editorial text-[0.95rem]">
       <h2>Privacy Policy</h2>
       <p>
         The privacy of visitors to {siteConfig.domain} is important. I will never sell or share your email address or
