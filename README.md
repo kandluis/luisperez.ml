@@ -60,20 +60,28 @@ curl -s -X POST http://127.0.0.1:8787/mcp \
 
 ---
 
-## Deployment (Cloudflare Workers)
+## Deployment (Auto-Deploy Active)
 
-### Local CLI Deploy
+**Production auto-deploy to `https://luisperez.me` is already configured and active.**
+
+### Shipping Changes (For Humans & AI Agents)
+
+You do **not** need to run manual Cloudflare deployments for normal updates:
+
+1. Make your edits and run `npm run verify` locally.
+2. `git commit` and `git push origin master`.
+3. GitHub Actions ([`.github/workflows/ci-deploy.yml`](./.github/workflows/ci-deploy.yml)) automatically runs `npm run verify` and deploys live to Cloudflare Workers (`luisperez-me`, custom domains `luisperez.me` and `www.luisperez.me`) in ~45 seconds (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `ENABLE_CLOUDFLARE_DEPLOY=true` are already configured in repository settings).
+
+> **Note for agents:** Do not touch unrelated DNS records on `luisperez.me` (`algorithms.luisperez.me`, `homegic.luisperez.me`, `ra.luisperez.me`, `taxvault.luisperez.me`, or MX/SPF/DKIM/DMARC records).
+
+### Manual / Local CLI Deploy (Optional)
+
+You can also trigger a redeploy from the GitHub Actions UI (`workflow_dispatch`) or deploy directly from your terminal:
 
 ```bash
 cf auth login
 npm run deploy
 ```
-
-Custom domains (`luisperez.me` and `www.luisperez.me`) are declared in `cloudflare.config.ts` and attached automatically during deploy (`www.luisperez.me` permanently redirects to `https://luisperez.me`).
-
-### Automated CI/CD (GitHub Actions)
-
-`.github/workflows/ci-deploy.yml` runs `npm run verify` on every push and pull request and deploys automatically via `npm run deploy` on pushes to `master` when `ENABLE_CLOUDFLARE_DEPLOY=true` and `CLOUDFLARE_API_TOKEN` / `CLOUDFLARE_ACCOUNT_ID` secrets are configured.
 
 ---
 

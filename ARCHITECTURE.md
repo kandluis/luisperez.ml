@@ -201,7 +201,7 @@ Migrating off Jekyll/academicpages preserves all inbound links, academic citatio
 │   └── mcp.ts                    # Stateless read-only Streamable HTTP MCP server
 ├── scripts/verify-build.mjs      # 1,000+ post-build link, schema, and artifact assertions
 ├── tests/worker.test.ts          # Vitest integration suite against built dist/ assets
-└── .github/workflows/ci-deploy.yml # Automated verification + optional Cloudflare Workers deploy
+└── .github/workflows/ci-deploy.yml # Active CI verification + automatic Cloudflare Workers deploy on push to master
 ```
 
 ---
@@ -223,6 +223,9 @@ Because all human pages and machine endpoints derive from one canonical source:
 
 - **Observability:** `cloudflare.config.ts` enables both Workers Logs (`observability.logs.enabled: true`) and Workers Traces (`observability.traces.enabled: true`, 10% sampling), emitting structured JSON logs for Markdown negotiations and MCP calls.
 - **Security:** Strictly read-only public data with no secrets in source control, 64KB body limit on `POST /mcp`, zero mutable module-level request state, and `X-Content-Type-Options: nosniff` + `Referrer-Policy` headers.
-- **Deployment:**
-  - **Cloudflare Workers (Primary):** `cloudflare.config.ts` binds Custom Domains `luisperez.me` and `www.luisperez.me` directly (with `www.luisperez.me` 301-redirected to `https://luisperez.me`). Run `npm run deploy` locally (after `cf auth login`) or push to `master` for automated CI/CD deploys via `.github/workflows/ci-deploy.yml`.
-  - **Static Hosting Fallback:** `dist/` is self-contained and includes static HTML redirects, `CNAME`, `.md` files, `/llms.txt`, `/resume.json`, and `/.well-known/*`.
+- **Automated Deployment (Active — Default Workflow for Humans & AI Agents):**
+  - GitHub Actions (`.github/workflows/ci-deploy.yml`) is **already configured and active** on `kandluis/luisperez.ml` (`CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `ENABLE_CLOUDFLARE_DEPLOY=true` are set).
+  - **To deploy changes:** run `npm run verify`, then `git commit` and `git push origin master`. GitHub Actions automatically runs `verify` and deploys via `npm run deploy` (`cf deploy --prebuilt`) to **`https://luisperez.me`** and **`https://www.luisperez.me`** in ~45 seconds.
+  - Manual re-runs are supported via GitHub Actions `workflow_dispatch` or locally via `npm run deploy` (using `cf auth login`).
+  - **DNS / Custom Domains Safety:** `cloudflare.config.ts` binds Custom Domains `luisperez.me` and `www.luisperez.me` (`www` 301-redirects to `https://luisperez.me`). Never alter unrelated zone DNS records (`algorithms.luisperez.me`, `homegic.luisperez.me`, `ra.luisperez.me`, `taxvault.luisperez.me`, or MX/SPF/DKIM/DMARC email records).
+- **Static Hosting Fallback:** `dist/` is self-contained and includes static HTML redirects, `CNAME`, `.md` files, `/llms.txt`, `/resume.json`, and `/.well-known/*`.
