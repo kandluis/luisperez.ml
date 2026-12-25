@@ -324,6 +324,10 @@ export const profile = {
           url: 'https://github.com/Lightning-AI/pytorch-lightning/pulls?q=is%3Apr+author%3Akandluis',
         },
         {
+          label: 'PyTorch Lightning Issues & Reviews',
+          url: 'https://github.com/Lightning-AI/pytorch-lightning/issues?q=involves%3Akandluis',
+        },
+        {
           label: 'torchrecipes on GitHub',
           url: 'https://github.com/facebookresearch/recipes',
         },
@@ -334,6 +338,14 @@ export const profile = {
         {
           label: 'MMF (PyTorch Lightning Sync)',
           url: 'https://github.com/facebookresearch/mmf',
+        },
+        {
+          label: 'ReAgent (PyTorch Lightning Sync)',
+          url: 'https://github.com/facebookresearch/ReAgent',
+        },
+        {
+          label: 'D2Go (PyTorch Lightning Sync)',
+          url: 'https://github.com/facebookresearch/d2go',
         },
         {
           label: 'OPT-175B Paper (arXiv)',
@@ -399,6 +411,7 @@ export const profile = {
         { label: 'Course Website', url: 'https://algorithms.luisperez.me' },
         { label: 'YouTube Lecture Playlist', url: 'https://www.youtube.com/playlist?list=PL0KKKLEqGOyIgXP_kzDFcS9OB807s2Ar5' },
         { label: 'Course GitHub Repo', url: 'https://github.com/kandluis/algorithms-course' },
+        { label: 'NC A&T CS Department', url: 'https://www.ncat.edu/coe/departments/cs/index.php' },
         { label: 'Meta AI Learning Alliance (AILA)', url: 'https://ai.meta.com/blog/ai-learning-alliance/' },
         {
           label: 'Meta EIR Program Coverage (TXST)',

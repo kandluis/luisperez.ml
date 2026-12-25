@@ -229,6 +229,20 @@ for (const slug of publicationSlugs) {
   assert(html.includes('name="citation_author"'), `Missing citation_author meta tag on ${slug}`);
   assert(html.includes('name="citation_publication_date"'), `Missing citation_publication_date meta tag on ${slug}`);
   assert(html.includes('"@type":"ScholarlyArticle"'), `Missing ScholarlyArticle JSON-LD on ${slug}`);
+  if (expectedDblpBySlug[slug]) {
+    assert(
+      html.includes(`href="${expectedDblpBySlug[slug]}"`),
+      `Publication page publication/${slug}/index.html missing canonical DBLP link ${expectedDblpBySlug[slug]}`,
+    );
+  }
+}
+
+const publicationsIndexHtml = readText('publications/index.html');
+for (const [slug, expectedDblp] of Object.entries(expectedDblpBySlug)) {
+  assert(
+    publicationsIndexHtml.includes(`href="${expectedDblp}"`),
+    `Publications index page missing canonical DBLP link ${expectedDblp} for ${slug}`,
+  );
 }
 
 // 5. Verify EVERY internal href/src across ALL generated HTML files resolves to a real dist file (or /mcp)
@@ -262,9 +276,12 @@ const preservedExternalUrls = [
   'https://ai.meta.com/',
   'https://ai.meta.com/blog/reengineering-facebook-ais-deep-learning-platforms-for-interoperability/',
   'https://github.com/Lightning-AI/pytorch-lightning/pulls?q=is%3Apr+author%3Akandluis',
+  'https://github.com/Lightning-AI/pytorch-lightning/issues?q=involves%3Akandluis',
   'https://github.com/facebookresearch/recipes',
   'https://github.com/facebookresearch/recipes/issues?q=involves%3Akandluis',
   'https://github.com/facebookresearch/mmf',
+  'https://github.com/facebookresearch/ReAgent',
+  'https://github.com/facebookresearch/d2go',
   'https://arxiv.org/abs/2205.01068',
   'https://ai.meta.com/blog/democratizing-access-to-large-scale-language-models-with-opt-175b/',
   'https://github.com/facebookresearch/metaseq',
@@ -334,6 +351,7 @@ const preservedExternalUrls = [
   'https://www.stanford.edu/',
   'https://www.harvard.edu/',
   'https://www.ncat.edu/',
+  'https://www.ncat.edu/coe/departments/cs/index.php',
   'https://wyss.harvard.edu/media-post/termes/',
   'https://www.science.org/doi/10.1126/science.1245842',
   'https://pubmed.ncbi.nlm.nih.gov/24531967/',

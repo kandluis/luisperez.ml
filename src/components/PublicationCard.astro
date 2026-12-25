@@ -99,6 +99,11 @@ const hasInteractiveNote = interactiveSlugs.has(data.slug);
         Code ↗
       </a>
     )}
+    {data.dblpUrl && (
+      <a href={data.dblpUrl} target="_blank" rel="noopener noreferrer" class="subtle-link">
+        DBLP ↗
+      </a>
+    )}
     <button
       type="button"
       data-copy-text={data.bibtex.trim()}

@@ -156,6 +156,16 @@ const hasDemo = isEtaPaper || isProcellaPaper || isDataAugPaper;
             Source code ↗
           </a>
         )}
+        {data.dblpUrl && (
+          <a
+            href={data.dblpUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="subtle-link"
+          >
+            DBLP ↗
+          </a>
+        )}
         <a href={mdPath} class="font-mono text-[0.78rem] quiet-link hover:underline">
           .md
         </a>
